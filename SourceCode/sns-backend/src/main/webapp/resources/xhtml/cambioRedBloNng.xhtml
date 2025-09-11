@@ -1,0 +1,745 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+	<composite:interface>
+		<composite:attribute name="nameBean" required="true"></composite:attribute>
+	</composite:interface>
+	
+	<composite:implementation>
+
+		<p:messages id="MSG_Redistribuciones" showDetail="false" showSummary="true" 
+					autoUpdate="false" closable="true" escape="false" showIcon="false" />
+
+		<p:fieldset id="PNL_Busqueda">
+			<h:panelGrid columns="12" cellspacing="3" cellpadding="5">
+
+				<p:outputLabel for="SOM_ClaveServicio" value="#{msg['catalogo.clave.servicio']}"/>
+				<p:selectOneMenu
+					id="SOM_ClaveServicio"
+					value="#{cc.attrs.nameBean.claveServicio}" 
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					style="width: 140px;">
+					<f:selectItem itemLabel="Seleccionar"/>
+					<f:selectItems 
+						value="#{cc.attrs.nameBean.listaClavesServicio}"
+						var="claveServicioSel" 
+						itemLabel="#{claveServicioSel.codigo}" 
+						itemValue="#{claveServicioSel.codigo}">
+					</f:selectItems>
+				</p:selectOneMenu>
+				
+				<p:outputLabel for="TXT_Sna" value="#{msg['cesion.rangos.sna']}"/>
+				<p:inputText
+					id="TXT_Sna" value="#{cc.attrs.nameBean.sna}"
+					style="width:100px;" maxlength="3"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+				</p:inputText>
+
+				<p:outputLabel for="TXT_numIni" value="#{msg['redistribucion.numeroInicial']}"/>
+				<p:inputText
+					id="TXT_numIni" value="#{cc.attrs.nameBean.numeroInicial}"
+					style="width:100px;" maxlength="4"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+				</p:inputText>
+				
+				<p:outputLabel for="TXT_numFin" value="#{msg['redistribucion.numeroFinal']}"/>
+				<p:inputText
+					id="TXT_numFin" value="#{cc.attrs.nameBean.numeroFinal}"
+					style="width:100px;" maxlength="4"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+				</p:inputText>
+
+			</h:panelGrid>
+			
+			<h:panelGroup
+				style="margin: 15px auto; display:block; text-align:center;">
+				<p:commandButton value="#{msg['consultar.Buscar']}"
+					action="#{cc.attrs.nameBean.realizarBusqueda}"
+					update="TBL_Series MSG_Redistribuciones"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					style="height:30px; width:82px">
+				</p:commandButton>
+				<p:commandButton value="#{msg['consultar.Limpiar']}"
+					action="#{cc.attrs.nameBean.limpiarBusqueda}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					update="MSG_Redistribuciones PNL_Busqueda TBL_Series"
+					onclick="PF('TBL_Series').clearFilters()" process="@this"
+					style="height:30px; width:82px">
+					<p:resetInput target="PNL_Busqueda" />
+				</p:commandButton>
+			</h:panelGroup>
+			
+		</p:fieldset>
+		
+		<p:dataTable 
+			id="TBL_Series" widgetVar="TBL_Series"
+			var="rango" value="#{cc.attrs.nameBean.rangoSerieModel}"
+			lazy="true" rowSelectMode="checkbox"
+			selection="#{cc.attrs.nameBean.multiSelectionManager.seleccionTabla}" 
+			rowKey="#{rango.id.id}"
+			rows="5" resizableColumns="true"
+			paginator="true" paginatorPosition="bottom"
+			disabledSelection="#{!cc.attrs.nameBean.tabHabilitado}"
+			disabledTextSelection="#{!cc.attrs.nameBean.tabHabilitado}"
+			scrollable="true" emptyMessage="#{msg['buscador.noresultados']}">
+			
+			<f:facet name="header">#{msg['catalogos.series']}</f:facet>
+			
+			<p:ajax event="toggleSelect"
+				listener="#{cc.attrs.nameBean.seleccionPagina}"
+				update=":#{p:component('PNL_EdicionSerie')}">
+			</p:ajax>
+	
+			<p:ajax event="rowSelectCheckbox"
+				listener="#{cc.attrs.nameBean.seleccionRango}"
+				update=":#{p:component('PNL_EdicionSerie')}">
+			</p:ajax>
+	
+			<p:ajax event="rowUnselectCheckbox"
+				listener="#{cc.attrs.nameBean.deSeleccionRango}"
+				update=":#{p:component('PNL_EdicionSerie')}">
+			</p:ajax>
+       		
+			<p:column
+				selectionMode="multiple"
+		    	headerText=""
+		    	width="75" style="font-size:12px;text-align:center;">
+		    </p:column>
+
+		    <p:column 
+		    	headerText="#{msg['liberacion.rangos.claveservicio']}" 
+		    	width="110" style="text-align:center; font-size:12px;"
+		    	filterBy="#{rango.claveServicio.codigo}"
+		    	filterMaxLength="3">
+		        <h:outputText value="#{rango.claveServicio.codigo}" />
+		    </p:column>
+
+			<p:column
+				headerText="#{msg['liberacion.sna']}"
+				width="95" style="text-align:center; font-size:12px;"
+				filterBy="#{rango.serie.id.sna}"
+				filterStyle="width: 80px;">
+				<h:outputText value="#{rango.serie.id.sna}" />
+			</p:column>
+
+			<p:column
+				headerText="#{msg['liberacion.rangos.inicial']}"
+				width="95" style="text-align:center; font-size:12px;"
+				filterBy="#{rango.numInicio}"
+				filterMaxLength="4"
+				filterStyle="width: 80px;">
+				<h:outputText value="#{rango.numInicio}" />
+			</p:column>
+  
+		    <p:column
+		    	headerText="#{msg['liberacion.rangos.final']}"
+		    	width="95" style="text-align:center; font-size:12px;"
+		    	filterBy="#{rango.numFinal}"
+		    	filterMaxLength="4"
+		    	filterStyle="width: 80px;">
+		    	<h:outputText value="#{rango.numFinal}" />
+		    </p:column>
+		    
+		    <p:column
+				headerText="#{msg['liberacion.rangos.cliente']}"
+				width="180" style="font-size:12px;"
+				filterBy="#{rango.cliente}"
+				filterStyle="width: 120px;">
+		        <h:outputText value="#{rango.cliente}" />
+		    </p:column>
+
+		    <p:column
+				headerText="#{msg['proveedor.antesBcd']}"
+				width="140" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{rango.asignatario.bcd}" />
+		    </p:column>
+
+		    <p:column 
+		    	headerText="#{msg['liberacion.rangos.consecutivo']} #{msg.asignacion}"  
+		    	width="140" style="font-size:12px;"
+		    	filterBy="#{rango.consecutivoAsignacion}"
+		    	filterStyle="width: 120px;">
+		        <h:outputText value="#{rango.consecutivoAsignacion}" />
+		    </p:column>
+		    
+		    <p:column 
+		    	headerText="#{msg['buscadorCesiones.status']}" 
+		    	width="115" style="text-align:center; font-size:12px;"
+		    	filterBy="#{rango.estatus.descripcion}">
+		        <h:outputText value="#{rango.estatus.descripcion}" />
+		    </p:column>
+		    
+		     <p:column
+				headerText="#{msg['liberacion.rangos.concesionariored']}"
+				width="200" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{rango.concesionario.nombre}" />
+		    </p:column>
+		    
+		    <p:column
+				headerText="#{msg['liberacion.rangos.idoconcesionariored']}"
+				width="140" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{rango.concesionario.ido}" />
+		    </p:column>		   
+		    
+		</p:dataTable>
+		
+		<p:fieldset id="PNL_EdicionSerie">
+
+			<h:panelGrid id="PNL_DataEdicionSerie" columns="6" cellspacing="3"
+				cellpadding="3">
+
+				<p:outputLabel 
+                    for="selconcesionario" 
+                    value="#{msg['manual.numeracion.concesionario']}">
+                </p:outputLabel>
+                <p:selectOneMenu autoWidth="false"
+                                 id="selconcesionario" 
+                                 value="#{cc.attrs.nameBean.idpstConcesionarioSeleccionado}" 
+                                 style="width:200px; margin:12px"> 
+
+                    <f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}"/>
+                    <f:selectItems 
+                        value="#{cc.attrs.nameBean.listaConcesionarios}" 
+                        var="concesionariosel" 
+                        itemLabel="#{concesionariosel.nombre}" 
+                        itemValue="#{concesionariosel.idPst}">
+                    </f:selectItems>
+
+                    <p:ajax 
+                    	process="@this"
+                    	listener="#{cc.attrs.nameBean.seleccionaConcesionario}"
+                        event="change"
+                        update="selIdosConcesionario">
+                    </p:ajax>
+
+                </p:selectOneMenu>
+                
+                <p:outputLabel  
+                	for="selIdosConcesionario" 
+                    value="IDOs Concesionario de red">
+                </p:outputLabel>
+                <p:selectOneMenu autoWidth="false"
+                                 id="selIdosConcesionario" 
+                                 value="#{cc.attrs.nameBean.codigoIdoConcesionarioSeleccionado.idCodigoPst}" 
+                                 style="width:200px; margin:12px"> 
+
+                    <f:selectItems 
+                        value="#{cc.attrs.nameBean.listaCodigosIdoConcesinario}" 
+                        var="concesionarioIdoSel" 
+                        itemLabel="#{concesionarioIdoSel.idoConcesionario}" 
+                        itemValue="#{concesionarioIdoSel.idCodigoPst}">
+                    </f:selectItems>
+
+                </p:selectOneMenu>
+
+			</h:panelGrid>
+
+
+			<!-- Panel informacion FECHA IMPLEMENTACION -->
+			<h:panelGrid id="PNL_Implementacion" columns="6" cellspacing="3"
+				cellpadding="3" style="display:block;">
+
+				<p:outputLabel for="CHK_Implementacion"
+					value="#{msg['redistribucion.fimplementacion']}" />
+				<p:selectBooleanButton id="CHK_Implementacion" onLabel="Inmediata"
+					onIcon="ui-icon-check" offLabel="Programada" offIcon="ui-icon-close"
+					value="#{cc.attrs.nameBean.implementacionInmediata}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.algunaProgramadaOPendiente)}">
+					<p:ajax event="change" update="PNL_Implementacion"
+						listener="#{cc.attrs.nameBean.inicializarFechaImplementacion}">
+					</p:ajax>
+				</p:selectBooleanButton>
+				
+				<p:outputLabel for="TXT_TiempoImplementacion"
+					value="#{msg['redistribucion.periodo.implementacion']}" />
+				<p:inputText id="TXT_TiempoImplementacion" required="true"
+					maxlength="3" value="#{cc.attrs.nameBean.periodoImplementacion}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+									and !cc.attrs.nameBean.implementacionInmediata 
+									and !cc.attrs.nameBean.fechaImplCalendario
+									and cc.attrs.nameBean.algunaProgramadaOPendiente)}"
+					style="width:30px"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+					<p:ajax event="change"
+						update="DTE_Implementacion MSG_Redistribuciones"
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+				</p:inputText>
+
+				<p:selectOneRadio id="OPT_Implementacion"
+					value="#{cc.attrs.nameBean.tipoPeriodoImplementacion}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado and !cc.attrs.nameBean.implementacionInmediata
+									and cc.attrs.nameBean.algunaProgramadaOPendiente)}">
+					<f:selectItem itemLabel="#{msg['redistribucion.implementacion.calendario']}" itemValue="2" />
+					<f:selectItem itemLabel="#{msg['redistribucion.implementacion.dias']}" itemValue="0" />
+					<f:selectItem itemLabel="#{msg['redistribucion.implementacion.meses']}" itemValue="1" />
+					<p:ajax event="change"
+						update="MSG_Redistribuciones TXT_TiempoImplementacion DTE_Implementacion"
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+				</p:selectOneRadio>
+
+				<p:calendar id="DTE_Implementacion"
+					value="#{cc.attrs.nameBean.fechaImplementacion}" locale="mx_MX"
+					pattern="dd/MM/yyyy" mask="true" required="true" navigator="true"
+					yearRange="1995:c+10"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+									and !cc.attrs.nameBean.implementacionInmediata 
+									and cc.attrs.nameBean.fechaImplCalendario
+									and cc.attrs.nameBean.algunaProgramadaOPendiente)}">
+					<p:ajax event="dateSelect"
+						update="TXT_TiempoImplementacion MSG_Redistribuciones"
+						listener="#{cc.attrs.nameBean.validarFechaImplementacion}">
+					</p:ajax>
+				</p:calendar>
+
+			</h:panelGrid>
+
+			<h:panelGrid id="PNL_DatosFraccion" columns="1" cellspacing="3"
+				cellpadding="3">
+
+				<h:panelGrid columns="3" cellspacing="3" cellpadding="3">
+						
+					<p:outputLabel for="CHK_Fraccionar"
+						value="#{msg['cesion.rangos.fraccionamiento']}" />
+					<p:selectBooleanButton id="CHK_Fraccionar" onLabel="Sí"
+						onIcon="ui-icon-check" offLabel="No" offIcon="ui-icon-close"
+						value="#{cc.attrs.nameBean.usarFraccionamiento}"
+						disabled="#{!(cc.attrs.nameBean.fraccionarHabilitado)}"
+						update="PNL_DatosFraccion">
+						<p:ajax event="change" update="PNL_DatosFraccion"
+							listener="#{cc.attrs.nameBean.seleccionUsarFraccionamiento}">
+						</p:ajax>
+					</p:selectBooleanButton>
+					
+					<p:commandButton value="#{msg['redistribucion.boton_agregar']}"
+						rendered="#{(cc.attrs.nameBean.usarFraccionamiento and cc.attrs.beanRef.solicitud.estadoSolicitud.codigo != 'T')}"
+						action="#{cc.attrs.nameBean.agregarFraccionamiento}"
+						disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.fraccionarHabilitado)}"
+						update="TBL_SerieAFraccionar MSG_Redistribuciones"
+						style="height:30px; width:92px">
+					</p:commandButton>
+
+					<p:commandButton value="#{msg['redistribucion.boton_agregar']}"
+						rendered="#{(cc.attrs.nameBean.usarFraccionamiento and cc.attrs.beanRef.solicitud.estadoSolicitud.codigo == 'T')}"
+						disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.fraccionarHabilitado)}"
+						onclick="PF('DLG_AgregarFraccion_SolTerminada').show()"
+						style="height:30px; width:92pxpx">
+					</p:commandButton>
+				</h:panelGrid>
+				
+				<p:fieldset legend="#{msg['redistribucion.serieRangoFraccionar']}"
+					rendered="#{cc.attrs.nameBean.usarFraccionamiento}">
+
+					<h:panelGrid columns="1" cellspacing="3" cellpadding="3">
+					
+						<p:dataTable id="TBL_SerieAFraccionar" var="rango"
+							value="#{cc.attrs.nameBean.listaRangosAFraccionar}"
+							paginator="true" paginatorPosition="bottom" selectionMode="single"
+							selection="#{cc.attrs.nameBean.rangoAFraccionar}"
+							rowKey="#{rango.id.id}" rows="3" resizableColumns="true"
+							disabledSelection="#{!cc.attrs.nameBean.tabHabilitado}"
+							disabledTextSelection="#{!cc.attrs.nameBean.tabHabilitado}"
+							emptyMessage="#{msg['buscador.noresultados']}">
+	
+							<p:ajax event="rowSelect" global="false"
+								listener="#{cc.attrs.nameBean.seleccionRangoAFraccionar}"
+								update=":#{p:component('TBL_RangosFraccionados')} :#{p:component('MSG_Redistribuciones')}">
+							</p:ajax>
+	
+							<p:column headerText="#{msg['consultar.Operaciones']}"
+								style="text-align:center;">
+								<p:commandButton title="#{msg.eliminar}"
+									icon="ui-icon-circle-close" update="TBL_SerieAFraccionar"
+									disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+									onclick="PF('DLG_Eliminar_Rango_Fraccion').show()">
+									<f:setPropertyActionListener value="#{rango}"
+										target="#{cc.attrs.nameBean.rangoAFraccionar}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+							</p:column>
+	
+							<p:column headerText="#{msg['redistribucion.serie']}"
+								style="text-align:center;">
+								<h:outputText value="#{rango.id.idClaveServicio}" />
+							</p:column>
+	
+							<p:column headerText="#{msg['redistribucion.sna']}"
+								style="text-align:center;">
+								<h:outputText value="#{rango.id.sna}" />
+							</p:column>
+	
+							<p:column headerText="#{msg['redistribucion.numeroInicial']}"
+								style="text-align:center;">
+								<h:outputText value="#{rango.numInicio}" />
+							</p:column>
+	
+							<p:column headerText="#{msg['redistribucion.numeroFinal']}"
+								style="text-align:center;">
+								<h:outputText value="#{rango.numFinal}" />
+							</p:column>
+	
+						</p:dataTable>
+					</h:panelGrid>
+				</p:fieldset>
+
+				<h:panelGrid columns="2" rendered="#{cc.attrs.nameBean.usarFraccionamiento}">
+				
+					<h:panelGrid columns="6" cellspacing="3" cellpadding="3">
+	
+						<p:outputLabel for="TXT_Cantidad"
+							value="#{msg['redistribucion.rangos.cantidad']}" />
+						<p:inputText id="TXT_Cantidad" required="true"
+							value="#{cc.attrs.nameBean.cantidad}"
+							disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivoMayorCero}">
+							<p:ajax event="change" global="false"
+								listener="#{cc.attrs.nameBean.calcularFinalRango}"
+								update="TXT_NumInicial TXT_NumFinal MSG_Redistribuciones">
+							</p:ajax>
+						</p:inputText>
+						
+						<p:outputLabel for="TXT_NumInicial"
+							value="#{msg['redistribucion.numeroInicial']}" />
+						<p:inputText id="TXT_NumInicial" required="true"
+							value="#{cc.attrs.nameBean.numInicial}"
+							disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+							<p:ajax event="change" global="false"
+								listener="#{cc.attrs.nameBean.calcularFinalRango}"
+								update="TXT_NumFinal MSG_Redistribuciones">
+							</p:ajax>
+						</p:inputText>
+	
+						<p:outputLabel for="TXT_NumFinal"
+							value="#{msg['redistribucion.numeroFinal']}" />
+						<p:inputText id="TXT_NumFinal"
+							value="#{cc.attrs.nameBean.numFinal}" disabled="true" />
+					</h:panelGrid>
+					
+					<p:commandButton value="#{msg['redistribucion.fraccionar']}"
+						action="#{cc.attrs.nameBean.aplicarFraccionamiento}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+						update="TBL_SerieAFraccionar TBL_RangosFraccionados MSG_Redistribuciones"
+						style="height:30px; width:92px">
+					</p:commandButton>
+				
+				</h:panelGrid>
+
+				<p:fieldset legend="#{msg['redistribucion.serieRangoFraccionado']}"
+					rendered="#{cc.attrs.nameBean.usarFraccionamiento}">
+					
+					<p:dataTable id="TBL_RangosFraccionados" var="rango"
+						value="#{cc.attrs.nameBean.listaRangoFraccionados}"
+						paginator="true" paginatorPosition="bottom" selectionMode="single"
+						selection="#{cc.attrs.nameBean.rangoFraccionado}"
+						rowKey="#{rango.id.id}" rows="3" resizableColumns="true"
+						disabledSelection="#{!cc.attrs.nameBean.tabHabilitado}"
+						disabledTextSelection="#{!cc.attrs.nameBean.tabHabilitado}"
+						emptyMessage="#{msg['buscador.noresultados']}">
+	
+	
+						<p:column headerText="#{msg['redistribucion.serie']}"
+							style="text-align:center;">
+							<h:outputText value="#{rango.id.idClaveServicio}" />
+						</p:column>
+	
+						<p:column headerText="#{msg['redistribucion.sna']}"
+							style="text-align:center;">
+							<h:outputText value="#{rango.id.sna}" />
+						</p:column>
+	
+						<p:column headerText="#{msg['redistribucion.numeroInicial']}"
+							style="text-align:center;">
+							<h:outputText value="#{rango.numInicio}" />
+						</p:column>
+	
+						<p:column headerText="#{msg['redistribucion.numeroFinal']}"
+							style="text-align:center;">
+							<h:outputText value="#{rango.numFinal}" />
+						</p:column>
+	
+						<p:column headerText="#{msg['redistribucion.estatus']}"
+							style="text-align:center;">
+							<h:outputText value="#{rango.estatus.descripcion}" />
+						</p:column>
+	
+					</p:dataTable>
+				</p:fieldset>
+			</h:panelGrid>
+			<br />
+			
+			<p:commandButton id="BTN_AgregarRedist"
+				value="#{msg['redistribucion.boton_agregar']}"
+				action="#{cc.attrs.nameBean.agregarRedistribucion}"
+				disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+				rendered="#{cc.attrs.nameBean.solicitud.estadoSolicitud.codigo != 'T'}"
+				update="TBL_Redistribuciones TBL_EstadoActual MSG_Redistribuciones btnSalvar BTN_AplicarRedistCambioModalidad PNL_EdicionSerie TBL_Series"
+				style="height:30px; width:96px">
+			</p:commandButton>
+
+			<p:commandButton id="BTN_AgregarRedist_SolTeminada"
+				value="#{msg['redistribucion.boton_agregar']}"
+				disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+				rendered="#{cc.attrs.nameBean.solicitud.estadoSolicitud.codigo == 'T'}"
+				onclick="PF('DLG_Agregar_SolTerminada').show()"
+				style="height:30px; width:96px">
+			</p:commandButton>
+
+		</p:fieldset>
+
+		<p:dataTable id="TBL_EstadoActual" var="rango"
+			value="#{cc.attrs.nameBean.listaRangosEstadoActual}" paginator="true"
+			paginatorPosition="bottom" rows="5" resizableColumns="true"
+			scrollable="true" emptyMessage="#{msg['buscador.noresultados']}">
+
+			<f:facet name="header">#{msg['redistribucion.Actual']}</f:facet>
+	
+			<p:column 
+		    	headerText="#{msg['liberacion.rangos.claveservicio']}" width="100" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{rango.claveServicio.codigo}" />
+		    </p:column>
+		    
+		    <p:column headerText="#{msg['liberacion.sna']}" width="75" style="text-align:center; font-size:12px;">
+    			<h:outputText value="#{rango.serie.id.sna}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['redistribucion.numeroInicial']}" width="100"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{rango.numInicio}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['redistribucion.numeroFinal']}" width="100"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{rango.numFinal}" />
+			</p:column>
+
+			<p:column headerText="#{msg['liberacion.cliente']}" width="100" style="text-align:center; font-size:12px;">
+		    	<h:outputText value="#{rango.cliente}" />
+		    </p:column>
+
+			<p:column headerText="#{msg['consultar.PST']}" width="250"
+				style="font-size:12px;">
+				<h:outputText value="#{rango.asignatario.nombre}" />
+			</p:column>
+			
+			<p:column headerText="IDO/IDD (Antes BCD)" width="120"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{rango.idCodigo.codigo}" />
+			</p:column>
+			
+			<p:column
+				headerText="#{msg['cesion.rangos.consecutivo']} #{msg.asignacion}"
+				width="140" style="text-align:center;font-size:12px;">
+				<h:outputText value="#{rango.consecutivoAsignacion}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.rangos.asignacion']}" width="120"
+				style="text-align:center;font-size:12px;">
+				<h:outputText value="#{rango.fechaAsignacion}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+
+			<p:column headerText="#{msg['cesion.rangos.oficio_asignacion']}"
+				width="140" style="font-size:12px;">
+				<h:outputText value="#{rango.oficioAsignacion}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['redistribucion.estatus']}" width="115"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{rango.estatus.descripcion}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['analisis.concesionario']}" width="250"
+				style="font-size:12px;">
+				<h:outputText value="#{rango.concesionario.nombre}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['redistribucion.ido.concesionario']}"
+				width="140" style="text-align:center; font-size:12px;">
+				<h:outputText value="#{rango.concesionario.ido}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['analisis.concesionario']}" width="120"
+				style="font-size:12px;">
+				<h:outputText value="#{rango.concesionario.nombre}" />
+			</p:column>
+	
+		</p:dataTable>
+
+		<p:dataTable id="TBL_Redistribuciones" var="redist"
+			value="#{cc.attrs.nameBean.listaRedistSol}" paginator="true"
+			paginatorPosition="bottom" rows="5" resizableColumns="true"
+			scrollable="true" emptyMessage="#{msg['buscador.noresultados']}"
+			disabledSelection="#{!(redist.estatus.codigo == 'P' || redist.estatus.codigo == 'G')}">
+	
+			<f:facet name="header">#{msg['redistribucion.Actualizado']}</f:facet>
+	
+			<p:column headerText="#{msg['consultar.Operaciones']}" width="70"
+				style="text-align:center; font-size:12px;">
+	
+				<p:commandButton title="#{msg.eliminar}" icon="ui-icon-circle-close"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado and redist.estatus.codigo != 'X' and redist.estatus.codigo != 'R')}"
+					update="TBL_Redistribuciones" onclick="PF('DLG_Eliminar').show()">
+					<f:setPropertyActionListener value="#{redist}"
+						target="#{cc.attrs.nameBean.redistSol}">
+					</f:setPropertyActionListener>
+				</p:commandButton>
+	
+			</p:column>
+	
+			<p:column headerText="Clave de servicio" 
+				style="text-align:center; font-size:12px; width:100px;">
+				<h:outputText value="#{redist.idClaveServicio}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['cesion.rangos.sna']}" width="75"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{redist.sna}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['cesion.rangos.inicial']}" width="100"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{redist.numInicio}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['cesion.rangos.final']}" width="100"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{redist.numFinal}" />
+			</p:column>
+	
+			<p:column headerText="Cliente" width="100"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{redist.cliente}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['consultar.PST']}" width="250"
+				style="font-size:12px;">
+				<h:outputText value="#{redist.proveedorSolicitante.nombre}" />
+			</p:column>
+
+			<p:column headerText="IDO/IDD (Antes BCD)" width="120"
+				style="text-align:center; font-size:12px;">
+				<h:outputText value="#{redist.codigoPst.codigo}" />
+			</p:column>
+
+			<p:column
+				headerText="#{msg['cesion.rangos.consecutivo']} #{msg.asignacion}"
+				width="140" style="text-align:center;font-size:12px;">
+				<h:outputText value="#{redist.consecutivoAsignacion}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['cesion.rangos.asignacion']}" width="120"
+				style="font-size:12px;text-align:center;">
+				<h:outputText value="#{redist.fechaAsignacion}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+	
+			<p:column headerText="#{msg['cesion.rangos.oficio_asignacion']}"
+				width="140" style="font-size:12px;">
+				<h:outputText value="#{redist.oficioAsignacion}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['redistribucion.estatus']}" width="115"
+				style="text-align:center; font-size:12px;">
+				<h:outputText 
+				value="#{redist.estatus.descripcion == null ? 'Pendiente' : redist.estatus.descripcion}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['analisis.concesionario']}" width="250"
+				style="font-size:12px;">
+				<h:outputText value="#{redist.proveedorConcesionario.nombre}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['redistribucion.ido.concesionario']}"
+				width="140" style="text-align:center; font-size:12px;">
+				<h:outputText value="#{redist.proveedorConcesionario.ido}" />
+			</p:column>
+	
+			<p:column headerText="#{msg['cesion.rangos.fecha_implementa']}"
+				width="75" style="font-size:12px;text-align:center;">
+				<h:outputText value="#{redist.fechaImplementacion}">
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+	
+		</p:dataTable>
+
+		<p:panel id="PNL_BotonesAcciones" styleClass="botonera alaDcha">
+			<p:commandButton id="btnSalvar"
+				value="#{msg['manual.generales.btn.guardar']}" icon="ui-icon-disk"
+				actionListener="#{cc.attrs.nameBean.guardarCambiosManual}"
+				disabled="#{!cc.attrs.nameBean.algunaProgramadaOPendiente}"
+				update="MSG_Redistribuciones" style="height:30px;  width:96px">
+			</p:commandButton>
+			<p:commandButton id="BTN_AplicarRedistCambioModalidad"
+				value="#{msg['integracion.nng.aplicarCambioRed']}"
+				actionListener="#{cc.attrs.nameBean.aplicarCambioRed}"
+				disabled="#{!cc.attrs.nameBean.algunaProgramadaOPendiente}"
+				update="MSG_Redistribuciones TBL_Redistribuciones PNL_EdicionSerie btnSalvar BTN_AplicarRedistCambioModalidad"
+				style="height:30px; margin-left: 10px;">
+			</p:commandButton>
+	
+		</p:panel>
+		
+		<p:confirmDialog id="DLG_Agregar_SolTerminada"
+			widgetVar="DLG_Agregar_SolTerminada" global="false"
+			closeOnEscape="true" closable="false"
+			message="#{msg['modificar.solicitud.terminada']}"
+			header="#{msg['dialog.header.confirmacion']}" severity="alert"
+			appendTo="@(body)" width="250" height="50">
+			<h:panelGroup
+				style="margin: 15px auto; display:block; text-align:center;">
+	
+				<p:commandButton value="#{msg['confirmacion.aceptar']}" icon="ui-icon-check"
+					oncomplete="PF('DLG_Agregar_SolTerminada').hide();"
+					style="height:30px; width:82px">
+					<p:ajax event="click" global="false"
+						listener="#{cc.attrs.nameBean.agregarRedistribucion}">
+					</p:ajax>
+				</p:commandButton>
+				<p:commandButton type="button" value="#{msg['confirmacion.rechazar']}" icon="ui-icon-close"
+					onclick="PF('DLG_Agregar_SolTerminada').hide();"
+					style="height:30px; width:82px">
+				</p:commandButton>
+	
+			</h:panelGroup>
+		</p:confirmDialog>
+
+		<p:confirmDialog id="DLG_Eliminar" widgetVar="DLG_Eliminar"
+			global="false" closeOnEscape="true" closable="false"
+			message="#{msg['eliminar.registro.confirmar']}"
+			header="#{msg['eliminar.registro']}" severity="alert"
+			appendTo="@(body)" width="250" height="50">
+			<h:panelGroup
+				style="margin: 15px auto; display:block; text-align:center;">
+	
+				<p:commandButton value="#{msg['confirmacion.aceptar']}" icon="ui-icon-check"
+					oncomplete="PF('DLG_Eliminar').hide();"
+					style="height:30px; width:82px">
+					<p:ajax event="click" global="false"
+						listener="#{cc.attrs.nameBean.eliminarRedistribucion}"
+						update="TBL_Redistribuciones TBL_EstadoActual MSG_Redistribuciones PNL_EdicionSerie">
+					</p:ajax>
+				</p:commandButton>
+				<p:commandButton type="button" value="#{msg['confirmacion.rechazar']}" icon="ui-icon-close"
+					onclick="PF('DLG_Eliminar').hide();" style="height:30px; width:82px">
+				</p:commandButton>
+	
+			</h:panelGroup>
+		</p:confirmDialog>
+	
+	</composite:implementation>
+</html>

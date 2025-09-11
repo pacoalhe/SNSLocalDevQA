@@ -1,0 +1,118 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+	<br />
+		
+	<p:fieldset>	
+	<h:form id="FRM_ConsultaCalendario"> 	 
+		
+		<p:messages id="MSG_Calendario" showDetail="false" showSummary="true" 
+				autoUpdate="false" closable="true" showIcon="false"/>
+							
+		<p:fieldset legend="Busqueda Calendario">			
+		<h:panelGrid id="PNL_Buscar" columns="4" cellpadding="3"
+						cellspacing="4">
+			<p:outputLabel for="anio" value="Año"/>
+                
+                <p:selectOneMenu id="anio" value="#{consultaCalendarioBean.anio}">
+                	<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+                	<f:selectItems value="#{consultaCalendarioBean.anios}"/>
+                </p:selectOneMenu>
+                   
+                <p:commandButton value="#{msg['consultar.Buscar']}"	
+						icon="ui-icon-search"	
+						action="#{consultaCalendarioBean.busqueda}"					
+						update="MSG_Calendario FRM_ConsultaCalendario PNL_Buscar"
+						style="height:30px; width:100px;margin-right:10px;">
+				</p:commandButton>
+			</h:panelGrid>
+				
+		</p:fieldset>
+							
+		<p:fieldset legend="#{msg['calendario.consultarCalendario']}">	
+					
+		<br></br>
+
+        <p:panelGrid columns="11" layout="grid" id="PNL_First" rendered="#{consultaCalendarioBean.mostrarCalendario}">
+          <p:column id="calendarioEne">
+            <!-- Enero -->
+            <ui:include src="/admin-catalogos/calendario/configurar/january.xhtml"/>
+          </p:column>
+          <p:column id="calendarioFeb">
+            <!-- Febrero -->
+            <ui:include src="/admin-catalogos/calendario/configurar/february.xhtml" />
+          </p:column>
+          <p:column id="calendarioMar">
+            <!-- Marzo -->
+            <ui:include src="/admin-catalogos/calendario/configurar/march.xhtml" />
+          </p:column>
+          <p:column id="calendarioAbr">
+            <!-- Abril -->
+            <ui:include src="/admin-catalogos/calendario/configurar/april.xhtml" />
+          </p:column>
+          <p:column id="calendarioMay">
+            <!-- Mayo -->
+            <ui:include src="/admin-catalogos/calendario/configurar/may.xhtml" />
+          </p:column>
+          <p:column id="calendarioJune">
+            <!-- Junio -->
+            <ui:include src="/admin-catalogos/calendario/configurar/june.xhtml" />
+          </p:column>
+        </p:panelGrid>
+        <br/>
+        <p:panelGrid columns="6" layout="grid" id="PNL_Sec" rendered="#{consultaCalendarioBean.mostrarCalendario}">
+          <p:column id="calendarioJul">
+            <!-- Julio -->
+            <ui:include src="/admin-catalogos/calendario/configurar/july.xhtml"/>
+          </p:column>
+          <p:column id="calendarioAgo">
+            <!-- Agosto -->
+            <ui:include src="/admin-catalogos/calendario/configurar/august.xhtml" />
+          </p:column>
+          <p:column id="calendarioSep">
+            <!-- Septiembre -->
+            <ui:include src="/admin-catalogos/calendario/configurar/september.xhtml" />
+          </p:column>
+          <p:column id="calendarioOct">
+            <!-- Octubre -->
+            <ui:include src="/admin-catalogos/calendario/configurar/october.xhtml" />
+          </p:column>
+          <p:column id="calendarioNov">
+            <!-- Noviembre -->
+            <ui:include src="/admin-catalogos/calendario/configurar/november.xhtml" />
+          </p:column>
+          <p:column id="calendarioDic">
+            <!-- Diciembre -->
+            <ui:include src="/admin-catalogos/calendario/configurar/december.xhtml" />
+          </p:column>
+        </p:panelGrid>
+	
+		</p:fieldset>
+		</h:form>	
+		
+		<!-- Loader -->
+		<p:ajaxStatus id="FRM_ConsultarCalendario_Load"
+			onstart="PF('statusCesionDialog').show()"
+			onsuccess="PF('statusCesionDialog').hide()">
+		</p:ajaxStatus>
+
+		<p:dialog widgetVar="statusCesionDialog" modal="true"
+			draggable="false" closable="false" resizable="false"
+			showHeader="false">
+			<ui:include src="/componentes/loader.xhtml" />
+		</p:dialog> 
+	</p:fieldset>
+			 		
+		
+	</ui:define>
+
+</ui:composition>
+</html>

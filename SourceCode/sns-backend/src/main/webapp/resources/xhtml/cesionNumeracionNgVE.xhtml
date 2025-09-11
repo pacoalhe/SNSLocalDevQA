@@ -1,0 +1,282 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:composite="http://java.sun.com/jsf/composite"
+      xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+    <composite:interface>
+        <composite:attribute name="nameBean" required="true"></composite:attribute>
+    </composite:interface>
+
+    <composite:implementation>
+        <div id="topCesionNumeracion"></div>
+        <p:messages id="MSG_CesionNumeracion" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+
+        <h:panelGrid  columns="4" cellspacing="3" cellpadding="3">
+             <p:outputLabel value="#{msg['cesion.cesionario.ido']}" />
+                <p:inputText value="#{cc.attrs.nameBean.solicitud.proveedorCesionario.ido}" converter="#{idoaConverter}" disabled="true"/>
+ 
+            <p:outputLabel value="#{msg['cesion.cesionario.ida']}" />
+                <p:inputText value="#{cc.attrs.nameBean.solicitud.proveedorCesionario.ida}" converter="#{idoaConverter}" disabled="true"/>
+ 
+            
+            <p:outputLabel value="#{msg['cesion.cedente.ido']}" />
+            <p:inputText value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ido}" converter="#{idoaConverter}" disabled="true"/>
+
+            <p:outputLabel value="#{msg['cesion.cedente.ida']}" />
+            <p:inputText value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ida}" converter="#{idoaConverter}" disabled="true"/>
+ 
+        </h:panelGrid>
+
+        <h:panelGrid id="FS_Implementacion" columns="5" cellspacing="3" cellpadding="3" style="display:block;">
+
+            <p:outputLabel for="CHK_Implementacion" value="#{msg['buscadorCesiones.fimplementacion']}"/>
+            <p:selectBooleanButton
+                id="CHK_Implementacion" 
+                onLabel="Inmediata" onIcon="ui-icon-check" 
+                offLabel="Programada" offIcon="ui-icon-close"
+                value="#{cc.attrs.nameBean.implementacionInmediata}"
+                disabled="#{!cc.attrs.nameBean.tabHabilitado}">
+                <p:ajax
+                    event="change"
+                    update="DTE_Implementacion" 
+                    listener="#{cc.attrs.nameBean.cambiarFechaImplementacion}">
+                </p:ajax>
+            </p:selectBooleanButton>
+
+            <p:calendar 
+                id="DTE_Implementacion" locale="mx_MX"
+                value="#{cc.attrs.nameBean.fechaImplementacion}"
+                pattern="dd/MM/yyyy" mask="true" required="true" navigator="true" yearRange="1995:c+10"
+                requiredMessage="#{msg['cesion.fImplementacion.required']}"
+                disabled="#{!(cc.attrs.nameBean.tabHabilitado and !cc.attrs.nameBean.implementacionInmediata)}">
+                <p:ajax event="dateSelect" update="DTE_Implementacion MSG_CesionNumeracion" listener="#{cc.attrs.nameBean.validarFechaImpl}"/>
+            </p:calendar>
+
+        </h:panelGrid>
+
+        <p:dataTable 
+            id="TBL_Cesiones" style="margin-top:20px;"
+            var="cesion" value="#{cc.attrs.nameBean.listaCesiones}"
+            paginator="true" paginatorPosition="bottom" 
+            rows="3" rowKey="#{cesion.id}"
+            resizableColumns="true"
+            emptyMessage="#{msg['buscador.noresultados']}"
+            rowSelectMode="checkbox" selection="#{cc.attrs.nameBean.listaCesionesSeleccionadas}"
+            sortMode="multiple" sortBy="#{cc.attrs.nameBean.sortByResumen}">
+
+            <f:facet name="header">Resumen Cesiones</f:facet>
+
+            <p:column
+				selectionMode="multiple"
+		    	headerText=""
+		    	width="15" 
+		    	style="font-size:12px;text-align:center;">
+		    </p:column>
+		    
+		    <p:column headerText="#{msg['consultar.Operaciones']}" width="80" style="font-size:12px;text-align:center;">
+                <p:commandButton
+                    title="#{msg.eliminar}" 
+                    icon="ui-icon-circle-close"
+                    disabled="#{!(cc.attrs.nameBean.tabHabilitado and cesion.estado.codigo == 'P')}"
+                    onclick="PF('DLG_Eliminar').show()">
+                    <f:setPropertyActionListener 
+                        value="#{cesion}" 
+                        target="#{cc.attrs.nameBean.cesSolSeleccionada}" >
+                    </f:setPropertyActionListener>
+                </p:commandButton>
+            </p:column>
+
+            <p:column id="columnaResumenZona" headerText="#{msg['cesion.rangos.zona']}" sortBy="#{cesion.region.idRegion}" 
+            		  width="55" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.region.idRegion}" />
+            </p:column>
+
+            <p:column id="columnaResumenNir" headerText="#{msg['cesion.NIR']}" sortBy="#{cesion.cdgNir}"
+            		  width="65" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.cdgNir}" />
+            </p:column>
+
+            <p:column id="columnaResumenSna" headerText="#{msg['cesion.rangos.sna']}" sortBy="#{cesion.idSerieInicial}"
+            		  width="65" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.idSerieInicial}" converter="#{idoaConverter}"/>
+            </p:column>
+
+            <p:column id="columnaResumenNumInicio" headerText="#{msg['cesion.rangos.inicial']}" sortBy="#{cesion.numInicio}"
+            		  width="100" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.numInicio}" />
+            </p:column>
+
+            <p:column headerText="#{msg['cesion.rangos.final']}" width="100" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.numFinal}" />
+            </p:column>
+
+            <p:column headerText="#{msg['cesion.rangos.modalidad']}" width="100" style="font-size:12px;text-align:center;">
+                <h:outputText value="#{cesion.tipoRed.descripcion}" rendered="#{cesion.tipoRed.cdg != 'M'}"/>
+                <h:outputText value="#{cesion.tipoRed.descripcion}-#{cesion.tipoModalidad.cdg}" rendered="#{cesion.tipoRed.cdg == 'M'}"/>
+            </p:column>
+
+            <p:column headerText="#{msg['cesion.rangos.cantidad']}" width="75" style="font-size:12px;text-align:center;">
+                <h:outputText value="#{(cesion.numFinalAsInt - cesion.numInicioAsInt) + 1}" />
+            </p:column>
+
+            <p:column headerText="#{msg['cesion.pst.cesionario']}" width="210" style="font-size:12px;">
+                <h:outputText value="#{cesion.proveedorCesionario.nombre}" />
+            </p:column>
+
+            <p:column headerText="#{msg['buscadorCesiones.ido.cesionario']}" width="120" style="font-size:12px; text-align:center;">
+                <h:outputText value="#{cesion.proveedorCesionario.ido}" converter="#{idoaConverter}" rendered="#{cesion.proveedorCesionario.ido != null}"/>
+                <h:outputText value="#{cesion.proveedorCesionario.ida}" converter="#{idoaConverter}" rendered="#{cesion.proveedorCesionario.ida != null}"/>
+            </p:column>
+
+            <p:column headerText="#{msg['cesion.rangos.consecutivo']} #{msg.asignacion}" width="140" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.consecutivoAsignacion}" />
+            </p:column>
+
+            <p:column headerText="#{msg['cesion.rangos.asignacion']}" width="140" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.fechaAsignacion}">
+                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{msg.oficio} #{msg.asignacion}" width="120" style="font-size:12px;">
+                <h:outputText value="#{cesion.numOficioRango}" />
+            </p:column>
+
+            <p:column headerText="#{msg['buscadorCesiones.fimplementacion']}" width="120" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.fechaCesion}">
+                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{msg['buscadorCesiones.consecionario.red']}" width="210" style="font-size:12px;">
+                <h:outputText value="#{cesion.proveedorConcesionario.nombre}" />
+            </p:column>
+
+            <p:column headerText="#{msg['buscadorCesiones.ido.concesionario.red']}" width="160" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.proveedorConcesionario.ido}" converter="#{idoaConverter}" />
+            </p:column>
+            
+             <p:column headerText="#{msg['buscadorCesiones.status']}" width="115" style="text-align:center; font-size:12px;">
+                <h:outputText value="#{cesion.estado.descripcion == null ? 'Pendiente' : cesion.estado.descripcion}" />
+            </p:column>
+        </p:dataTable>
+        
+        <!-- BOTONES DE APLICAR -->
+		<p:panel styleClass="botonera" >
+				
+			<p:commandButton 
+				id="btnRemoverFechas" value="#{msg['general.remover']}"
+				icon="ui-icon-minusthick" 
+				actionListener="#{cc.attrs.nameBean.eliminarPeriodoImplementacionANumeraciones}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.salvarHabilitado)}"
+				process="@this TBL_Cesiones"
+				update="TBL_Cesiones MSG_CesionNumeracion"
+				style="height:30px;  width:96px">
+			</p:commandButton>
+
+			<p:commandButton 
+				id="btnAplicarFechas" value="#{msg['general.aplicar']}"
+				icon="ui-icon-plusthick" 
+				actionListener="#{cc.attrs.nameBean.agregarPeriodoImplementacionANumeraciones}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.salvarHabilitado)}"
+				process="@this TBL_Cesiones FS_Implementacion"
+				update="TBL_Cesiones MSG_CesionNumeracion FS_Implementacion"
+				style="height:30px;  width:96px; margin-left: 10px;">
+			</p:commandButton>
+		</p:panel>
+
+        <p:panel styleClass="botonera alaDcha">
+            <p:commandButton 
+                id="btnSalvar" value="#{msg['manual.generales.btn.guardar']}"
+                icon="ui-icon-disk" 
+                actionListener="#{cc.attrs.nameBean.guardarCambiosManual}"
+                disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.salvarHabilitado)}"
+                update="MSG_CesionNumeracion"
+                style="height:30px;  width:96px">
+            </p:commandButton>
+            
+            <p:commandButton 
+				id="btnCesionar" value="#{msg['cesion.cedente.aplicar']}"
+				icon="ui-icon-check" 
+				actionListener="#{cc.attrs.nameBean.cesionarNumeraciones}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.salvarHabilitado)}"
+				update="MSG_CesionNumeracion TBL_Cesiones"
+				style="height:30px; margin-left: 10px;">
+			</p:commandButton>
+        </p:panel>
+        <!-- </h:panelGroup> -->
+        <p:confirmDialog
+                id="DLG_Eliminar" widgetVar="DLG_Eliminar"
+                global="false" closeOnEscape="true" closable="false"
+                message="#{msg['eliminar.registro.confirmar']}"
+                header="#{msg['eliminar.registro']}"
+                severity="alert" appendTo="@(body)">
+            <p:commandButton
+                    value="#{msg['confirmacion.aceptar']}" icon="ui-icon-check"
+                    oncomplete="PF('DLG_Eliminar').hide();"
+                    style="height:30px; width:82px">
+                <p:ajax
+                        event="click" global="false"
+                        listener="#{cc.attrs.nameBean.eliminarCesion}"
+                        update="TBL_Cesiones MSG_CesionNumeracion btnSalvar btnCesionar">
+                </p:ajax>
+            </p:commandButton>
+            <p:commandButton
+                    type="button" value="#{msg['confirmacion.rechazar']}" icon="ui-icon-close"
+                    onclick="PF('DLG_Eliminar').hide();"
+                    style="height:30px; width:82px">
+            </p:commandButton>
+        </p:confirmDialog>
+
+        <p:confirmDialog 
+            id="DLG_AgregarFraccion_SolTerminada" widgetVar="DLG_AgregarFraccion_SolTerminada"
+            global="false" closeOnEscape="true" closable="false"
+            message="#{msg['modificar.solicitud.terminada']}"
+            header="#{msg['dialog.header.confirmacion']}"
+            severity="alert" appendTo="@(body)">
+            <p:commandButton
+                value="Sí" icon="ui-icon-check"
+                oncomplete="PF('DLG_AgregarFraccion_SolTerminada').hide();"
+                style="height:30px; width:82px">
+                <p:ajax
+                    event="click" global="false"
+                    listener="#{cc.attrs.nameBean.agregarFraccionamiento}"
+                    update="MSG_CesionNumeracion btnSalvar btnCesionar">
+                </p:ajax>
+            </p:commandButton>
+            <p:commandButton
+                type="button" value="#{msg['confirmacion.rechazar']}" icon="ui-icon-close"
+                onclick="PF('DLG_AgregarFraccion_SolTerminada').hide();"
+                style="height:30px; width:82px">
+            </p:commandButton>
+        </p:confirmDialog>
+        
+        <p:confirmDialog 
+            id="DLG_Eliminar_Rango_Fraccion" widgetVar="DLG_Eliminar_Rango_Fraccion"
+            global="false" closeOnEscape="true" closable="false"
+            message="#{msg['eliminar.registro.confirmar']}"
+            header="#{msg['eliminar.registro']}"
+            severity="alert" appendTo="@(body)">
+            <p:commandButton
+                value="#{msg['confirmacion.aceptar']}" icon="ui-icon-check"
+                oncomplete="PF('DLG_Eliminar_Rango_Fraccion').hide();"
+                style="height:30px; width:82px">
+                <p:ajax
+                    event="click" global="false"
+                    listener="#{cc.attrs.nameBean.eliminarRangoAFraccionar}"
+                    update="MSG_CesionNumeracion btnSalvar btnCesionar"
+                    >					
+                </p:ajax>
+            </p:commandButton>
+            <p:commandButton
+                type="button" value="#{msg['confirmacion.rechazar']}" icon="ui-icon-close"
+                onclick="PF('DLG_Eliminar_Rango_Fraccion').hide();"
+                style="height:30px; width:82px">
+            </p:commandButton>
+        </p:confirmDialog>
+
+    </composite:implementation>
+</html>

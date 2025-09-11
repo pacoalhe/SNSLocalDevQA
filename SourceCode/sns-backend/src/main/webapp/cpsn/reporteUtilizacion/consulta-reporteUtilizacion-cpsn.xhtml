@@ -1,0 +1,333 @@
+<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://java.sun.com/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+
+		<p:messages id="MSG_ReportesUtilizacionMCN" showDetail="false" showSummary="true" autoUpdate="false" closable="true"
+			escape="false" showIcon="false" />
+
+		<p:fieldset legend="#{msg['mainMenu.CPSN']}/#{msg['reporteUtilizacion']}">
+
+			<h:form id="FRM_ConsultarReportesUtilizacionCPSN">
+				<p:fieldset legend="Buscador de Reportes">
+
+					<h:panelGrid id="PNL_Busqueda" columns="8" style="float:left" cellpadding="3" cellspacing="3">
+						<h:outputLabel value="#{msg['consultar.Consecutivo']}" />
+						<p:inputNumber id="TXT_Consecutivo" decimalPlaces="0" 
+						    thousandSeparator="" minValue="0" maxValue="999999999"
+							value="#{consultarReportesUtilizacionCpsnBean.consecutivo}"
+							label="#{msg['consultar.Consecutivo']}" style="width: 150px;">
+						</p:inputNumber>
+						
+						<h:outputLabel value="#{msg['consultar.FolioVE']}" />
+						<p:inputNumber id="TXT_FolioVE" required="false" cimalPlaces="0" 
+						    thousandSeparator="" minValue="0" maxValue="999999999"
+							value="#{consultarReportesUtilizacionCpsnBean.folioVE}" label="#{msg['consultar.FolioVE']}"
+							style="width: 150px;">
+						</p:inputNumber>
+
+						<h:outputLabel for="selproveedor" value="#{msg['consultar.PST_Solicitante']}" />
+						<p:selectOneMenu autoWidth="false" id="selproveedor" style="width:150px;"
+							value="#{consultarReportesUtilizacionCpsnBean.proveedorSeleccionado}"
+							converter="#{proveedorConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems value="#{consultarReportesUtilizacionCpsnBean.listaProveedores}"
+								var="proveedorsel" itemLabel="#{proveedorsel.nombre}" itemValue="#{proveedorsel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel value="#{msg['oficios.Anio']}" />
+						<p:inputNumber id="TXT_fecha" cimalPlaces="0" 
+						    thousandSeparator="" minValue="0" maxValue="9999"
+						    value="#{consultarReportesUtilizacionCpsnBean.fecha}"
+							label="AÃƒÂ±o" style="width: 150px;">
+						</p:inputNumber>
+						
+						<h:outputLabel value="Mes" />
+						<p:inputText id="TXT_Mes" maxlength="51" 
+						    disabled="true" value=""
+							label="Mes" style="width: 150px;">
+						</p:inputText>
+
+                        <h:outputLabel value="Bimestre" />
+						<p:inputNumber id="TXT_Bimestre" decimalPlaces="0" 
+						    thousandSeparator="" minValue="0" maxValue="99"
+						    value="" disabled="true"
+							label="Bimestre" style="width: 150px;">
+						</p:inputNumber>
+
+						<h:outputLabel for="SEL_EstatusEntrega" value="#{msg['consultar.EstatusEntrega']}" />
+						<p:selectOneMenu id="SEL_EstatusEntrega" style="width:150px;"
+							value="#{consultarReportesUtilizacionCpsnBean.estatusEntrega}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItem itemLabel="En tiempo" itemValue="En tiempo" />
+							<f:selectItem itemLabel="Fuera de tiempo" itemValue="Fuera de tiempo" />
+						</p:selectOneMenu>
+
+						<h:outputLabel for="SEL_Estatus"
+							value="#{msg['consultar.EstatusReporte']}" />
+						<p:selectOneMenu id="SEL_Estatus" style="width:150px;"
+							value="#{consultarReportesUtilizacionCpsnBean.estatusSeleccionado}"
+							converter="#{estatusSolicitudConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarReportesUtilizacionCpsnBean.listaEstatus}"
+								var="estatus" itemLabel="#{estatus.descripcion}"
+								itemValue="#{estatus}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel value="#{msg['consultar.fechaReporte']} #{msg.fechaDesde}" />
+						<p:calendar id="fSolicitudDesde" locale="mx_MX"
+							value="#{consultarReportesUtilizacionCpsnBean.fechaRuDesde}" pattern="dd/MM/yyyy"
+							mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}" navigator="true"
+							yearRange="1995:c+10">
+							<p:ajax event="dateSelect" global="false" update="fSolicitudHasta" />
+						</p:calendar>
+
+						<h:outputLabel value="#{msg['consultar.fechaReporte']} #{msg.fechaHasta}" />
+						<p:calendar id="fSolicitudHasta" locale="mx_MX"
+							value="#{consultarReportesUtilizacionCpsnBean.fechaRuHasta}" pattern="dd/MM/yyyy"
+							mask="true" style="width:150px" mindate="#{consultarReportesUtilizacionCpsnBean.fechaRuDesde}"
+							disabled="#{consultarReportesUtilizacionCpsnBean.fechaRuDesde == null}"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}" navigator="true"
+							yearRange="1995:c+10">
+						</p:calendar>
+
+					</h:panelGrid>
+				</p:fieldset>
+
+				<p:panelGrid style="display:block;">
+					<p:commandButton value="#{msg['consultar.Buscar']}" 
+						action="#{consultarReportesUtilizacionCpsnBean.realizarBusqueda}"
+						update=":MSG_ReportesUtilizacionMCN TBL_SolicitudesReportesUtilizacionCPSN"
+						style="height:30px; width:82px;"
+					>
+					</p:commandButton>
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						actionListener="#{consultarReportesUtilizacionCpsnBean.limpiarBusqueda}"
+						update=":MSG_ReportesUtilizacionMCN PNL_Busqueda TBL_SolicitudesReportesUtilizacionCPSN"
+						style="height:30px; width:82px; margin-right:20px;" 
+						process="@this"
+						>
+						<p:resetInput target="PNL_Busqueda" />
+					</p:commandButton>
+				</p:panelGrid>
+
+
+				<p:fieldset legend="Reportes de Utilizacion">
+
+
+					<p:dataTable 
+						id="TBL_SolicitudesReportesUtilizacionCPSN" 
+						widgetVar="TBL_SolicitudesReportesUtilizacionCPSN" 
+						var="detalle"
+						value="#{consultarReportesUtilizacionCpsnBean.solicitudesReportesUtilizacionModel}" 
+						lazy="true"
+						paginator="true" 
+						paginatorPosition="bottom"
+						rows="#{consultarReportesUtilizacionCpsnBean.registroPorPagina}" 
+						resizableColumns="true"
+						emptyMessage="#{msg['buscador.noresultados']}">
+
+						<p:column headerText="#{msg['semaforo.consultarSemaforo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:graphicImage url="#{detalle.semaforo}" rendered="#{not empty detalle.semaforo}"
+								style="height: 16px; width:16px; display: block; margin:0px auto;">
+							</h:graphicImage>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Consecutivo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.consecutivo}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.FolioVE']}" width="80" resizable="true" 
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.folioVE}" />
+						</p:column>
+
+						<p:column headerText="Concesionario" width="200" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitante}" />
+						</p:column>
+
+						<p:column headerText="Fecha de solicitud" width="135" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaPresentacion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['oficios.Anio']}" width="55" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.anio}" />
+
+						</p:column>
+
+						<p:column headerText="#{msg['oficios.fechaRevision']}"  width="150" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaRevision}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Numero_oficio']}" width="110" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.numOficio}" />
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Estatus']}" width="130" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.estatusSolicitud}" />
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.EstatusEntrega']}" style="text-align:center; width: 90px;">
+							<h:outputText value="#{detalle.estatusEntrega}" />
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.EstatusReporte']}"  width="130" resizable="true"
+                        		  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.estatusReporte}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Prevencion']}" width="130" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prevencion']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaRespuestaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_solicitud_prorroga']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaSolicitudProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prorroga']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaRespuestaSolicitudProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+
+						<p:column headerText="#{msg['consultar.Operaciones']}" width="100" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+                             <p:commandButton 
+                                 title="#{msg['consultas.generales.detalle']}" 
+                                 icon="ui-icon-search"
+                                 action="#{consultarReportesUtilizacionCpsnBean.editarSolicitud}"
+                                 update=":MDL_ReportesUtilCPSN" 
+                                 oncomplete="PF('MDL_ReportesUtilCPSN').show();">
+                                 <f:setPropertyActionListener 
+                                     value="#{detalle}"
+                                     target="#{consultarReportesUtilizacionCpsnBean.solicitudSeleccionada}">
+                                 </f:setPropertyActionListener>
+                             </p:commandButton>
+							<p:commandButton title="#{msg['consultas.generales.cancelar']}"
+								icon="ui-icon-circle-close"
+								update=":FRM_ConsultarReportesUtilizacionCPSN:TBL_SolicitudesReportesUtilizacionCPSN :MSG_ReportesUtilizacionMCN"
+								onclick="PF('DLG_Cancelar').show()" global="false">
+								<f:setPropertyActionListener value="#{detalle}"
+									target="#{consultarReportesUtilizacionCpsnBean.solicitudSeleccionada}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+
+							<p:commandButton title="#{msg['consultar.generar_oficios']}" 
+							icon="ui-icon-document"				
+							action="#{consultarReportesUtilizacionCpsnBean.generaOficio(detalle.solicitud)}"			
+							oncomplete="PF('modalOficioTramite').show()">
+						</p:commandButton>
+						</p:column>
+
+					</p:dataTable>
+				</p:fieldset>
+
+			</h:form>
+		</p:fieldset>
+
+          <ui:include src="/resources/xhtml/consultaArchivoDesconocido.xhtml"/>
+
+		<p:dialog id="MDL_ReportesUtilCPSN" widgetVar="MDL_ReportesUtilCPSN"
+			header="#{msg['mainMenu.CPSN']} / Reportes Utilización" modal="true" appendTo="@(body)"
+			closable="false" scrollable="true" resizable="true" width="80%" height="500">
+			<ui:include src="/cpsn/reporteUtilizacion/solicitud-reporteUtilizacion-cpsn.xhtml">
+			</ui:include>
+			<p:commandButton id="BTN_Salir_Solicitud_Cesion" styleClass="customCloseModal" value="X"
+				onclick="PF('DLG_Salir_Solicitud_ReporteUtil').show()" global="false">
+				<p:resetInput target=":#{p:component('FRM_ConsultarReportesUtilizacionCPSN')}" />
+			</p:commandButton>
+		</p:dialog>
+
+		<!-- DiÃ¡logo de salir solicitud asignaciÃ³n -->
+		<p:dialog id="DLG_Salir_Solicitud_ReporteUtil" widgetVar="DLG_Salir_Solicitud_ReporteUtil" resizable="false"
+			closeOnEscape="true" closable="false" modal="true" header="Salir" appendTo="@(body)" width="250"
+			height="115">
+			<sns:exit-custom-dialog message="#{msg['cerrarDialogo.mensaje']}"
+				blockUIWidgetVar="salirSolicitudAsignacionCPSI_BUI"
+				confirmActionListener="#{solicitudAsignacionCpsiBean.resetTabs}"
+				onCompleteExit="PF('DLG_Salir_Solicitud_ReporteUtil').hide(); PF('MDL_ReportesUtilCPSN').hide();"
+				onCompleteCancel="PF('DLG_Salir_Solicitud_ReporteUtil').hide();"
+				updateComponentId=":FRM_ConsultarReportesUtilizacionCPSN:TBL_SolicitudesReportesUtilizacionCPSN"
+				resetValues="true">
+			</sns:exit-custom-dialog>
+		</p:dialog>
+
+					<!-- Modal para cancelar la solicitud -->
+					<p:dialog id="DLG_Cancelar" widgetVar="DLG_Cancelar" modal="true"
+					closeOnEscape="true" closable="false" resizable="false"
+					header="#{msg['cancelar.registro']}" severity="alert"
+					appendTo="@(body)" width="250" height="50">
+					<sns:confirm-custom-dialog message="#{msg['dialog.confirmacion']}"
+						blockUIWidgetVar="CancelarSolicitud_BUI"
+						confirmActionListener="#{consultarReportesUtilizacionCpsnBean.eliminarSolicitud(consultarReportesUtilizacionCpsnBean.solicitudSeleccionada)}"
+						dialogWidgetVar="DLG_Cancelar"
+						updateComponentId=":FRM_ConsultarReportesUtilizacionCPSN:TBL_SolicitudesReportesUtilizacionCPSN :MSG_ReportesUtilizacionMCN">
+					</sns:confirm-custom-dialog>
+				</p:dialog>
+		
+		<!-- Modal para generar directamente el oficio del trámite -->
+		<p:dialog id="modalOficioTramite" widgetVar="modalOficioTramite" modal="true" 
+		appendTo="@(body)" header="Generar oficio del tramite"				
+		closeOnEscape="true" closable="true" resizable="false"
+		 width="80%" height="400">
+		 
+		 <h:form id="oficioForm">
+			<sns:generadorOficioCommon nameBean="#{consultarReportesUtilizacionCpsnBean.generadorOficiosBean}" />
+		</h:form>
+	</p:dialog>
+	
+			<!-- Loader -->
+        <p:ajaxStatus id="FRM_ReportesU_AS"
+                      onstart="PF('statusReporteDialog').show()"
+                      onsuccess="PF('statusReporteDialog').hide()">
+        </p:ajaxStatus>
+
+        <p:dialog widgetVar="statusReporteDialog" 
+                  modal="true" 
+                  draggable="false" 
+                  closable="false" 
+                  resizable="false" 
+                  showHeader="false">
+            <ui:include src="/componentes/loader.xhtml"/>
+        </p:dialog>
+	
+	</ui:define>
+</ui:composition>
+
+</html>

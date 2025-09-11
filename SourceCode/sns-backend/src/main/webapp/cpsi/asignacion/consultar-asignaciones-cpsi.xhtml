@@ -1,0 +1,401 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+
+		<p:messages id="MSG_AsignacionesCPSI" showDetail="false"
+			showSummary="true" autoUpdate="false" closable="true" escape="false"
+			showIcon="false" />
+		<p:fieldset
+			legend="#{msg['mainMenu.CPSI']}/#{msg['mainMenu.Asignacion']}">
+
+			<h:form id="FRM_ConsultarAsignacionesCPSI">
+				<p:fieldset legend="#{msg['buscador.solicitud']}">
+
+					<h:panelGrid id="PNL_Busqueda" columns="8" style="float:left"
+						cellpadding="3" cellspacing="3">
+						<h:outputLabel value="#{msg['consultar.Consecutivo']}" />
+						<p:inputText id="TXT_Consecutivo" minValue="9" maxlength="9"
+							mask="9" value="#{consultarAsignacionesCpsiBean.consecutivo}"
+							label="#{msg['consultar.Consecutivo']}" style="width: 150px;">
+						</p:inputText>
+						
+						<h:outputLabel value="#{msg['consultar.FolioVE']}" />
+						<p:inputText 
+							id="TXT_FolioVE"
+							required="false" maxlength="51"
+							value="#{consultarAsignacionesCpsiBean.folioVE}"
+							label="#{msg['consultar.FolioVE']}"
+							style="width: 150px;">
+				    	</p:inputText>
+
+						<h:outputLabel for="selproveedor" value="#{msg['consultar.PST_Solicitante']}" />
+						<p:selectOneMenu autoWidth="false"
+							id="selproveedor" style="width:150px;"
+							value="#{consultarAsignacionesCpsiBean.proveedorSeleccionado}"
+							converter="#{proveedorConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarAsignacionesCpsiBean.listaProveedores}"
+								var="proveedorsel" itemLabel="#{proveedorsel.nombre}"
+								itemValue="#{proveedorsel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel value="#{msg['consultar.Numero_oficio']}" />
+						<p:inputText id="TXT_Oficio" maxlength="51"
+							value="#{consultarAsignacionesCpsiBean.oficioPstSolicitante}"
+							label="#{msg['consultar.Numero_oficio']}" style="width: 150px;">
+						</p:inputText>
+						
+						<h:outputLabel value="#{msg['consultar.Tipo_oficio']}" />
+						<p:selectOneMenu 
+							id="seltipooficio" style="width:120px;"
+							value="#{consultarAsignacionesCpsiBean.tipoDestinatarioSeleccionado}" 
+							converter="#{tipoDestinatarioConverter}"> 
+							<f:selectItem itemLabel="Seleccionar"/>
+							<f:selectItems
+								value="#{consultarAsignacionesCpsiBean.listaTipoOficios}"
+								var="tipoOficio1"
+								itemLabel="#{tipoOficio1.descripcion}"
+								itemValue="#{tipoOficio1}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel for="foficio" value="#{msg['oficios.FechaOficio']}"/>
+						<p:calendar
+							id="foficio" required="false" locale="mx_MX"
+							value="#{consultarAsignacionesCpsiBean.fechaOficio}" 
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['oficios.FechaOficio']}"
+							navigator="true" yearRange="1995:c+10" >
+						</p:calendar>
+
+						<h:outputLabel for="SEL_Estatus"
+							value="#{msg['consultar.Estatus']}" />
+						<p:selectOneMenu id="SEL_Estatus" style="width:150px;"
+							value="#{consultarAsignacionesCpsiBean.estatusSeleccionado}"
+							converter="#{estatusSolicitudConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarAsignacionesCpsiBean.listaEstatus}"
+								var="estatus" itemLabel="#{estatus.descripcion}"
+								itemValue="#{estatus}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}" />
+						<p:calendar id="fSolicitudDesde" locale="mx_MX"
+							value="#{consultarAsignacionesCpsiBean.fechaSolDesde}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="dateSelect" global="false"
+								update="fSolicitudHasta" />
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}" />
+						<p:calendar id="fSolicitudHasta" locale="mx_MX"
+							value="#{consultarAsignacionesCpsiBean.fechaSolHasta}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}"
+							disabled="#{consultarAsignacionesCpsiBean.fechaSolDesde == null}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_asignacion']} #{msg.fechaDesde}" />
+						<p:calendar id="fAsignacionDesde" required="false" locale="mx_MX"
+							value="#{consultarAsignacionesCpsiBean.fechaAsigDesde}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_asignacion']} #{msg.fechaDesde}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="dateSelect" update="fAsignacionHasta"
+								global="false" />
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_asignacion']} #{msg.fechaHasta}" />
+						<p:calendar id="fAsignacionHasta" required="false" locale="mx_MX"
+							value="#{consultarAsignacionesCpsiBean.fechaAsigHasta}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_asignacion']} #{msg.fechaHasta}"
+							disabled="#{consultarAsignacionesCpsiBean.fechaAsigDesde == null}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+					</h:panelGrid>
+				</p:fieldset>
+
+				<p:panelGrid style="display:block;">
+					<p:commandButton value="#{msg['consultar.Buscar']}"
+						action="#{consultarAsignacionesCpsiBean.realizarBusqueda}"
+						update=":MSG_AsignacionesCPSI TBL_SolicitudesAsignacionCPSI"
+						style="height:30px; width:82px;">
+					</p:commandButton>
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						actionListener="#{consultarAsignacionesCpsiBean.limpiarBusqueda}"
+						update=":MSG_AsignacionesCPSI PNL_Busqueda TBL_SolicitudesAsignacionCPSI"
+						style="height:30px; width:82px; margin-right:20px;"
+						process="@this">
+						<p:resetInput target="PNL_Busqueda" />
+					</p:commandButton>
+				</p:panelGrid>
+
+				<p:fieldset legend="#{msg['manual.consultas']}">
+					<h:panelGrid width="100%">
+						<h:panelGroup style="display:block; text-align:right;">
+							<p:commandButton 
+								value="#{msg['asignacion.nng.nueva']}"
+								title="Editar" 
+								icon="ui-icon-pencil"
+								update=":MDL_AsignacionesCPSI"
+								action="#{solicitudAsignacionCpsiBean.nuevaSolicitud}"
+								oncomplete="PF('MDL_AsignacionesCPSI').show();">
+							</p:commandButton>
+						</h:panelGroup>
+					</h:panelGrid>
+
+					<p:dataTable id="TBL_SolicitudesAsignacionCPSI" 
+						var="detalle" widgetVar="tabla"
+						value="#{consultarAsignacionesCpsiBean.solicitudesAsignacionModel}"
+						lazy="true"
+						rows="#{consultarAsignacionesCpsiBean.registroPorPagina}"
+						resizableColumns="true" paginator="true" paginatorPosition="bottom"
+						emptyMessage="#{msg['buscador.noresultados']}">
+
+						<p:column headerText="#{msg['semaforo.consultarSemaforo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<p:graphicImage url="#{detalle.semaforo}"
+											style="height: 16px; width: 16px; display: block; margin: 0px auto;"
+											rendered="#{not empty detalle.semaforo}">
+							</p:graphicImage>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Consecutivo']}" width="80" resizable="true"
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.consecutivo}" />
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.FolioVE']}" width="80" resizable="true"
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.folioVE}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.PST_Solicitante']}" width="200" resizable="true"
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitante}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_solicitud']}" width="110" resizable="true" 
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaSolicitud}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Tipo_oficio']}" width="90" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.tipoOficio}" />
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Numero_oficio']}" width="110" resizable="true"
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.numOficio}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.fecha_resolucion']}" width="110" resizable="true"
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaAsignacion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_prevencion']}" width="130" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prevencion']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaRespuestaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_solicitud_prorroga']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaSolicitudProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prorroga']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaRespuestaSolicitudProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_desistimiento']}" width="150" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaDesistimiento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_negativa']}" width="130" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.fechaNegativa}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Estatus']}" width="150" resizable="true"
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.estatus}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Operaciones']}" width="100" resizable="true"
+								  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<p:commandButton 
+								title="#{msg['consultas.generales.detalle']}"
+								icon="ui-icon-pencil"
+								action="#{consultarAsignacionesCpsiBean.editarSolicitud}"
+								update=":MDL_AsignacionesCPSI"
+								oncomplete="PF('MDL_AsignacionesCPSI').show();">
+								<f:setPropertyActionListener 
+									value="#{detalle}"
+									target="#{consultarAsignacionesCpsiBean.solicitudSeleccionada}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+							
+							<p:commandButton
+								title="#{msg['consultar.generar_oficios']} - #{consultar.estatus}"
+								icon="ui-icon-document"
+								rendered="#{detalle.estatus != null and !(empty detalle.estatus)}"
+								action="#{consultarAsignacionesCpsiBean.generaOficio(detalle.solicitud)}">
+							</p:commandButton>
+
+							<p:commandButton 
+								title="#{msg['consultas.generales.cancelar']}"
+								icon="ui-icon-circle-close"
+								disabled="#{!detalle.cancelarDisponible}"
+								onclick="PF('DLG_Cancelar').show()" global="false">
+								<f:setPropertyActionListener 
+									value="#{detalle}"
+									target="#{consultarAsignacionesCpsiBean.solicitudSeleccionada}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+						</p:column>
+
+					</p:dataTable>
+				</p:fieldset>
+			</h:form>
+		</p:fieldset>
+
+		<p:dialog id="MDL_AsignacionesCPSI" 
+			widgetVar="MDL_AsignacionesCPSI"
+			header="#{msg['mainMenu.CPSI']}/#{msg['mainMenu.Asignacion']}"
+			modal="true" 
+			appendTo="@(body)" 
+			closable="false" 
+			scrollable="true"
+			resizable="true" 
+			width="80%" 
+			height="500">
+			<ui:include src="/cpsi/asignacion/solicitud-asignacion-cpsi.xhtml">
+			</ui:include>
+			<p:commandButton id="BTN_Salir_Solicitud_Asignacion"
+				styleClass="customCloseModal" 
+				value="X"
+				onclick="PF('DLG_Salir_Solicitud_Asignacion').show()" 
+				global="false">
+				<p:resetInput
+					target=":#{p:component('FORM_SolicitudAsignacionCPSI')}" />
+			</p:commandButton>
+		</p:dialog>
+		
+		<!-- Diálogo de salir solicitud asignación -->
+		<p:dialog id="DLG_Salir_Solicitud_Asignacion"
+			widgetVar="DLG_Salir_Solicitud_Asignacion" 
+			resizable="false"
+			closeOnEscape="true" 
+			closable="false" 
+			modal="true" 
+			header="Salir"
+			appendTo="@(body)" 
+			width="250"
+			height="115">
+			<sns:exit-custom-dialog message="#{msg['cerrarDialogo.mensaje']}"
+				blockUIWidgetVar="salirSolicitudAsignacionCPSI_BUI"
+				confirmActionListener="#{solicitudAsignacionCpsiBean.resetTabs}"
+				onCompleteExit="PF('DLG_Salir_Solicitud_Asignacion').hide(); PF('MDL_AsignacionesCPSI').hide();"
+				onCompleteCancel="PF('DLG_Salir_Solicitud_Asignacion').hide();"
+				updateComponentId=":FRM_ConsultarAsignacionesCPSI:TBL_SolicitudesAsignacionCPSI"
+				resetValues="true">
+			</sns:exit-custom-dialog>
+		</p:dialog>
+		
+		<p:dialog id="DLG_Cancelar" 
+			widgetVar="DLG_Cancelar"
+			closeOnEscape="true" 
+			closable="false" 
+			resizable="false" 
+			modal="true"
+			header="#{msg['cancelar.registro']}" 
+			appendTo="@(body)" 
+			width="250"
+			height="50">
+			<sns:confirm-custom-dialog
+				blockUIWidgetVar="ConfirmarCancelarCPSI_BUI"
+				confirmActionListener="#{consultarAsignacionesCpsiBean.eliminarSolicitud}"
+				dialogWidgetVar="DLG_Cancelar"
+				updateComponentId=":FRM_ConsultarAsignacionesCPSI:TBL_SolicitudesAsignacionCPSI :MSG_AsignacionesCPSI">
+			</sns:confirm-custom-dialog>
+		</p:dialog>
+		
+		<!-- Modal para generar directamente el oficio del trámite -->
+		<p:dialog id="modalOficioTramite" widgetVar="modalOficioTramite"
+				modal="true" appendTo="@(body)" header="Generar oficio del tramite"
+				closeOnEscape="true" closable="true" resizable="false" width="80%"
+				height="430">
+
+			<h:form id="oficioForm">
+				<sns:generadorOficioCommon
+					nameBean="#{consultarAsignacionesCpsiBean.generadorOficiosBean}"  />
+			</h:form>
+		</p:dialog>
+			
+		<p:ajaxStatus id="FRM_ConsultarAsignacionesCPSI_AS"
+			onstart="PF('statusAsignacionCPSIDialog').show()"
+			onsuccess="PF('statusAsignacionCPSIDialog').hide()">
+		</p:ajaxStatus>
+		
+		<p:dialog widgetVar="statusAsignacionCPSIDialog" 
+			modal="true" draggable="false" 
+			closable="false" 
+			resizable="false" 
+			showHeader="false">
+   	 		<ui:include src="/componentes/loader.xhtml"/>
+		</p:dialog>
+		
+
+	</ui:define>
+</ui:composition>
+</html>

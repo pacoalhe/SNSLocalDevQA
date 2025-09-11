@@ -1,0 +1,27 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+	<p:dataTable id="TBLGN_versolicitudesTramite126" var="dsol"
+		widgetVar="tablaSolicitudes"
+		value="#{consultaTramitesBean.dataVerTramite.listH3126}"
+		lazy="true" paginator="true" paginatorPosition="bottom"
+		rows="#{consultaTramitesBean.cantidadPaginas}" resizableColumns="true"
+		reflow="true" emptyMessage="#{msg['buscador.noresultados']}">
+	
+		<p:column headerText="Cantidad" width="50%"
+			style="text-align:center;">
+			<h:outputText value="#{dsol.cantSolicitada}" />
+		</p:column>
+	
+		<p:column headerText="Tipo de bloque" width="50%" style="text-align:center;">
+			<h:outputText value="#{dsol.tipoBloque.descripcion}" />
+		</p:column>
+	
+	</p:dataTable>
+
+</html>

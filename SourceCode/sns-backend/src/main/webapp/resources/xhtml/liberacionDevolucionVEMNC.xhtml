@@ -1,0 +1,300 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+	<composite:interface>
+		<composite:attribute name="nameBean" required="true"></composite:attribute>
+	</composite:interface>
+
+	<composite:implementation>
+		<p:messages id="MSG_LiberacionesMnc" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+
+		<!-- FECHA IMPLEMENTACION / FECHA RESERVA -->
+		<p:fieldset id="FS_Implementacion">
+			
+			<!-- Panel informacion FECHA IMPLEMENTACION -->
+			<h:panelGrid id="PNL_Implementacion" columns="6" cellspacing="3" cellpadding="3" style="display:block;">
+
+				<p:outputLabel for="CHK_Implementacion" value="#{msg['liberacion.fimplementacion']}"/>
+				<p:selectBooleanButton
+					id="CHK_Implementacion" 
+					onLabel="Inmediata" onIcon="ui-icon-check" 
+					offLabel="Programada" offIcon="ui-icon-close"
+					value="#{cc.attrs.nameBean.dataForm.implementacionInmediata}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}">
+					<p:ajax
+						event="change"
+						update="FS_Implementacion" 
+						listener="#{cc.attrs.nameBean.inicializarFechaImplementacion}">
+					</p:ajax>
+				</p:selectBooleanButton>
+				
+				<p:outputLabel for="TXT_TiempoImplementacion" value="#{msg['liberacion.periodo.implementacion']}"/>
+				<p:inputText
+					id="TXT_TiempoImplementacion" required="true" maxlength="3"
+					value="#{cc.attrs.nameBean.dataForm.periodoImplementacion}" 
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.dataForm.implementacionInmediata 
+								and !cc.attrs.nameBean.dataForm.fechaImplCalendario)}"
+					style="width:30px"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+					<p:ajax
+						event="change"
+						update="DTE_Implementacion PNL_Reserva MSG_LiberacionesMnc" 
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+				</p:inputText>
+				
+				<p:selectOneRadio 
+					id="OPT_Implementacion" 
+					value="#{cc.attrs.nameBean.dataForm.tipoPeriodoImplementacion}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado)}">
+					<f:selectItem itemLabel="Calendario" itemValue="2" />
+	            	<f:selectItem itemLabel="Días" itemValue="0" />
+	            	<f:selectItem itemLabel="Meses" itemValue="1" />
+	            	<p:ajax
+						event="change"
+						update="MSG_LiberacionesMnc TXT_TiempoImplementacion DTE_Implementacion" 
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+	        	</p:selectOneRadio>
+				
+				<p:calendar 
+					id="DTE_Implementacion"
+					value="#{cc.attrs.nameBean.dataForm.fechaImplementacion}" locale="mx_MX"
+					pattern="dd/MM/yyyy" mask="true" required="true" navigator="true" yearRange="1995:c+10"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.dataForm.implementacionInmediata 
+								and cc.attrs.nameBean.dataForm.fechaImplCalendario)}">
+					<p:ajax 
+						event="dateSelect"
+						update="PNL_Reserva TXT_TiempoImplementacion MSG_LiberacionesMnc" 
+						listener="#{cc.attrs.nameBean.validarFechaImplementacion}">
+					</p:ajax>
+				</p:calendar>
+					
+			</h:panelGrid>
+
+			<!-- Panel informacion FECHA RESERVA -->
+			<h:panelGrid id="PNL_Reserva" columns="7" cellspacing="3" cellpadding="3" style="display:block;">
+
+				<p:outputLabel for="TXT_TiempoReserva" value="#{msg['liberacion.reserva.tiempo']}"/>
+				<p:inputText
+					id="TXT_TiempoReserva" required="true" maxlength="3"
+					value="#{cc.attrs.nameBean.dataForm.periodoReserva}" 
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					style="width:30px"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+					<p:ajax
+						event="change"
+						update="TXT_FinReserva MSG_LiberacionesMnc" 
+						listener="#{cc.attrs.nameBean.actualizarFechaFinReserva}">
+					</p:ajax>
+				</p:inputText>
+
+				<p:selectOneRadio 
+					id="OPT_Cuarentena" 
+					value="#{cc.attrs.nameBean.dataForm.tipoPeriodoReserva}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}">
+	            	<f:selectItem itemLabel="Días" itemValue="0" />
+	            	<f:selectItem itemLabel="Meses" itemValue="1" />
+	            	<p:ajax
+						event="change"
+						update="TXT_FinReserva" 
+						listener="#{cc.attrs.nameBean.actualizarFechaFinReserva}">
+					</p:ajax>
+	        	</p:selectOneRadio>
+
+	        	<p:outputLabel for="TXT_InicioReserva" value="#{msg['liberacion.reserva.inicio']}"/>
+	       		<p:inputText
+	       			id="TXT_InicioReserva" disabled="true"
+	       			value="#{cc.attrs.nameBean.dataForm.fechaImplementacion}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </p:inputText>
+
+		        <p:outputLabel for="TXT_FinReserva" value="#{msg['liberacion.reserva.fin']}"/>
+				<p:inputText
+	       			id="TXT_FinReserva" disabled="true"
+	       			value="#{cc.attrs.nameBean.dataForm.fechaFinReserva}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </p:inputText>
+
+			</h:panelGrid>
+		</p:fieldset>
+		<!-- Resumen de liberaciones -->
+		<p:dataTable 
+			id="TBL_Liberaciones" style="margin-top:20px;"
+			var="liberacion" value="#{cc.attrs.nameBean.dataForm.listaLiberaciones}"
+			paginator="true" paginatorPosition="bottom" 
+			rows="3" rowKey="#{liberacion.id}" 
+			resizableColumns="true"
+			scrollable="true" emptyMessage="#{msg['buscador.noresultados']}"
+			rowSelectMode="checkbox" selection="#{cc.attrs.nameBean.listaLiberacionesSeleccionadas}">
+			
+			<f:facet name="header">Resumen Liberaciones</f:facet>
+			
+			<p:column
+				selectionMode="multiple"
+		    	headerText=""
+		    	width="15" 
+		    	style="font-size:12px;text-align:center;">
+		    </p:column>
+		    <!-- Operaciones: eliminar  -->
+		    <p:column headerText="#{msg['consultar.Operaciones']}" width="100" style="font-size:12px; text-align:center;">
+				<p:commandButton
+					title="#{msg.eliminar}" 
+					icon="ui-icon-circle-close"
+					update="TBL_Liberaciones"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado and (liberacion.estatus.codigo == 'P' or liberacion.estatus.codigo == 'J'))}"
+					onclick="PF('DLG_EliminarMnc').show()">
+					<f:setPropertyActionListener 
+						value="#{liberacion}" 
+						target="#{cc.attrs.nameBean.libSolSeleccionada}" >
+					</f:setPropertyActionListener>
+				</p:commandButton>
+			</p:column>
+			<!-- Indicador país -->
+		     <p:column 
+		    	headerText="#{msg['liberacion.mnc.indicador.pais']}" width="100" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.mnc.id.idMCC}" />
+		    </p:column>
+			<!-- Código de red móvil -->
+			<p:column headerText="#{msg['liberacion.mnc.codigo']}" width="75" style="text-align:center; font-size:12px;">
+    			<h:outputText value="#{liberacion.mnc.id.idMNC}" />
+			</p:column>
+			<!-- MSIN -->
+			<p:column headerText="#{msg['liberacion.mnc.msin']}" width="100" style="text-align:center; font-size:12px;">
+	 			<h:outputText value="#{liberacion.msinCompleto}" />
+			</p:column>	  
+		    <!-- PST -->
+		    <p:column headerText="#{msg['liberacion.rangos.PST']}" width="200" style="text-align:center; font-size:12px;">
+		    	<h:outputText value="#{liberacion.proveedor.nombre}" />
+		    </p:column>
+		    <!-- IDO/IDA -->
+		    <p:column headerText="#{msg['liberacion.mnc.ido.ida']}" width="200" style="text-align:center; font-size:12px;" rendered="#{!cc.attrs.nameBean.dataForm.esIda}">
+		    	<h:outputText value="#{liberacion.proveedor.ido}"/>
+		    </p:column>
+		    <p:column headerText="#{msg['liberacion.mnc.ido.ida']}" width="200" style="text-align:center; font-size:12px;" rendered="#{cc.attrs.nameBean.dataForm.esIda}">
+		    	<h:outputText value="#{liberacion.proveedor.ida}" />
+		    </p:column>
+		    <!--  Fecha de asignación-->
+		    	<p:column headerText="#{msg['liberacion.mnc.fecha.asignacion']}" width="115" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.fechaAsignacion}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </h:outputText>
+		    </p:column>
+		    <!-- Oficio Asignación -->
+		    <p:column headerText="#{msg['liberacion.rangos.oficio.asignacion']}" width="120" style="font-size:12px;">
+		        <h:outputText value="#{liberacion.numOficioAsigMnc}" />
+		    </p:column>
+		    <!-- Consecutivo Asignación -->
+		     <p:column headerText="#{msg['liberacion.rangos.consecutivo']} #{msg.asignacion}" width="130" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.consecutivoAsignacion}" />
+		    </p:column>
+		    <!-- Tiempo de implementación -->
+		    <p:column headerText="#{msg['liberacion.mnc.tiempo.imple']}" width="120" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.periodoImplementacion}"/> <h:outputText value="#{liberacion.tipoPeriodoImplementacion == '0' ? ' Día/s' : (liberacion.tipoPeriodoImplementacion == '1' ? ' Mes/s' : '')}"/>
+		    </p:column>
+		    <!-- Fecha de implementación -->
+		    <p:column headerText="#{msg['liberacion.rangos.fliberacion']}" width="120" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.fechaLiberacion}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </h:outputText>
+		    </p:column>
+		    <!-- Tiempo de reserva -->
+		     <p:column headerText="#{msg['liberacion.mnc.tiempo.reserva']}" width="120" style="text-align:center; font-size:12px;">
+		       <h:outputText value="#{liberacion.periodoReserva}"/> <h:outputText value="#{liberacion.tipoPeriodoReserva == '0' ? ' Día/s' : (liberacion.tipoPeriodoReserva == '1' ? ' Mes/s' : '')}"/>
+		      </p:column>
+		    <!-- Fecha inicio de reserva -->
+		    <p:column headerText="#{msg['liberacion.reserva.inicio']}" width="120" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.fechaLiberacion}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </h:outputText>
+		    </p:column>
+		    <!-- Fecha fin reserva -->
+		    <p:column headerText="#{msg['liberacion.reserva.fin']}" width="120" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.fechaFinReserva}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </h:outputText>
+		    </p:column>
+		    <!-- Estatus -->
+			<p:column headerText="#{msg['buscadorCesiones.status']}" width="115" style="text-align:center; font-size:12px;">
+		        <h:outputText value="#{liberacion.estatus.descripcion == null ? 'Pendiente' : liberacion.estatus.descripcion}" />
+		    </p:column>
+		</p:dataTable>
+		
+		<!-- BOTONES DE APLICAR -->
+		<p:panel styleClass="botonera" >
+			
+			<p:commandButton 
+				id="btnRemoverFechas" value="Remover"
+				icon="ui-icon-minusthick" 
+				actionListener="#{cc.attrs.nameBean.eliminarPeriodoImplementacionPeriodoReservaANumeraciones}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.dataForm.salvarHabilitado)}"
+				process="@this TBL_Liberaciones"
+				update="TBL_Liberaciones MSG_LiberacionesMnc"
+				style="height:30px;  width:96px">
+			</p:commandButton>
+
+			<p:commandButton 
+				id="btnAplicarFechas" value="Aplicar"
+				icon="ui-icon-plusthick" 
+				actionListener="#{cc.attrs.nameBean.agregarPeriodoImplementacionPeriodoReservaANumeraciones}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.dataForm.salvarHabilitado)}"
+				process="@this TBL_Liberaciones FS_Implementacion"
+				update="TBL_Liberaciones MSG_LiberacionesMnc FS_Implementacion"
+				style="height:30px;  width:96px; margin-left: 10px;">
+			</p:commandButton>
+		</p:panel>
+		
+				
+		<p:panel styleClass="botonera alaDcha">
+			<p:commandButton 
+				id="btnSalvar" value="#{msg['manual.generales.btn.guardar']}"
+				icon="ui-icon-disk" 
+				actionListener="#{cc.attrs.nameBean.guardarCambiosManual}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.dataForm.botonGuardar)}"
+				update="MSG_LiberacionesMnc"
+				style="height:30px; width:96px">
+			</p:commandButton>
+			
+			<p:commandButton 
+				id="btnLiberar" value="#{msg['liberacion.nng.aplicar']}"
+				icon="ui-icon-check" 
+				actionListener="#{cc.attrs.nameBean.liberarNumeraciones}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.dataForm.botonGuardar)}"
+				update="MSG_LiberacionesMnc TBL_Liberaciones "
+				style="height:30px; margin-left: 10px;">
+			</p:commandButton>
+		</p:panel>
+		
+		<p:confirmDialog 
+			id="DLG_EliminarMnc" widgetVar="DLG_EliminarMnc"
+			global="false" closeOnEscape="true" closable="false"
+			message="#{msg['eliminar.registro.confirmar']}"
+			header="#{msg['eliminar.registro']}"
+			severity="alert" appendTo="@(body)">
+			<p:commandButton
+				value="Sí" icon="ui-icon-check"
+				oncomplete="PF('DLG_EliminarMnc').hide();"
+				style="height:30px; width:82px">
+				<p:ajax
+					event="click" global="false"
+					listener="#{cc.attrs.nameBean.eliminarLiberacion}"
+					update="TBL_Liberaciones MSG_LiberacionesMnc btnSalvar btnLiberar">
+				</p:ajax>
+			</p:commandButton>
+			<p:commandButton
+				type="button" value="No" icon="ui-icon-close"
+				onclick="PF('DLG_EliminarMnc').hide();"
+				style="height:30px; width:82px">
+			</p:commandButton>
+		</p:confirmDialog>
+		
+	</composite:implementation>
+</html>

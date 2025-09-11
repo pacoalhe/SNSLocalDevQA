@@ -1,0 +1,411 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+
+		<p:messages id="MSG_ConsultarIntegIdoEspecificaNNG" showDetail="false"
+			showSummary="true" autoUpdate="false" closable="true" escape="false"
+			showIcon="false" />
+		<fieldset
+			class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+			<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['mainMenu.nng.especifica']}/#{msg['integracion.titulo.cambio.ida']}</legend>
+
+			<h:form id="FRM_ConsultarIntegracionesNNG">
+
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['buscador.solicitud']}</legend>
+
+					<h:panelGrid id="PNL_Busqueda" columns="8" style="float:left"
+						cellpadding="3" cellspacing="3">
+						<h:outputLabel value="#{msg['consultar.Consecutivo']}" />
+						<p:inputText id="TXT_Consecutivo" required="false" minValue="9"
+							maxlength="9" mask="9"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.consecutivo}"
+							label="#{msg['consultar.Consecutivo']}" style="width: 141px;">
+						</p:inputText>
+
+						<h:outputLabel value="#{msg['consultar.FolioVE']}" />
+						<p:inputText id="TXT_FolioVE" required="false" minValue="9"
+							maxlength="9" mask="9"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.folioVE}"
+							label="#{msg['consultar.FolioVE']}" style="width: 141px;">
+						</p:inputText>
+
+						<h:outputLabel for="selproveedor"
+							value="#{msg['consultar.PST_Solicitante']}" />
+						<p:selectOneMenu id="selproveedor" autoWidth="false"
+							style="width:150px;"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.proveedor}"
+							converter="#{proveedorConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.listaProveedores}"
+								var="proveedorsel" itemLabel="#{proveedorsel.nombre}"
+								itemValue="#{proveedorsel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel value="#{msg['consultar.Numero_oficio']}" />
+						<p:inputText id="TXT_Oficio" required="false" maxlength="51"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.numeroOficio}"
+							label="#{msg['consultar.Numero_oficio']}" style="width: 141px;">
+						</p:inputText>
+						
+						<h:outputLabel for="selTipoDestinatario"
+							value="#{msg['consultar.TipoDestinatario']}" />
+						<p:selectOneMenu id="selTipoDestinatario"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.tipoOficioSeleccionado}"
+							converter="#{tipoDestinatarioConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.listaTiposOficio}"
+								var="tipoDestinatariosel"
+								itemLabel="#{tipoDestinatariosel.descripcion}"
+								itemValue="#{tipoDestinatariosel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel value="#{msg['consultar.Fecha_oficio']}" />
+						<p:calendar id="fechaOficio" required="false" locale="mx_MX"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.fechaOficio}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_Oficio']} #{msg.fechaOficio}"
+							navigator="true" yearRange="1995:c+10">
+						</p:calendar>
+
+						<h:outputLabel for="selestado" value="#{msg['consultar.Estatus']}" />
+						<p:selectOneMenu id="selestado"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.estadoSeleccionado}"
+							converter="#{estatusSolicitudConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.listaEstados}"
+								var="estados1" itemLabel="#{estados1.descripcion}"
+								itemValue="#{estados1}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}" />
+						<p:calendar id="fSolicitudDesde" required="false" locale="mx_MX"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.fechaDesdeSolicitud}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="dateSelect" update="fSolicitudHasta"
+								global="false" />
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}" />
+						<p:calendar id="fSolicitudHasta" required="false" locale="mx_MX"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.fechaHastaSolicitud}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}"
+							disabled="#{consultarIntegracionIdaEspecificaNngBean.dataForm.fechaDesdeSolicitud == null}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+						
+						<h:outputLabel
+							value="#{msg['integracion.fecha.redistribucion']} #{msg.fechaDesde}" />
+						<p:calendar id="fAsignacionDesde" required="false" locale="mx_MX"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.fechaDesdeRedistribucion}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_asignacion']} #{msg.fechaDesde}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="dateSelect" update="fAsignacionHasta"
+								global="false" />
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['integracion.fecha.redistribucion']} #{msg.fechaHasta}" />
+						<p:calendar id="fAsignacionHasta" required="false" locale="mx_MX"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.fechaHastaRedistribucion}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							label="#{msg['consultar.Fecha_asignacion']} #{msg.fechaHasta}"
+							disabled="#{consultarIntegracionIdaEspecificaNngBean.dataForm.fechaDesdeRedistribucion == null}"
+							navigator="true" yearRange="1995:c+10">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+						<h:outputLabel value="#{msg['catalogo.clave.servicio']}"
+							style="width:50px;" />
+						<p:selectOneMenu id="selClave" autoWidth="false"
+							converter="#{claveServicioConverter}" style="width: 141px;"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.claveServicio}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.listaClaves}"
+								var="claveServicioSel"
+								itemLabel="#{claveServicioSel.codigo} - #{claveServicioSel.descripcion}"
+								itemValue="#{claveServicioSel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel for="TXT_Serie" value="#{msg['consultar.serie']}" />
+						<p:inputText id="TXT_Serie" required="false" minValue="4"
+							maxlength="4"
+							value="#{consultarIntegracionIdaEspecificaNngBean.dataForm.sna}"
+							label="#{msg['consultar.serie']}" style="width: 141px;">
+						</p:inputText>
+
+
+
+					</h:panelGrid>
+				</fieldset>
+
+				<p:panelGrid style="display:block;">
+					<p:commandButton value="#{msg['consultar.Buscar']}"
+						action="#{consultarIntegracionIdaEspecificaNngBean.realizarBusqueda}"
+						update=":MSG_ConsultarIntegIdoEspecificaNNG TBL_SolicitudesIntegracion"
+						style="height:30px; width:82px;">
+					</p:commandButton>
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						actionListener="#{consultarIntegracionIdaEspecificaNngBean.limpiarBusqueda}"
+						update="PNL_Busqueda TBL_SolicitudesIntegracion :MSG_ConsultarIntegIdoEspecificaNNG"
+						style="height:30px; width:82px; margin-right:20px;"
+						process="@this">
+						<p:resetInput target="PNL_Busqueda" />
+					</p:commandButton>
+				</p:panelGrid>
+
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['integracion.titulo.solicitudes.cambio.ida']}</legend>
+
+					<h:panelGrid width="100%">
+						<h:panelGroup style="display:block; text-align:right">
+							<p:commandButton value="#{msg['integracion.nueva.ida']}"
+								title="#{msg['integracion.titulo.cambio.ida']}"
+								icon="ui-icon-pencil" update=":MDL_Integraciones"
+								oncomplete="PF('MDL_Integraciones').show();">
+							</p:commandButton>
+						</h:panelGroup>
+					</h:panelGrid>
+
+					<p:dataTable id="TBL_SolicitudesIntegracion" 
+						var="detalle" widgetVar="tabla"
+						value="#{consultarIntegracionIdaEspecificaNngBean.solicitudIntegracionModel}"
+						lazy="true" 
+						rows="#{consultarIntegracionIdaEspecificaNngBean.dataForm.registroPorPagina}"
+						resizableColumns="true" paginator="true" paginatorPosition="bottom"
+						emptyMessage="#{msg['buscador.noresultados']}">
+
+						<p:column headerText="#{msg['semaforo.consultarSemaforo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+
+							<p:graphicImage url="#{detalle.semaforo}"
+								rendered="#{not empty detalle.semaforo}"
+								style="height: 16px; width: 16px; display: block; margin: 0px auto;">
+							</p:graphicImage>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Consecutivo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.id}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.FolioVE']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.idTramiteControl}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.PST_Solicitante']}" width="200" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText
+								value="#{detalle.solicitud.proveedorSolicitante.nombre}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Tipo_oficio']}" width="200" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.tipoOficio}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_solicitud']}" width="110" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.fechaSolicitud}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_resolucion']}" width="130" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.fechaAsignacion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Numero_oficio']}" width="110" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.numOficioSolicitante}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_prevencion']}" width="130" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.fechaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prevencion']}" width="200" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText
+								value="#{detalle.solicitud.fechaRespuestaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_solicitud_prorroga']}" width="200" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.fechaSolicitudProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prorroga']}" width="200" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.fechaRespuestaProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_desistimiento']}" width="150" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.fechaDesistimiento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_negativa']}" width="130" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{detalle.solicitud.fechaNegativa}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Estatus']}" width="150" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText
+								value="#{detalle.solicitud.estadoSolicitud.descripcion}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Operaciones']}" width="100" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<p:commandButton title="#{msg['consultas.generales.detalle']}"
+								icon="ui-icon-pencil"
+								rendered="#{detalle.solicitud.estadoSolicitud.codigo != 'C'}"
+								action="#{consultarIntegracionIdaEspecificaNngBean.detalleSolicitud}"
+								update=":MDL_Integraciones TBL_SolicitudesIntegracion"
+								oncomplete="PF('MDL_Integraciones').show();">
+								<f:setPropertyActionListener value="#{detalle.solicitud}"
+									target="#{consultarIntegracionIdaEspecificaNngBean.dataForm.registroSeleccionado}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+
+							<p:commandButton title="#{msg['consultar.generar_oficios']}"
+								icon="ui-icon-document"
+								rendered="#{detalle.solicitud.estadoSolicitud != null and !(empty detalle.solicitud.estadoSolicitud)}"
+								action="#{consultarIntegracionIdaEspecificaNngBean.generaOficio(detalle.solicitud)}"
+								update=":MDL_Integraciones TBL_SolicitudesIntegracion"
+								oncomplete="PF('mdlOficioIntegracion').show();">
+								<f:setPropertyActionListener value="#{detalle.solicitud}"
+									target="#{consultarIntegracionIdaEspecificaNngBean.dataForm.registroSeleccionado}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+
+							<p:commandButton title="#{msg['consultas.generales.cancelar']}"
+								icon="ui-icon-circle-close"
+								rendered="#{detalle.solicitud.estadoSolicitud.codigo eq 'E' or
+											detalle.solicitud.estadoSolicitud.codigo eq 'P' or
+											detalle.solicitud.estadoSolicitud.codigo eq 'S' or
+											detalle.solicitud.estadoSolicitud.codigo eq 'Q' or
+											detalle.solicitud.estadoSolicitud.codigo eq 'R'}"
+								update="TBL_SolicitudesIntegracion"
+								onclick="PF('DLG_Cancelar').show()" global="false">
+								<f:setPropertyActionListener value="#{detalle.solicitud}"
+									target="#{consultarIntegracionIdaEspecificaNngBean.dataForm.registroSeleccionado}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+						</p:column>
+
+					</p:dataTable>
+				</fieldset>
+			</h:form>
+			<!-- Dialog cancelar -->
+			<p:dialog id="DLG_Cancelar" widgetVar="DLG_Cancelar" global="false"
+				closeOnEscape="true" closable="false" modal="true" resizable="false"
+				header="#{msg['cancelar.registro']}" appendTo="@(body)" width="250"
+				height="50">
+				<sns:confirm-custom-dialog message="#{msg['dialog.confirmacion']}"
+					blockUIWidgetVar="ConfirmarCancelarIntegracionNNG_BUI"
+					confirmActionListener="#{consultarIntegracionIdaEspecificaNngBean.eliminarSolicitud}"
+					dialogWidgetVar="DLG_Cancelar"
+					updateComponentId=":FRM_ConsultarIntegracionesNNG:TBL_SolicitudesIntegracion :MSG_ConsultarIntegIdoEspecificaNNG">
+				</sns:confirm-custom-dialog>
+			</p:dialog>
+			<!-- Dialog cambio de ido nng -->
+			<p:dialog id="MDL_Integraciones" widgetVar="MDL_Integraciones"
+				header="#{msg['mainMenu.nng.especifica']}/#{msg['integracion.titulo.cambio.ida']}"
+				modal="true" appendTo="@(body)" scrollable="true" resizable="true"
+				closable="false" width="80%" height="500">
+				<ui:include
+					src="/numeracion-no-geografica/integracion/ida-especifica/solicitud-cambio-ida-especifica-nng.xhtml">
+				</ui:include>
+				<p:commandButton id="BTN_Salir_Solicitud_Integracion"
+					styleClass="customCloseModal" value="X"
+					onclick="PF('DLG_Salir_Solicitud_Cambio_Ido').show()"
+					global="false">
+					<p:resetInput
+						target=":#{p:component('FORM_SolicitudIntegracionEspecificaNNG')}" />
+				</p:commandButton>
+			</p:dialog>
+			<!-- Confirmación al salir solicitud asignacion-->
+			<p:dialog id="DLG_Salir_Solicitud_Cambio_Ido"
+				widgetVar="DLG_Salir_Solicitud_Cambio_Ido" modal="true"
+				closeOnEscape="true" closable="false" resizable="false"
+				header="Salir" appendTo="@(body)" width="250" height="115">
+				<sns:exit-custom-dialog message="#{msg['cerrarDialogo.mensaje']}"
+					blockUIWidgetVar="salirSolicitudCambioIdoNNG_BUI"
+					confirmActionListener="#{solicitudIntegracionNngEspecificaBean.resetTabs}"
+					onCompleteExit="PF('DLG_Salir_Solicitud_Cambio_Ido').hide();PF('MDL_Integraciones').hide();"
+					onCompleteCancel="PF('DLG_Salir_Solicitud_Cambio_Ido').hide();"
+					updateComponentId=":FRM_ConsultarIntegracionesNNG:TBL_SolicitudesIntegracion"
+					resetValues="true" />
+			</p:dialog>
+			<!-- Se agrega modal directo para oficios -->
+			<p:dialog id="mdlOficioIntegracion" widgetVar="mdlOficioIntegracion"
+				modal="true" appendTo="@(body)" header="Generar oficio del tramite"
+				closeOnEscape="true" closable="true" resizable="false" width="80%"
+				height="400">
+
+				<h:form id="oficioForm">
+					<sns:generadorOficioCommon
+						nameBean="#{consultarIntegracionIdaEspecificaNngBean.generadorOficiosBean}" />
+				</h:form>
+			</p:dialog>
+			<p:ajaxStatus id="FRM_ConsultarIntegracionesNNG_AS"
+				onstart="PF('statusIntegracionNngDialog').show()"
+				onsuccess="PF('statusIntegracionNngDialog').hide()">
+			</p:ajaxStatus>
+			<p:dialog widgetVar="statusIntegracionNngDialog" modal="true"
+				draggable="false" closable="false" resizable="false"
+				showHeader="false">
+				<ui:include src="/componentes/loader.xhtml" />
+			</p:dialog>
+
+
+		</fieldset>
+	</ui:define>
+</ui:composition>
+</html>

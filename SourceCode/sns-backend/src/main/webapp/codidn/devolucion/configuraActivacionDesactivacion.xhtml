@@ -1,0 +1,48 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+	
+	<h:form id="FRM_Edicion_Activar">
+	
+	<p:messages id="MSG_ConsultaSemaforo" showDetail="false" showSummary="true" 
+				autoUpdate="false" closable="true" showIcon="false"/>
+			
+		<p:fieldset id="FLS_Datos" legend="Activacion de Liberación">
+			<h:panelGrid columns="5" cellspacing="3" cellpadding="3">
+				<br/>
+				<br/>				
+				<p:spacer /><p:spacer />								
+				<p:outputLabel for="RD_Habilitar" value="Habilitar"/> 				
+			    <p:selectOneRadio id="RD_Habilitar" 
+			    	value="#{consultarDevolucionLibercionCIPBean.devLibSolicitudesData.solicitudDevolucion.devolucionesSolicitadas.liberacionHabilitada}" 
+			    	required="true">
+			    	<f:selectItem itemLabel="SI" itemValue="1"/>
+			    	<f:selectItem itemLabel="NO" itemValue="0"/>
+			    </p:selectOneRadio>				          
+			</h:panelGrid>			
+			
+			<p:panelGrid id="PNL_Accion" style="display:block; text-align:center;">
+				<p:commandButton
+					id="BTN_Guardar"
+					icon="ui-icon-disk"
+					value="#{msg['manual.generales.btn.guardar']}"
+					action="#{consultarDevolucionLibercionCIPBean.activarDescativarLiberacion}"
+					update="FRM_Edicion_Activar PNL_Accion"
+					style="height:30px; width:120px;margin-top: 40px;">
+					<p:confirm header="#{msg['codigo.identificacion.header.confirmacion.habilitar']}" message="#{msg['codigo.identificacion.header.confirmacion.habilitar']}" icon="ui-icon-alert"/>
+				</p:commandButton>
+				
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+       				 <p:commandButton value="#{msg['semaforo.btn.confirmar']}" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" 
+       				 action="#{consultarDevolucionLibercionCIPBean.reload}"/>
+        			<p:commandButton value="#{msg['semaforo.btn.cancelar']}" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+    			</p:confirmDialog>
+			</p:panelGrid>
+		</p:fieldset>
+	</h:form>
+	
+</html>

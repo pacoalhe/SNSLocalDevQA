@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<script type="text/javascript">
+		function showStatus() {
+			PF('statusIntegracionNngDialog').show();
+		}
+		function hideStatus() {
+			PF('statusIntegracionNngDialog').hide();
+		}
+	</script>
+
+<h:form id="FORM_SolicitudIntegracionBloqueNNG">
+	<p:wizard id="WIZ_SolicitudIntegracion"
+		widgetVar="WIZ_SolicitudIntegracion"
+		flowListener="#{solicitudIntegracionNngIdaBloqueBean.siguientePaso}"
+		showNavBar="true" nextLabel="#{msg['manual.tab.siguiente']}"
+		backLabel="#{msg['manual.tab.anterior']}" style="min-width:1150px">
+
+		<p:tab id="tab_general_integracion"
+			title="#{msg['manual.tab.generales']}">
+			<sns:generalesIntegracionNng id="TAB_Generales_IntegracionNNG"
+				nameBean="#{solicitudIntegracionNngIdaBloqueBean.tabGenerales}">
+			</sns:generalesIntegracionNng>
+		</p:tab>
+
+		<p:tab id="tab_redist_ido"
+			title="#{msg['integracion.titulo.cambio.ido']}">
+			<sns:cambioIdoNngBloque id="tab_redistribucion"
+				nameBean="#{solicitudIntegracionNngIdaBloqueBean.tabRedistribucion}"
+				formAsignacion="FORM_SolicitudIntegracionBloqueNNG">
+			</sns:cambioIdoNngBloque>
+		</p:tab>
+
+
+		<p:tab id="tab_oficios" title="#{msg.oficio}">
+			<sns:generarOficio
+				nameBean="#{solicitudIntegracionNngIdaBloqueBean.tabOficios}" />
+		</p:tab>
+
+	</p:wizard>
+
+</h:form>
+
+<!-- Modal de Edición de Proveedores. -->
+<p:dialog id="MDL_Proveedores" widgetVar="MDL_Proveedores" modal="true"
+	appendTo="@(body)" closable="false"
+	header="#{msg['catalogo.proveedores.edicion.cabecera']}"
+	scrollable="true" resizable="true" width="1280" height="500">
+	<p:ajax event="close"
+		listener="#{solicitudIntegracionNngIdaBloqueBean.tabGenerales.actualizarEdicionProveedor}"
+		update="FORM_SolicitudIntegracionBloqueNNG:TAB_Generales_IntegracionNNG">
+	</p:ajax>
+	<p:commandButton id="BTN_Salir" global="false"
+		styleClass="customCloseModal" value="X" closable="false"
+		onclick="PF('MDL_Proveedores').hide()">
+		<p:resetInput target="FORM_GestionProveedor" />
+	</p:commandButton>
+	<ui:include
+		src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml" />
+</p:dialog>
+
+<!-- Modal de Edición de Claves de Servicio. -->
+<p:dialog id="MDL_ClaveServicio" widgetVar="MDL_ClaveServicio"
+	modal="true" appendTo="@(body)" closable="false"
+	header="#{msg['catalogo.clave.servicio']}" scrollable="true"
+	resizable="true" width="600" height="250">
+	<p:ajax event="close" global="false"
+		listener="#{solicitudIntegracionNngIdaBloqueBean.tabRedistribucion.resetTab}"
+		update=":FORM_SolicitudIntegracionBloqueNNG :FRM_EdicionClaveServicio :FORM_SolicitudIntegracionBloqueNNG:tab_redist_ido">
+	</p:ajax>
+	<p:commandButton id="BTN_Salir_ClaveServicio"
+		styleClass="customCloseModal" value="X"
+		onclick="PF('DLG_Salir_ClaveServicio').show()" global="false">
+		<p:resetInput target=":#{p:component('FRM_EdicionClaveServicio')}" />
+	</p:commandButton>
+	<ui:include
+		src="/admin-catalogos/clave-servicio/editar-clave-servicio.xhtml" />
+</p:dialog>
+
+<!-- Confirmación al salir nueva clave servicio-->
+<p:dialog id="DLG_Salir_ClaveServicio"
+	widgetVar="DLG_Salir_ClaveServicio" modal="true" closeOnEscape="true"
+	closable="false" resizable="false" width="250" height="115"
+	header="Salir" appendTo="@(body)">
+	<sns:exit-custom-dialog-no-listener
+		message="#{msg['cerrarDialogo.mensaje']}"
+		blockUIWidgetVar="salirNuevaCalveServicio_BUI"
+		onCompleteExit="PF('DLG_Salir_ClaveServicio').hide();PF('MDL_ClaveServicio').hide();"
+		onCompleteCancel="PF('DLG_Salir_ClaveServicio').hide();"
+		updateComponentId=":FORM_SolicitudIntegracionBloqueNNG :FRM_EdicionClaveServicio :FORM_SolicitudIntegracionBloqueNNG:tab_general_integracion"
+		resetValues="true">
+	</sns:exit-custom-dialog-no-listener>
+</p:dialog>
+
+
+</html>

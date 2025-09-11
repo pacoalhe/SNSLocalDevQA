@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:composite="http://java.sun.com/jsf/composite"
+      xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+
+
+    <composite:interface>
+        <composite:attribute name="nameBean" required="true"></composite:attribute>
+        <composite:attribute name="formAsignacion" required="true"></composite:attribute>
+    </composite:interface>
+
+    <composite:implementation>
+        <p:messages id="MSG_Numeracion" showDetail="false" showSummary="true"  closable="true" showIcon="false"/>
+
+
+        <p:fieldset>
+            <h:panelGrid id="inp_pst" columns="6" cellpadding="3" cellspacing="3">
+                <p:outputLabel for="in_pst" value="#{msg['manual.generales.pst']} *" />
+                <p:inputText 
+                    id="in_pst" 
+                    label="#{msg['manual.generales.pst']}"
+                    value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.nombre}" 
+                    disabled="true"
+                    maxlength="20"
+                    style="width: 405px;">
+                </p:inputText> 
+
+                <p:outputLabel for="in_tipos" value="#{msg['manual.numeracion.tipo.pst']} *" />
+                <p:inputText 
+                    id="in_tipos" 
+                    label="#{msg['manual.numeracion.tipo.pst']}"
+                    value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.tipoProveedor.descripcion}"
+                    disabled="true"
+                    maxlength="20">
+                </p:inputText>
+                
+                <p:outputLabel value="#{msg['manual.numeracion.tipo.tipoConsesion']} *" />
+				<p:inputText  value="#{(cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst !=null ? cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].tipoConcesion : null)} #{(cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].uso !=null ? cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].uso =='COMERCIAL' and cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].tipoConcesion=='USO COMERCIAL' ? null : 'DE USO' : null )} #{(cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].uso !=null ? cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].uso =='COMERCIAL' and cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].tipoConcesion=='USO COMERCIAL' ? null : cc.attrs.nameBean.solicitud.proveedorSolicitante.codigosPst[0].uso : null)}" disabled="true"/>
+                
+            </h:panelGrid>
+        </p:fieldset>
+
+
+        <p:fieldset>
+            <h:panelGrid id="pn_tipos" columns="6" cellpadding="3" cellspacing="3">
+            
+            	<p:outputLabel for="selzona" value="Zona *" />
+            	<p:selectOneMenu 
+                    id="selzona"
+                    value="#{cc.attrs.nameBean.numeracionSolicitada.idRegion}" 
+                    converter="#{regionConverter}" > 
+                
+                	<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}"/>
+                	<f:selectItems 
+                        value="#{cc.attrs.nameBean.listaZonas}" 
+                        var="zonassel" 
+                        itemLabel="#{zonassel.idRegion}"
+                        itemValue="#{zonassel}">
+                    </f:selectItems>
+                </p:selectOneMenu>
+            
+                <p:outputLabel for="seltipored" value="Modalidad *" />
+                <p:selectOneMenu 
+                    id="seltipored"
+                    value="#{cc.attrs.nameBean.numeracionSolicitada.tipoRedModalidad}" 
+                    converter="#{TipoRedModalidadConverter}" > 
+                    <f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}"/>
+                    <f:selectItems 
+                        value="#{cc.attrs.nameBean.listaTiposRedModalidad}" 
+                        var="tiporedmodsel" 
+                        itemLabel="#{tiporedmodsel.tipoRedModalidad}"
+                        itemValue="#{tiporedmodsel}">
+                    </f:selectItems>
+                    <p:ajax 
+                        event="change"
+                        update="pn_variable" 
+                        listener="#{cc.attrs.nameBean.actualizarListadoConcesionarios}">
+                    </p:ajax>
+                </p:selectOneMenu>
+
+                <p:outputLabel for="in_cantidad" value="#{msg['manual.numeracion.cantidad_num']} *" />
+                <p:inputText 
+                    id="in_cantidad" 
+                    label="#{msg['manual.numeracion.cantidad_num']}"
+                    value="#{cc.attrs.nameBean.numeracionSolicitada.cantSolicitada}" 
+                    maxlength="7">
+                    <f:validateLongRange minimum="1" maximum="9999999"/>
+                </p:inputText>
+            </h:panelGrid>
+        </p:fieldset>
+
+        <p:fieldset>
+            <h:panelGrid id="pn_variable" columns="9">
+                <p:outputLabel 
+                    for="selconcesionario" 
+                    value="#{msg['manual.numeracion.concesionario']}">
+                </p:outputLabel>
+                <p:selectOneMenu autoWidth="false"
+                                 id="selconcesionario" 
+                                 value="#{cc.attrs.nameBean.numeracionSolicitada.concesionario}" 
+                                 converter="#{proveedorConverter}" 
+                                 style="width:200px; margin:12px"> 
+
+                    <f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}"/>
+                    <f:selectItems 
+                        value="#{cc.attrs.nameBean.listaConcesionarios}" 
+                        var="concesionariosel" 
+                        itemLabel="#{concesionariosel.nombre}" 
+                        itemValue="#{concesionariosel}">
+                    </f:selectItems>
+
+                    <p:ajax 
+                        event="change"
+                        listener="#{cc.attrs.nameBean.actualizarIdoIda}"
+                        update="sl_ido pn_variable in_ido_concesionario">
+                    </p:ajax>
+
+                </p:selectOneMenu>
+                
+                <p:outputLabel 
+                    for="in_ido_concesionario" 
+                    value="#{msg['manual.numeracion.ido']}">
+                </p:outputLabel>
+                <p:inputText id="in_ido_concesionario" value="#{cc.attrs.nameBean.numeracionSolicitada.concesionario.ido}"
+					disabled="true" />
+
+                <p:selectOneRadio 
+                    id="sl_ido" value="#{cc.attrs.nameBean.numeracionSolicitada.idoPnn}" 
+                    rendered="#{cc.attrs.nameBean.numeracionSolicitada.concesionario != null}">
+                    <f:selectItem 
+                        itemLabel="#{msg['manual.numeracion.ido.propio']}" 
+                        itemValue="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ido}">
+                    </f:selectItem>
+                    <f:selectItem 
+                        itemLabel="#{msg['manual.numeracion.ido.concesionario']}" 
+                        itemValue="#{cc.attrs.nameBean.numeracionSolicitada.concesionario.ido}">
+                    </f:selectItem>
+                </p:selectOneRadio>
+
+
+                <p:commandButton
+                    id="bt_seleccionar" 
+                    value="#{msg['manual.numeracion.agregar']}" 
+                    styleClass="ui-priority-primary"
+                    actionListener="#{cc.attrs.nameBean.agregarAction}" 
+                    rendered="#{cc.attrs.nameBean.tabHabilitado}"
+                    disabled="#{!cc.attrs.nameBean.habilitarAgregar}"
+                    update="MSG_Numeracion tbl_resumen btn_guardar pn_variable pn_tipos"
+                    oncomplete="PF('wvtbl_resumen').filter()"
+                    style="height:30px; width:100px; margin:12px"
+                    icon="ui-icon-check">
+                </p:commandButton>
+
+                <p:commandButton 
+                    id="bt_seleccionar_ter"
+                    value="#{msg['manual.numeracion.editar']}"
+                    styleClass="ui-priority-primary"
+                    actionListener="#{cc.attrs.nameBean.editarAction}" 
+                    rendered="#{!cc.attrs.nameBean.tabHabilitado}"
+                    disabled="#{!cc.attrs.nameBean.habilitarEditar}"
+                    update="MSG_Numeracion tbl_resumen btn_guardar pn_variable pn_tipos"
+                    style="height:30px; width:175px; margin:12px" 
+                    icon="ui-icon-pencil">
+                    <p:confirm 
+                        header="#{msg['confirmacion.titulo']}" 
+                        message="#{msg['confirmacion.mensaje.modificar']}" 
+                        icon="ui-icon-alert">
+                    </p:confirm>
+                </p:commandButton>
+
+                <p:commandButton
+                    id="bt_editar"
+                    value="#{msg['manual.numeracion.editar']}" 
+                    styleClass="ui-priority-primary"
+                    actionListener="#{cc.attrs.nameBean.editarAction}" 
+                    rendered="#{cc.attrs.nameBean.tabHabilitado}"
+                    disabled="#{!cc.attrs.nameBean.habilitarEditar}"
+                    update="MSG_Numeracion tbl_resumen btn_guardar pn_variable pn_tipos"
+                    style="height:30px; width:175px; margin:12px" 
+                    icon="ui-icon-pencil">
+                </p:commandButton>
+            </h:panelGrid>
+        </p:fieldset>
+
+        <p:dataTable 
+            id="tbl_resumen" 
+            var="tablaResumen" 
+            widgetVar="wvtbl_resumen"
+            value="#{cc.attrs.nameBean.numeracionesSolicitadas}"
+            selection="#{cc.attrs.nameBean.selectedNumeracionSolicitada}"
+            scrollable="true"
+            emptyMessage="#{msg['buscador.noresultados']}"	
+            rowSelectMode="checkbox"
+            paginator="true" paginatorPosition="bottom" 
+            rows="#{cc.attrs.nameBean.registroPorPagina}"
+            resizableColumns="true" sortBy="#{tablaResumen.idRegion.idRegion}">
+
+            <f:facet name="header">#{msg['manual.numeraicon.resumen']}</f:facet>
+
+            <p:ajax 
+                event="rowSelectCheckbox"
+                update=":#{cc.attrs.formAsignacion}" 
+                listener="#{cc.attrs.nameBean.onRowSelect}">
+            </p:ajax>
+
+            <p:ajax 
+                event="rowUnselectCheckbox" 
+                update=":#{cc.attrs.formAsignacion}" 
+                listener="#{cc.attrs.nameBean.onRowUnSelectNumeracion}">
+            </p:ajax> 
+            
+            <p:ajax 
+                event="toggleSelect" 
+                update=":#{cc.attrs.formAsignacion}" 
+                listener="#{cc.attrs.nameBean.onRowSelectall}">
+            </p:ajax> 
+            
+            
+ 			<p:column
+				selectionMode="multiple"
+				immediateSelection="true"
+		    	headerText=""
+		    	width="15" 
+		    	style="font-size:12px;">
+		    </p:column>
+            
+            <p:column 
+                headerText="Zona" 
+                filterBy="#{tablaResumen.idRegion.idRegion}"
+                sortBy="#{tablaResumen.idRegion.idRegion}"
+                resizable="true"
+                style="text-align:center; font-size:12px; text-overflow:ellipsis; width: 90px;"
+                filterMaxLength="1">
+                <h:outputText 
+                    value="#{tablaResumen.idRegion.idRegion}"
+                    title="#{tablaResumen.idRegion.descripcion}">
+                </h:outputText>
+            </p:column>
+
+            <p:column 
+                headerText="#{msg['analisis.cantidad']}" 
+                filterBy="#{tablaResumen.cantSolicitada}"
+                sortBy="#{tablaResumen.cantSolicitada}"
+                resizable="true" width="75"
+                style="text-align:center; font-size:12px; text-overflow:ellipsis;"
+                filterMaxLength="7">
+                <h:outputText 
+                    value="#{tablaResumen.cantSolicitada}"
+                    title="#{tablaResumen.cantSolicitada}">
+                </h:outputText>
+            </p:column>
+
+            <p:column 
+                headerText="Modalidad"
+                filterBy="#{tablaResumen.tipoRed.descripcion}-#{tablaResumen.tipoModalidad.cdg}"
+                sortBy="#{tablaResumen.tipoRed.descripcion}-#{tablaResumen.tipoModalidad.cdg}"
+                resizable="true" width="75"
+                style="text-align:center; font-size:12px; text-overflow:ellipsis;">
+                <h:outputText
+                    value="#{tablaResumen.tipoRed.descripcion}"
+                    rendered="#{tablaResumen.tipoRed.cdg != 'M'}"
+                    title="#{tablaResumen.tipoRed.descripcion}">
+                </h:outputText>
+                <h:outputText 
+                    value="#{tablaResumen.tipoRed.descripcion}-#{tablaResumen.tipoModalidad.cdg}" 
+                    rendered="#{tablaResumen.tipoRed.cdg == 'M'}"
+                    title="#{tablaResumen.tipoRed.descripcion}-#{tablaResumen.tipoModalidad.cdg}">
+                </h:outputText>
+            </p:column>
+
+            <p:column 
+                headerText="#{msg['analisis.idoPnn']}" 
+                filterBy="#{tablaResumen.idoPnn}"
+                sortBy="#{tablaResumen.idoPnn}"
+                resizable="true" width="75"
+                style="text-align:center; font-size:12px; text-overflow:ellipsis;"
+                filterMaxLength="3"
+                filterFunction="#{idoaConverter.filterF}">
+                <h:outputText 
+                	converter="#{idoaConverter}"
+                    value="#{tablaResumen.idoPnn}"
+                    title="#{tablaResumen.idoPnn}">
+                </h:outputText>
+            </p:column>
+
+            <p:column 
+                headerText="#{msg['analisis.idaPnn']}" 
+                filterBy="#{tablaResumen.idaPnn}"
+                sortBy="#{tablaResumen.idaPnn}"
+                resizable="true" width="75"
+                style="text-align:center; font-size:12px; text-overflow:ellipsis;"
+                filterMaxLength="3"
+                filterFunction="#{idoaConverter.filterF}">
+                <h:outputText
+                	converter="#{idoaConverter}" 
+                    value="#{tablaResumen.idaPnn}"
+                    title="#{tablaResumen.idaPnn}">
+                </h:outputText>
+            </p:column>
+
+            <p:column 
+                headerText="Ido concesionario red PNN"
+                filterBy="#{tablaResumen.concesionario.ido}"
+                sortBy="#{tablaResumen.concesionario.ido}"
+                resizable="true" width="75"
+                style="text-align:center; font-size:12px; text-overflow:ellipsis;"
+                filterMaxLength="3"
+                filterFunction="#{idoaConverter.filterF}">
+                <h:outputText
+                	converter="#{idoaConverter}" 
+                    value="#{tablaResumen.concesionario.ido}"
+                    title="#{tablaResumen.concesionario.ido}">
+                </h:outputText>
+            </p:column>
+
+            <p:column 
+                headerText="#{msg['analisis.concesionario']}" 
+                filterBy="#{tablaResumen.concesionario.nombre}"
+                sortBy="#{tablaResumen.concesionario.nombre}"
+                resizable="true" width="150"
+                style="text-align:center; font-size:12px; text-overflow:ellipsis;"
+                >
+                <h:outputText 
+                    value="#{tablaResumen.concesionario.nombre}"
+                    title="#{tablaResumen.concesionario.nombre}">
+                </h:outputText>
+            </p:column>
+
+            <f:facet name="footer">
+                <p:outputLabel value="Total fijo: " />
+                <h:outputText value="#{cc.attrs.nameBean.totalFijo} "/>
+
+                <p:outputLabel value="Total movil " />
+                <h:outputText value="#{cc.attrs.nameBean.totalMovil} "/>
+
+                <p:outputLabel value="Total movil-CPP: " />
+                <h:outputText value="#{cc.attrs.nameBean.totalCpp} "/>
+
+                <p:outputLabel value="Total movil-MPP: " />
+                <h:outputText value="#{cc.attrs.nameBean.totalMpp} "/>
+
+                <p:outputLabel value="Total numeración: " />
+                <h:outputText value="#{cc.attrs.nameBean.totalNum} "/>
+
+                <p:outputLabel value="Total registros: " />
+                <h:outputText value="#{cc.attrs.nameBean.totalReg}"/>
+
+                <p:commandButton 
+                    value="Eliminar" id="bt_eliminar" process="@this" 
+                    actionListener="#{cc.attrs.nameBean.eliminarAction}"
+                    update=":#{cc.attrs.formAsignacion} :#{p:component('MSG_Numeracion')}" rendered="#{cc.attrs.nameBean.tabHabilitado}"
+                    style="height:30px; width:100px; font-size:12px; margin:12px"
+                    icon="ui-icon-circle-close">
+                   
+                </p:commandButton> 
+
+                <p:commandButton 
+                    value="Eliminar" id="bt_eliminar_ter" process="@this" 
+                    actionListener="#{cc.attrs.nameBean.eliminarAction}"
+                    update=":#{cc.attrs.formAsignacion} :#{p:component('MSG_Numeracion')}" rendered="#{!cc.attrs.nameBean.tabHabilitado}"
+                    style="height:30px; width:100px; font-size:12px; margin:12px"
+                    icon="ui-icon-circle-close">
+                    <p:confirm 
+                        header="#{msg['confirmacion.titulo']}"
+                        message="#{msg['confirmacion.mensaje.modificar']}" 
+                        icon="ui-icon-alert">
+                    </p:confirm>
+                </p:commandButton>
+            </f:facet>
+        </p:dataTable>
+
+        <p:panel id="panel_boton" styleClass="botonera alaDcha">
+            <p:commandButton 
+                value="#{msg['manual.generales.btn.guardar']}" 
+                id="btn_guardar" 
+                process="@this"
+                disabled="#{cc.attrs.nameBean.habilitarGuardar eq false}"
+                icon="ui-icon-disk"
+                actionListener="#{cc.attrs.nameBean.guardar}"
+                update=":#{cc.attrs.formAsignacion}" 
+                style="height:30px; width:94px ;margin-right:20px;">
+            </p:commandButton>
+        </p:panel>
+
+        <p:confirmDialog 
+            global="true" 
+            showEffect="fade" hideEffect="explode" 
+            closeOnEscape="true" closable="false" 
+            severity="alert" widgetVar="cd">
+            <p:commandButton 
+                value="#{msg['confirmacion.aceptar']}" 
+                type="button"  					
+                styleClass="ui-confirmdialog-yes">
+            </p:commandButton>
+            <p:commandButton 
+                value="#{msg['confirmacion.rechazar']}" 
+                styleClass="ui-confirmdialog-no">
+            </p:commandButton>
+        </p:confirmDialog>
+
+    </composite:implementation>
+</html>

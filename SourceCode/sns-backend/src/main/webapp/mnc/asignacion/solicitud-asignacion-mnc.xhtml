@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<h:form id="FORM_SolicitudAsignacionMNC">
+
+		<p:messages id="MSG_Wizard_SolicitudAsignacionMNC" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+		
+		<p:wizard 
+			widgetVar="WIZ_SolicitudAsignacion"
+			id="WIZ_SolicitudAsignacion" 
+			flowListener="#{solicitudAsignacionMNCBean.siguientePaso}"
+			showNavBar="true"
+			nextLabel="#{msg['manual.tab.siguiente']}" 
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width: 1050px">
+
+			<p:tab id="WIZ_SolicitudAsignacion_TAB_Proveedor" title="#{msg['manual.tab.generales']}">
+				<sns:generalesAsignacionMNC id="TAB_Generales_AsigMNC" nameBean="#{solicitudAsignacionMNCBean.tabGenerales}" />
+			</p:tab>
+			
+			<p:tab id="WIZ_SolicitudAsignacion_TAB_Analisis" title="#{msg['manual.tab.analisis']}" rendered="#{!solicitudAsignacionMNCBean.ventanillaFuncionalidadActiva}">
+				<sns:analisisAsignacionMNC id="TAB_Analisis_AsigMNC" nameBean="#{solicitudAsignacionMNCBean.tabAnalisis}"/>
+			</p:tab>
+
+			<p:tab id="WIZ_SolicitudAsignacion_TAB_AnalisisVE" title="#{msg['manual.tab.analisis']}" rendered="#{solicitudAsignacionMNCBean.ventanillaFuncionalidadActiva}">
+				<sns:analisisAsignacionMNCVE id="TAB_Analisis_AsigMNCVE" nameBean="#{solicitudAsignacionMNCBean.tabAnalisisVE}"/>
+			</p:tab>
+			
+			<p:tab id="WIZ_SolicitudAsignacion_TAB_Oficios" title="#{msg.oficio}">
+				<sns:generarOficio nameBean="#{solicitudAsignacionMNCBean.tabGenerarOficio}"/>
+			</p:tab>
+		
+		</p:wizard>
+
+	</h:form>
+
+	<!-- Modal de Edición de Proveedores. -->
+	<p:dialog
+		id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+		modal="true" appendTo="@(body)" closable="false"
+		header="#{msg['catalogo.proveedores.edicion.cabecera']}" 
+		scrollable="true" resizable="true" width="1280" height="500">
+		<p:ajax 
+			event="close"
+			listener="#{solicitudAsignacionMNCBean.tabGenerales.actualizarEdicionProveedor}"
+			update="FORM_SolicitudAsignacionMNC:TAB_Generales_AsigMNC">
+		</p:ajax>
+		<p:commandButton
+			id="BTN_Salir" global="false"
+			styleClass="customCloseModal"
+			value="X" closable="false"
+			onclick="PF('MDL_Proveedores').hide()">
+			<p:resetInput target="FORM_GestionProveedor" />	
+		</p:commandButton>
+		<ui:include src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml"/>
+	</p:dialog>
+
+	<!-- Modal para generar directamente el oficio del trámite -->
+	<p:dialog id="modalOficioTramite2" widgetVar="modalOficioTramite2"
+		modal="true" appendTo="@(body)" header="Generar oficio del tramite"
+		closeOnEscape="true" closable="true" resizable="false" width="80%"
+		height="430">
+
+		<h:form id="oficioForm2">
+			<sns:generadorOficioCommon nameBean="#{solicitudAsignacionMNCBean.tabAnalisis.generadorOficiosBean}"  />
+		</h:form>
+	</p:dialog>
+
+	<!-- Modal para generar directamente el oficio del trámite para flujo VE -->
+	<p:dialog id="modalOficioTramite3" widgetVar="modalOficioTramite3"
+		modal="true" appendTo="@(body)" header="Generar oficio del tramite"
+		closeOnEscape="true" closable="true" resizable="false" width="80%"
+		height="430">
+
+		<h:form id="oficioForm3">
+			<sns:generadorOficioCommon nameBean="#{solicitudAsignacionMNCBean.tabAnalisisVE.generadorOficiosBean}"  />
+		</h:form>
+	</p:dialog>
+
+</html>

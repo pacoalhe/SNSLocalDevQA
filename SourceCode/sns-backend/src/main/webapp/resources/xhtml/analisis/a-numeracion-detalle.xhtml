@@ -1,0 +1,290 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+
+	<ui:composition>
+		<!-- Tabla de numeración solicitada seleccionable -->
+
+		<h:panelGrid 
+			id="PGD_detalleTablas" 
+			columns="4"
+			rendered="#{cc.attrs.nameBean.analizado eq true}"
+			style="vertical-align:top;">
+			
+			<!-- Tabla Numeraciones menores al millar  -->
+			<p:dataTable 
+				id="TBLGN_detalleMenoresAlMillar"
+				widgetVar="wid_detalleMenoresAlMillar"
+				var="numeracionDispMillar"
+				value="#{cc.attrs.nameBean.lineasDisponiblesMillarList}"
+				selectionMode="single"
+				selection="#{cc.attrs.nameBean.selectNumDispoMillar}"
+				emptyMessage="#{msg['buscador.noresultados']}"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+				paginator="true" 
+            	lazy="true"
+            	paginatorPosition="bottom">
+            	
+            	<f:facet name="header">#{msg['analisis.tabla.menoresMillar']}</f:facet>
+            	
+            	<p:ajax 
+					event="rowSelect"
+					listener="#{cc.attrs.nameBean.serieMillarOnRowSelect}"
+					async="true" 
+					update="#{cc.attrs.update}">
+				</p:ajax>
+				
+				<p:column headerText="Zona" style="text-align:center;" 
+					filterMaxLength="1">
+					<h:outputText value="#{numeracionDispMillar.idRegion} " />
+				</p:column> 
+				<p:column filterBy="#{numeracionDispMillar.cdgNir}" sortBy="#{numeracionDispMillar.codigoNir}" headerText="NIR" style="text-align:center;"
+				    filterMaxLength="3">
+					<h:outputText value="#{numeracionDispMillar.codigoNir}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispMillar.idSna}" headerText="SNA" style="text-align:center;"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispMillar.idSerie}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispMillar.ocupacion}" headerText="Ocupación" 
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispMillar.ocupacion}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispMillar.disponible}" headerText="Disponible"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispMillar.disponible}" />
+				</p:column>
+			
+			</p:dataTable>	
+
+			<!-- Tabla Numeración disponibles en el PST  -->
+			<p:dataTable 
+				id="TBLGN_detallePST" 
+				var="numeracionDisp"
+				widgetVar="wid_detallePST"
+				value="#{cc.attrs.nameBean.lineasDisponiblesPSTList}"
+				selectionMode="single"
+				selection="#{cc.attrs.nameBean.selectNumDispoPST}"
+				emptyMessage="#{msg['buscador.noresultados']}"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+            	paginator="true" 
+            	lazy="true"
+            	paginatorPosition="bottom">
+				
+				<f:facet name="header">#{msg['analisis.tabla.pst']}</f:facet>
+			
+				<p:ajax 
+					event="rowSelect"
+					listener="#{cc.attrs.nameBean.seriePstOnRowSelect}"
+					async="true" 
+					update="#{cc.attrs.update}">
+				</p:ajax>
+				
+				<p:column headerText="Zona" style="text-align:center;" 
+					filterMaxLength="1">
+					<h:outputText value="#{numeracionDisp.idRegion} " />
+				</p:column> 
+				<p:column filterBy="#{numeracionDisp.cdgNir}" sortBy="#{numeracionDisp.codigoNir}" headerText="NIR" style="text-align:center;"
+				    filterMaxLength="3">
+					<h:outputText value="#{numeracionDisp.codigoNir}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDisp.idSna}" headerText="SNA" style="text-align:center;"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDisp.idSerie}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDisp.ocupacion}" headerText="Ocupación" 
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDisp.ocupacion}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDisp.disponible}" headerText="Disponible"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDisp.disponible}" />
+				</p:column>
+			</p:dataTable>
+
+			<!-- Tabla Numeración disponibles en otros PST’s  -->
+			<p:dataTable 
+				id="TBLGN_detalleNoPST" 
+				var="numeracionDispNoPST"
+				widgetVar="wid_detalleNoPST"
+				value="#{cc.attrs.nameBean.lineasDisponiblesNoPSTList}"
+				selectionMode="single"
+				selection="#{cc.attrs.nameBean.selectNumDispoNoPST}"
+				emptyMessage="#{msg['buscador.noresultados']}"	
+				rows="#{cc.attrs.nameBean.registroPorPagina}" 
+				lazy="true"
+            	paginator="true"
+            	paginatorPosition="bottom">
+			
+				<f:facet name="header">#{msg['analisis.tabla.otrospst']}</f:facet>
+			
+				<p:ajax 
+					event="rowSelect"
+					listener="#{cc.attrs.nameBean.serieOtroPstOnRowSelect}"
+					async="true" 
+					update="#{cc.attrs.update}">
+				</p:ajax>
+				<p:column headerText="Zona" 
+						  style="text-align:center;" filterMaxLength="1">
+					<h:outputText value="#{numeracionDispNoPST.idRegion}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispNoPST.cdgNir}" sortBy="#{numeracionDispNoPST.codigoNir}" headerText="NIR" style="text-align:center;" filterMaxLength="3">
+					<h:outputText value="#{numeracionDispNoPST.codigoNir}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispNoPST.idSna}"  headerText="SNA"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispNoPST.idSerie}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispNoPST.ocupacion}" headerText="Ocupación"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispNoPST.ocupacion}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispNoPST.disponible}" headerText="Disponible"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispNoPST.disponible}" />
+				</p:column>
+			</p:dataTable>
+
+			<!-- Tabla Numeración disponible por serie -->
+			<p:dataTable 
+				id="TBLGN_detalleSeries" 
+				var="numeracionDispSerie"
+				widgetVar="wid_detalleSeries"
+				value="#{cc.attrs.nameBean.lineasDisponiblesSeriesList}"
+				rowSelectMode="checkbox" 
+				selection="#{cc.attrs.nameBean.selectSerieLibre.seleccionTabla}"
+				emptyMessage="#{msg['buscador.noresultados']}"
+				lazy="true"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+            	paginator="true"
+            	paginatorPosition="bottom">
+			
+				<f:facet name="header">#{msg['analisis.tabla.series']}</f:facet>
+				<p:ajax 
+					event="toggleSelect" 
+					listener="#{cc.attrs.nameBean.seleccionPaginaSerieLibre}" 
+					update="#{cc.attrs.update}">
+				</p:ajax>
+			
+				<p:ajax 
+					event="rowSelectCheckbox" 
+					listener="#{cc.attrs.nameBean.seleccionSerieLibre}" 
+					update="#{cc.attrs.update}">
+				</p:ajax>
+			
+	       		<p:ajax 
+	       			event="rowUnselectCheckbox" 
+					listener="#{cc.attrs.nameBean.deSeleccionSerieLibre}"
+					update="#{cc.attrs.update}">
+				</p:ajax>
+			
+				<p:column
+					selectionMode="multiple"
+			    	headerText=""
+			    	width="15" 
+			    	style="font-size:12px;">
+			    </p:column>
+		    
+				<p:column headerText="Zona"
+				    style="text-align:center;" filterMaxLength="1">
+					<h:outputText value="#{numeracionDispSerie.idRegion}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispSerie.cdgNir}" sortBy="#{numeracionDispSerie.codigoNir}" headerText="NIR"
+				    filterMaxLength="3">
+					<h:outputText value="#{numeracionDispSerie.codigoNir}" />
+				</p:column>
+				<p:column filterBy="#{numeracionDispSerie.idSna}" headerText="SNA" 
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispSerie.idSerie}" />
+				</p:column>
+				<p:column headerText="Ocupación" 
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispSerie.ocupacion}"/>
+				</p:column>
+				<p:column headerText="Disponible"
+				    filterMaxLength="5">
+					<h:outputText value="#{numeracionDispSerie.disponible}" />
+				</p:column>
+			</p:dataTable>
+
+		</h:panelGrid>
+	
+		<h:panelGrid 
+			id="PGD_porcentaje" 
+			columns="6" 
+			style="margin-top:20px" 
+			cellpadding="3"	
+			cellspacing="3"
+			rendered="#{cc.attrs.nameBean.analizado eq true}">
+	
+			<p:outputLabel value="Series con asignación: " />
+			<h:outputText value="#{cc.attrs.nameBean.cantSeriesAsignadaAbn}">
+				<f:convertNumber groupingUsed="true" />
+			</h:outputText>
+			
+			<p:outputLabel value="Total de series en la ZONA: " />
+			<h:outputText value="#{cc.attrs.nameBean.totalSeriesAbn}">
+				<f:convertNumber groupingUsed="true" />
+			</h:outputText>
+			
+			<p:outputLabel value="% de ocupación de series: " />
+			<h:outputText value="#{cc.attrs.nameBean.porcentajeOcupacionSerie} %"/>
+			
+			<p:outputLabel value="Numeración asignada en la ZONA: " />
+			<h:outputText value="#{cc.attrs.nameBean.cantNumeracionAsignadaAbn}">
+				<f:convertNumber groupingUsed="true" />
+			</h:outputText>
+			
+			<p:outputLabel value="Total de numeración sobre la ZONA:  " />
+			<h:outputText value="#{cc.attrs.nameBean.totalNumeracionAbn}">
+				<f:convertNumber groupingUsed="true" />
+			</h:outputText>
+			
+			<p:outputLabel value="% de ocupación de la numeración: " />
+			<h:outputText value="#{cc.attrs.nameBean.porcentajeOcupacionNumeracion} %"/>
+		</h:panelGrid>
+	
+		<h:panelGrid 
+			id="PGP_detalleSeleccionado" 
+			style="vertical-align:top;margin-top:20px">
+			
+			<!-- Tabla Serie ocupada seleccionada  -->
+			<p:dataTable 
+				id="TBLGN_detalleSeleccionado"
+				var="serieSeleccionada"
+				value="#{cc.attrs.nameBean.numeracionAsignadaSerieList}"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+            	paginator="true" 
+				rendered="#{cc.attrs.nameBean.renderSerieOcupada}">
+			
+				<f:facet name="header">Numeración asignada en la serie</f:facet>
+
+				<p:column headerText="ZONA" style="text-align:center;">
+					<h:outputText value="#{serieSeleccionada.serie.nir.codigo != null ? serieSeleccionada.serie.nir.codigo.toString().substring(0, 1) : ''}" />
+				</p:column>
+				<p:column headerText="NIR">
+					<h:outputText value="#{serieSeleccionada.serie.nir.codigo}" />
+				</p:column>
+				<p:column headerText="SNA">
+					<h:outputText value="#{serieSeleccionada.serie.snaAsString}" />
+				</p:column>
+				<p:column headerText="Número inicial">
+					<h:outputText value="#{serieSeleccionada.numInicio}" />
+				</p:column>
+				<p:column headerText="Número Final">
+					<h:outputText value="#{serieSeleccionada.numFinal}" />
+				</p:column>
+				<p:column headerText="Modalidad ">
+					<h:outputText value="#{serieSeleccionada.tipoRed.descripcion}" rendered="#{serieSeleccionada.tipoRed.cdg != 'M'}"/>
+					<h:outputText value="#{serieSeleccionada.tipoRed.descripcion}-#{serieSeleccionada.tipoModalidad.cdg}" rendered="#{serieSeleccionada.tipoRed.cdg == 'M'}"/>
+				</p:column>
+				<p:column headerText="PST Asignatario">
+					<h:outputText value="#{serieSeleccionada.asignatario.nombre}" />
+				</p:column>
+
+			</p:dataTable>
+		</h:panelGrid>	
+	</ui:composition>
+</html>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<h:form id="FORM_SolicitudCesionMNC">
+	
+		<p:messages id="MSG_Wizard_SolicitudCesionMNC" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+		
+		<p:wizard 
+			widgetVar="WIZ_SolicitudCesion"
+			id="WIZ_SolicitudCesion" 
+			flowListener="#{solicitudCesionMNCBean.siguientePaso}"
+			showNavBar="true"
+			nextLabel="#{msg['manual.tab.siguiente']}" 
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width: 1050px">
+		
+			<p:tab id="WIZ_SolicitudCesion_TAB_Proveedor" title="#{msg['manual.tab.generales']}">
+				<sns:generalesCesionMNC id="TAB_Generales_CesMNC" nameBean="#{solicitudCesionMNCBean.tabGenerales}" />
+			</p:tab>
+			
+			<p:tab id="WIZ_SolicitudCesion_TAB_Cesion" title="#{msg['cesion.mnc.title']}" rendered="#{!solicitudCesionMNCBean.ventanillaFuncionalidadActiva}">
+				<sns:cesionMNC nameBean="#{solicitudCesionMNCBean.tabCesion}" />
+			</p:tab>
+			
+			<p:tab id="WIZ_SolicitudCesion_TAB_CesionVE" title="#{msg['cesion.mnc.title']}" rendered="#{solicitudCesionMNCBean.ventanillaFuncionalidadActiva}">
+				<sns:cesionMNCVE nameBean="#{solicitudCesionMNCBean.tabCesionVE}" />
+			</p:tab>
+
+			<p:tab id="WIZ_SolicitudCesion_TAB_Oficios" title="#{msg.oficio}">
+				<sns:generarOficio nameBean="#{solicitudCesionMNCBean.tabGenerarOficio}"/>
+			</p:tab>
+		
+		</p:wizard>
+		
+	</h:form>
+
+	<!-- Modal de Edición de Proveedores. -->
+	<p:dialog
+		id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+		modal="true" appendTo="@(body)" closable="false"
+		header="#{msg['catalogo.proveedores.edicion.cabecera']}" 
+		scrollable="true" resizable="true" width="1280" height="500">
+		<p:ajax 
+			event="close"
+			listener="#{solicitudCesionMNCBean.tabGenerales.actualizarEdicionProveedor}"
+			update="FORM_SolicitudCesionMNC:TAB_Generales_CesMNC">
+		</p:ajax>
+		<p:commandButton
+			id="BTN_Salir" global="false"
+			styleClass="customCloseModal"
+			value="X" closable="false"
+			onclick="PF('MDL_Proveedores').hide()">
+			<p:resetInput target="FORM_GestionProveedor" />	
+		</p:commandButton>
+		<ui:include src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml"/>
+	</p:dialog>
+
+</html>

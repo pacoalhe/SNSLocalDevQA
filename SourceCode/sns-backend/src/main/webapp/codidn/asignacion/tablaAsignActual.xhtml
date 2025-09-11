@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<p:dataTable id="TBL_ResumenAsignActual" var="totals"
+	value="#{cc.attrs.nameBean.datos.listaTotalesPorcentaje}"
+	paginator="true" paginatorPosition="bottom"
+	rows="#{cc.attrs.nameBean.registroPorPagina}" resizableColumns="true"
+	scrollable="true" emptyMessage="#{msg['buscador.noresultados']}">
+
+	<f:facet name="header">#{msg['asginacion.resumen.actual']}</f:facet>
+
+	<p:column headerText="#{msg['asignacion.codigos.disponibles']}"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{totals.totalCodigosDisponibles}" />
+	</p:column>
+
+	<p:column headerText="#{msg['asignacion.codigos.asignados']}"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{totals.totalCodigosAsignados}" />
+	</p:column>
+
+	<p:column headerText="#{msg['asignacion.porcentaje.uso']}"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{totals.porcentajeDeUso}%" />
+	</p:column>
+
+</p:dataTable>
+
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+	
+	<h:form id="FRM_Nuevo_Semaforo">
+	
+	<p:messages id="MSG_ConsultaSemaforo" showDetail="false" showSummary="true" 
+				autoUpdate="false" closable="true" showIcon="false"/>
+		
+		<p:fieldset id="FLS_Datos" legend="#{msg['semaforo.altaSemaforo']}">
+			<h:panelGrid columns="4" cellspacing="3" cellpadding="3">
+						
+				<p:outputLabel for="CMB_Tramite" value="Nombre Tramite" />
+				<p:panelGrid style="display:block; text-align:center;">
+				<p:selectOneMenu id="CMB_Tramite" required="true"
+					value="#{consultaSemaforoBean.semaforo.tipoSolicitud}"
+					converter="#{tipoSolicitudConverter}"
+					autoWidth="false">
+					<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+					<f:selectItems
+						value="#{consultaSemaforoBean.tipoSolicitudes}"
+						var="tipoSolicitud" itemLabel="#{tipoSolicitud.descripcion}"
+						itemValue="#{tipoSolicitud}">
+					</f:selectItems>
+					<p:ajax 
+						event="change"
+						update="INP_Dias_Prevencion INP_Dias_Desahogo INP_Dias_Prorroga INP_Dias_Respuesta INP_Dias_Entrega BTN_Calendar"
+						listener="#{consultaSemaforoBean.habilitarInput}">
+					</p:ajax>
+				</p:selectOneMenu>
+				</p:panelGrid>
+			
+				<p:outputLabel for="INP_Dias_Prevencion" value="Días límite prevención"/>
+				<p:inputText
+					id="INP_Dias_Prevencion"
+					required="false"
+					maxValue="30" 
+					minValue="1"
+					value="#{consultaSemaforoBean.semaforo.diasLimitePrevencion}"
+					type="number"
+					style="width:200px"
+					disabled="#{consultaSemaforoBean.semaforo.tipoSolicitud == null}">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Desahogo" value="Dias límite desahogo"/>
+				<p:inputText
+					id="INP_Dias_Desahogo"
+					required="false"
+					maxValue="30" 
+					minValue="1"
+					value="#{consultaSemaforoBean.semaforo.diasLimiteDesahogo}"					
+					type="number"
+					disabled="#{consultaSemaforoBean.semaforo.tipoSolicitud == null}"
+					style="width:200px">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Prorroga" value="Días límite prórroga"/>
+				<p:inputText
+					id="INP_Dias_Prorroga"
+					required="false"
+					maxValue="30" 
+					minValue="1" 
+					value="#{consultaSemaforoBean.semaforo.diasLimiteProrroga}"
+					type="number"
+					disabled="#{consultaSemaforoBean.semaforo.tipoSolicitud == null}"
+					style="width:200px">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Respuesta" value="Días límite respuesta"/>
+				<p:inputText
+					id="INP_Dias_Respuesta"
+					required="true"
+					maxValue="30" 
+					minValue="1" 
+					value="#{consultaSemaforoBean.semaforo.diasLimiteRespuesta}"
+					type="number"
+					disabled="#{!(consultaSemaforoBean.habilitarEntradaRespuesta)}"
+					style="width:200px">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Entrega" value="Días límite entrega"/>
+				<p:inputText
+					id="INP_Dias_Entrega"
+					required="true"
+					maxValue="30" 
+					minValue="1"
+					value="#{consultaSemaforoBean.semaforo.diasLimiteEntrega}"
+					type="number"
+					disabled="#{!(consultaSemaforoBean.habilitarEntradaEntrega)}"
+					style="width:200px">
+				</p:inputText>
+				
+				<!-- <p:outputLabel for="INP_ID_Sol" value="Consecutivo"/>
+				<p:inputText
+					id="INP_ID_Sol"
+					required="true"
+					value="#{consultaSemaforoBean.solicitud.id}"
+					disabled="#{consultaSemaforoBean.semaforo.tipoSolicitud == null}"
+					style="width:200px">
+				</p:inputText> -->
+				
+				<!-- <h:panelGrid columns="2">
+					<p:outputLabel for="RD_Habilitar" value="Habilitar"/>
+				    <p:selectOneRadio id="RD_Habilitar" value="#{consultaSemaforoBean.semaforo.habilitado}"
+				    	required="true">
+				    	<f:selectItem itemLabel="Si" itemValue="Y"/>
+				    </p:selectOneRadio> 				    
+		        </h:panelGrid> -->
+			</h:panelGrid>
+			
+			<p:panelGrid id="PNL_Accion" style="display:block; text-align:center;">
+				<p:commandButton
+					id="BTN_Guardar"
+					icon="ui-icon-disk"
+					value="#{msg['manual.generales.btn.guardar']}"
+					action="#{consultaSemaforoBean.guardarSemaforo}"
+					update="FRM_Nuevo_Semaforo"		
+					disabled="#{consultaSemaforoBean.agregarNuevoSemaforo}"			
+					style="height:30px; width:120px;margin-top: 20px;">
+				</p:commandButton>
+				
+				<p:button
+					id="BTN_Calendar"
+					target="_blank"
+					onclick="window.open('/sns-backend/admin-catalogos/calendario/consultaCalendario.xhtml')"
+					icon="ui-icon-extlink"
+					value="Calendario"							
+					style="height:30px; width:120px;margin-top: 20px;">
+				</p:button>
+				<!-- rendered="#{consultaSemaforoBean.agregarNuevoSemaforo}" -->	
+			</p:panelGrid>
+		</p:fieldset>
+	</h:form>
+	
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+		
+		<p:messages id="MSG_ConsultarLiberacionesMnc" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+		<fieldset
+			class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+			<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['mainMenu.MNC']}/#{msg['mainMenu.LiberacionDevolucion2']}</legend>
+			
+				<h:form id="FRM_ConsultarLiberacionesMnc">
+					<fieldset class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+						<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['buscador.solicitud']}</legend>
+						<!-- Panel de elementos de búsqueda -->
+						<h:panelGrid id="PNL_Busqueda" columns="8" style="float:left" cellpadding="3" cellspacing="3">
+							<!-- Consecutivo de la solicitud a buscar -->
+							<h:outputLabel value="#{msg['consultar.Consecutivo']}" />
+							<p:inputText id="TXT_Consecutivo" required="false" minValue="9"
+								maxlength="9" mask="9"
+								value="#{consultarLiberacionesMncBean.dataForm.consecutivo}"
+								label="#{msg['consultar.Consecutivo']}" style="width: 141px;">
+							</p:inputText>
+							<!-- Folio VE de la solicitud a buscar -->
+							<h:outputLabel value="#{msg['consultar.FolioVE']}" />
+							<p:inputText id="TXT_FolioVE" required="false" minValue="9"
+								maxlength="9" mask="9"
+								value="#{consultarLiberacionesMncBean.dataForm.folioVE}"
+								label="#{msg['consultar.FolioVE']}" style="width: 141px;">
+							</p:inputText>
+							<!-- PST solicitante de las solicitudes a buscar -->
+							<h:outputLabel for="selproveedor" value="#{msg['consultar.PST_Solicitante']}" />
+							<p:selectOneMenu id="selproveedor" autoWidth="false" style="width:150px;"
+								value="#{consultarLiberacionesMncBean.dataForm.proveedor}"
+								converter="#{proveedorConverter}">
+								<f:selectItem itemLabel="Seleccionar" />
+								<f:selectItems
+									value="#{consultarLiberacionesMncBean.dataForm.listaProveedores}"
+									var="proveedorsel" itemLabel="#{proveedorsel.nombre}"
+									itemValue="#{proveedorsel}">
+								</f:selectItems>
+							</p:selectOneMenu>
+							
+							<!-- Número de oficio de la solicitud a buscar -->
+							<h:outputLabel value="#{msg['consultar.Numero_oficio']}" />
+							<p:inputText id="TXT_Oficio" required="false" maxlength="51"
+								value="#{consultarLiberacionesMncBean.dataForm.numeroOficio}"
+								label="#{msg['consultar.Numero_oficio']}" style="width: 141px;">
+							</p:inputText>
+							
+							<!-- Tipo de oficio de las solicitudes a buscar-->
+							<h:outputLabel value="#{msg['consultar.TipoDestinatario']}" />
+							<p:selectOneMenu id="selTipoDestinatario"
+								value="#{consultarLiberacionesMncBean.dataForm.tipoOficioSeleccionado}"
+								converter="#{tipoDestinatarioConverter}">
+								<f:selectItem itemLabel="Seleccionar" />
+								<f:selectItems
+									value="#{consultarLiberacionesMncBean.dataForm.listaTipoOficios}"
+									var="tipoDestinatariosel" 
+									itemLabel="#{tipoDestinatariosel.descripcion}"
+									itemValue="#{tipoDestinatariosel}">
+								</f:selectItems>
+							</p:selectOneMenu>
+							
+							<!-- Fecha de oficio de las solicitudes a buscar-->
+							<h:outputLabel value="#{msg['consultar.Fecha_oficio']}" />
+							<p:calendar id="fechaOficio" required="false" locale="mx_MX"
+								value="#{consultarLiberacionesMncBean.dataForm.fechaOficio}"
+								pattern="dd/MM/yyyy" mask="true" style="width:150px"
+								label="#{msg['consultar.Fecha_Oficio']} #{msg.fechaOficio}"
+								navigator="true" yearRange="1995:c+10">
+							</p:calendar>
+							<!-- Estatus de la solicitud -->
+							<h:outputLabel for="selestado" value="#{msg['consultar.Estatus']}" />
+							<p:selectOneMenu id="selestado"
+								value="#{consultarLiberacionesMncBean.dataForm.estadoSeleccionado}"
+								converter="#{estatusSolicitudConverter}">
+								<f:selectItem itemLabel="Seleccionar" />
+								<f:selectItems
+									value="#{consultarLiberacionesMncBean.dataForm.listaEstados}"
+									var="estados1" itemLabel="#{estados1.descripcion}"
+									itemValue="#{estados1}">
+								</f:selectItems>
+							</p:selectOneMenu>
+						
+							<!-- Fecha solicitud desde -->
+							<h:outputLabel value="#{msg['consultar.fecha_solicitud_desde']}" />
+							<p:calendar id="fSolicitudDesdeS" required="false" locale="mx_MX"
+								value="#{consultarLiberacionesMncBean.dataForm.fechaDesdeSolicitud}"
+								pattern="dd/MM/yyyy" mask="true" style="width:150px"
+								label="#{msg['consultar.Fecha_solicitud']}"
+								navigator="true" yearRange="1995:c+10">
+								<p:ajax event="dateSelect" update="fSolicitudHasta"
+									global="false" />
+							</p:calendar>
+							<!-- Fecha de solicitud hasta -->
+							<h:outputLabel value="#{msg['consultar.fecha_solicitud_hasta']}" />
+							<p:calendar id="fSolicitudHasta" required="false" locale="mx_MX"
+								value="#{consultarLiberacionesMncBean.dataForm.fechaHastaSolicitud}"
+								pattern="dd/MM/yyyy" mask="true" style="width:150px"
+								label="#{msg['consultar.Fecha_solicitud']}"
+								disabled="#{consultarLiberacionesMncBean.dataForm.fechaDesdeSolicitud == null}"
+								navigator="true" yearRange="1995:c+10">
+								<p:ajax event="change" global="false" />
+								<p:ajax event="dateSelect" global="false" />
+							</p:calendar>
+							<!-- Fecha Devolución/Liberación desde  de la solicitud a buscar -->
+							<h:outputLabel value="#{msg['consultar.fecha_liberacion_desde']}" />
+							<p:calendar id="fSolicitudDesde" required="false" locale="mx_MX"
+								value="#{consultarLiberacionesMncBean.dataForm.fechaDesdeLiberacion}"
+								pattern="dd/MM/yyyy" mask="true" style="width:150px"
+								label="#{msg['consultar.Fecha_solicitud']}"
+								navigator="true" yearRange="1995:c+10">
+								<p:ajax event="dateSelect" update="fLiberacionHasta"
+									global="false" />
+							</p:calendar>
+							<!-- Fecha Devolución/Liberación hastade la solicitud a buscar -->
+							<h:outputLabel value="#{msg['consultar.fecha_liberacion_hasta']}" />
+							<p:calendar id="fLiberacionHasta" required="false" locale="mx_MX"
+								value="#{consultarLiberacionesMncBean.dataForm.fechaHastaLiberacion}"
+								pattern="dd/MM/yyyy" mask="true" style="width:150px"
+								label="#{msg['consultar.Fecha_solicitud']}"
+								disabled="#{consultarLiberacionesMncBean.dataForm.fechaHastaLiberacion == null}"
+								navigator="true" yearRange="1995:c+10">
+								<p:ajax event="change" global="false" />
+								<p:ajax event="dateSelect" global="false" />
+							</p:calendar>
+								<!-- MNC de las solicitudes a buscar-->
+							<h:outputLabel for="TXT_Mnc" value="#{msg['consultar.mnc']}" />
+							<p:inputText id="TXT_Mnc" required="false" minValue="4"
+								maxlength="4" value="#{consultarLiberacionesMncBean.dataForm.mnc}"
+								label="#{msg['consultar.mnc']}" style="width: 141px;">
+							</p:inputText>
+						</h:panelGrid>
+					</fieldset>
+					<!--Panel de botones  -->
+					<p:panelGrid style="display:block;">
+						<p:commandButton value="#{msg['consultar.Buscar']}"
+							action="#{consultarLiberacionesMncBean.realizarBusqueda}"
+							update=":MSG_ConsultarLiberacionesMnc TBL_SolicitudesLiberacion"
+							style="height:30px; width:82px;">
+						</p:commandButton>
+						<p:commandButton value="#{msg['consultar.Limpiar']}"
+							actionListener="#{consultarLiberacionesMncBean.limpiarBusqueda}"
+							update="PNL_Busqueda TBL_SolicitudesLiberacion"
+							style="height:30px; width:82px; margin-right:20px;"
+							process="@this">
+							<p:resetInput target="PNL_Busqueda" />
+						</p:commandButton>
+					</p:panelGrid>
+						
+					<!-- Panel de tabla de resultados -->
+					<fieldset class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+						<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['cabecera.solicitudes.liberacion']}</legend>
+						
+						<h:panelGrid width="100%">
+							<h:panelGroup style="display:block; text-align:right;">
+								<p:commandButton value="#{msg['liberacion.nueva']}"
+									title="#{msg['liberacion.nueva']}" icon="ui-icon-pencil"
+									update=":MDL_Liberaciones"
+									action="#{solicitudLiberacionMncBean.nuevaSolicitud}"
+									oncomplete="PF('MDL_Liberaciones').show();">
+								</p:commandButton>
+							</h:panelGroup>
+						</h:panelGrid>
+						
+						<p:dataTable id="TBL_SolicitudesLiberacion" 
+							var="detalle" widgetVar="tabla"
+							value="#{consultarLiberacionesMncBean.solicitudesLiberacionModel}"
+							lazy="true"
+							rows="#{consultarLiberacionesMncBean.dataForm.registroPorPagina}"
+							resizableColumns="true" paginator="true" paginatorPosition="bottom"
+							emptyMessage="#{msg['buscador.noresultados']}">
+							<!-- Columna semáforo -->
+							<p:column headerText="#{msg['semaforo.consultarSemaforo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<p:graphicImage url="#{detalle.semaforo}"
+												style="height: 16px; width: 16px; display: block; margin: 0px auto;"
+												rendered="#{not empty detalle.semaforo}">
+								</p:graphicImage>
+							</p:column>
+							<!-- Columna Consecutivo -->
+							<p:column headerText="#{msg['consultar.Consecutivo']}" width="80" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.consecutivo}" />
+							</p:column>
+							<!-- Columna Folio VE-->
+							<p:column headerText="#{msg['consultar.FolioVE']}" width="80" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.folioVE}" />
+							</p:column>
+							<!-- Columna PST solicitante-->
+							<p:column headerText="#{msg['consultar.PST_Solicitante']}" width="200" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText
+									value="#{detalle.proveedor}" />
+							</p:column>
+							<!-- Columna Fecha de solicitud-->
+							<p:column headerText="#{msg['consultar.Fecha_solicitud']}" width="110" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaSolicitud}"/>
+							</p:column>
+							
+							<p:column headerText="#{msg['consultar.Tipo_oficio']}" width="90" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.tipoOficio}" />
+							</p:column>
+							
+							<!-- Columna Número de oficio -->
+							<p:column headerText="#{msg['consultar.Numero_oficio']}" width="110" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.numOficio}" />
+							</p:column>
+					
+							<!-- Columna Fecha de implementación-->
+							<p:column headerText="#{msg['consultar.Fecha_implementacion']}" width="170" resizable="true" 
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaImplementacion}"/>
+							</p:column>
+							
+							<!-- Columna Fecha de resolución-->
+							<p:column headerText="#{msg['consultar.Fecha_resolucion']}" width="150" resizable="true" 
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaLiberacion}"/>
+							</p:column>
+							
+							<!-- Columna Fecha de prevención -->
+							<p:column headerText="#{msg['consultar.Fecha_prevencion']}" width="130" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaPrevencion}"/>
+							</p:column>
+							<!-- Columna Fecha respuesta a prevención-->
+							<p:column headerText="#{msg['consultar.Fecha_respuesta_prevencion']}" width="200" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaRespuestaPrevencion}"/>
+							</p:column>
+							<!-- Columna Fecha solicitud de prórroga-->
+							<p:column headerText="#{msg['consultar.Fecha_solicitud_prorroga']}" width="200" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaSolicitudProrroga}"/>
+							</p:column>
+							<!-- Columna Fecha de respuesta prórroga-->
+							<p:column headerText="#{msg['consultar.Fecha_respuesta_prorroga']}" width="200" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaRespuestaSolicitudProrroga}"/>
+							</p:column>
+							<!-- Columna Fecha de desistimiento-->}
+							<p:column headerText="#{msg['consultar.Fecha_desistimiento']}" width="150" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaDesistimiento}"/>
+							</p:column>
+							<!-- Columna Fecha de negativa-->
+							<p:column headerText="#{msg['consultar.Fecha_negativa']}" width="130" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.fechaNegativa}"/>
+							</p:column>
+							<!-- Columna Fecha fin reserva -->
+							
+							<!-- Columna Estatus de solicitud-->
+							<p:column headerText="#{msg['consultar.Estatus']}" width="150" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{detalle.estatus}" />
+							</p:column>
+							
+							<!-- Acciones -->
+							<p:column headerText="#{msg['consultar.Operaciones']}" width="100" resizable="true"
+									  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								
+								<p:commandButton title="#{msg['consultas.generales.detalle']}"
+									icon="ui-icon-pencil"
+									action="#{consultarLiberacionesMncBean.editarSolicitud}"
+									update=":MDL_Liberaciones TBL_SolicitudesLiberacion"
+									oncomplete="PF('MDL_Liberaciones').show();">
+									<f:setPropertyActionListener 
+										value="#{detalle.consecutivo}"
+										target="#{consultarLiberacionesMncBean.dataForm.registroSeleccionado}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+	
+								<p:commandButton title="#{msg['consultar.generar_oficios']}"
+									icon="ui-icon-document"
+									rendered="#{detalle.estatus != null and !(empty detalle.estatus)}"
+									action="#{consultarLiberacionesMncBean.generaOficio(detalle)}"
+									update=":MDL_Liberaciones TBL_SolicitudesLiberacion"
+									oncomplete="PF('mdlOficioLiberacion').show();">
+									<f:setPropertyActionListener 
+										value="#{detalle.consecutivo}"
+										target="#{consultarLiberacionesMncBean.dataForm.registroSeleccionado}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+								
+	
+								<p:commandButton title="#{msg['consultas.generales.cancelar']}"
+									icon="ui-icon-circle-close"
+									rendered="#{!detalle.cancelarDisponible}"
+									update="TBL_SolicitudesLiberacion"
+									onclick="PF('DLG_Cancelar').show()" global="false">
+									<f:setPropertyActionListener 
+										value="#{detalle.consecutivo}"
+										target="#{consultarLiberacionesMncBean.dataForm.registroSeleccionado}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+							</p:column>
+						</p:dataTable>
+					</fieldset>
+				</h:form>
+				<!-- Dialog cancelar -->
+			<p:dialog id="DLG_Cancelar" 	
+				widgetVar="DLG_Cancelar" 
+				global="false"
+				closeOnEscape="true"
+				closable="false" 
+				modal="true" 
+				resizable="false"
+				header="#{msg['cancelar.registro']}" 
+				appendTo="@(body)" 
+				width="250"
+				height="50">
+				<sns:confirm-custom-dialog message="#{msg['dialog.confirmacion']}"
+					blockUIWidgetVar="ConfirmarCancelarLiberacionMnc_BUI"
+					confirmActionListener="#{consultarLiberacionesMncBean.eliminarSolicitud}"
+					dialogWidgetVar="DLG_Cancelar"
+					updateComponentId=":FRM_ConsultarLiberacionesMnc  :MSG_ConsultarLiberacionesMnc">
+				</sns:confirm-custom-dialog>
+			</p:dialog>
+			<!-- Dialog liberaciones MNC-->
+			<p:dialog id="MDL_Liberaciones" 
+				widgetVar="MDL_Liberaciones"
+				header="#{msg['mainMenu.MNC']}/#{msg['mainMenu.LiberacionDevolucion2']}"
+				modal="true" 
+				appendTo="@(body)" 
+				scrollable="true" 
+				resizable="true"
+				closable="false" 
+				width="80%" 
+				height="500">
+				<ui:include
+					src="/mnc/liberacion/solicitud-liberacion-mnc.xhtml">
+				</ui:include>
+				<p:commandButton id="BTN_Salir_Solicitud_Liberacion"
+					styleClass="customCloseModal" value="X"
+					onclick="PF('DLG_Salir_Solicitud_Liberacion').show()"
+					global="false">
+					<p:resetInput
+						target=":#{p:component('FORM_SolicitudLiberacionMnc')}" />
+				</p:commandButton>
+			</p:dialog>
+			<!-- Confirmación al salir solicitud asignacion-->
+			<p:dialog id="DLG_Salir_Solicitud_Liberacion"
+				widgetVar="DLG_Salir_Solicitud_Liberacion" modal="true"
+				closeOnEscape="true" closable="false" resizable="false"
+				header="Salir" appendTo="@(body)" width="250"
+				height="115">
+				<sns:exit-custom-dialog message="#{msg['cerrarDialogo.mensaje']}"
+					blockUIWidgetVar="salirSolicitudLiberacionMnc_BUI"
+					confirmActionListener="#{solicitudLiberacionMncBean.resetTabs}"
+					onCompleteExit="PF('DLG_Salir_Solicitud_Liberacion').hide();PF('MDL_Liberaciones').hide();"
+					onCompleteCancel="PF('DLG_Salir_Solicitud_Liberacion').hide();"
+					updateComponentId=":FRM_ConsultarLiberacionesMnc"
+					resetValues="true" />
+			</p:dialog>
+			
+			<p:ajaxStatus id="FRM_ConsultarLiberacionesMnc_AS"
+				onstart="PF('statusLiberacionMncDialog').show()"
+				onsuccess="PF('statusLiberacionMncDialog').hide()">
+			</p:ajaxStatus>
+			<p:dialog widgetVar="statusLiberacionMncDialog" 
+				modal="true"
+				draggable="false" 
+				closable="false" 
+				resizable="false"
+				showHeader="false">
+				<ui:include src="/componentes/loader.xhtml" />
+			</p:dialog>
+			<!-- Se agrega modal directo para oficios -->
+			<p:dialog id="mdlOficioAsignacion" widgetVar="mdlOficioLiberacion" modal="true" 
+				appendTo="@(body)" header="Generar oficio del tramite"				
+				closeOnEscape="true" closable="true" resizable="false"
+				 width="80%" height="400">
+			 	
+			 	<h:form id="oficioForm">
+					<sns:generadorOficioCommon nameBean="#{consultarLiberacionesMncBean.generadorOficiosBean}" />
+				</h:form>
+			</p:dialog>
+		</fieldset>
+	</ui:define>
+</ui:composition>
+</html>

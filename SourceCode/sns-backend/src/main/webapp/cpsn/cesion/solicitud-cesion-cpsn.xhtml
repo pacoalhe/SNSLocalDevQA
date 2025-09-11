@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<h:form id="FORM_SolicitudCesionCPSN">
+		<p:messages id="MSG_Wizard_SolicitudCesionCPSN" showDetail="false" autoUpdate="false" closable="true" showIcon="false"/>
+		<p:wizard 
+			id="WIZ_SolicitudCesionCPSN" widgetVar="WIZ_SolicitudCesionCPSN"
+			flowListener="#{solicitudCesionCPSNBean.siguientePaso}"
+			showNavBar="true" nextLabel="#{msg['manual.tab.siguiente']}"
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width: 1050px">
+
+			<p:tab id="WIZ_SolicitudCesionCPSN_TAB_Proveedor" title="#{msg['cesion.proveedoresTitle']}">
+				<sns:generalesCesionesCPSN id="TAB_Generales_CesionCPSN" nameBean="#{solicitudCesionCPSNBean.tabGeneralesCesion}"/>
+			</p:tab>
+	
+			<p:tab id="WIZ_SolicitudCesionCPSN_TAB_CPS" title="#{msg['cesion.cpsnTitle']}" rendered="#{!solicitudCesionCPSNBean.ventanillaFuncionalidadActiva}">
+				<sns:cesionCPSN nameBean="#{solicitudCesionCPSNBean.tabCesionCPSN}" />
+			</p:tab>
+			
+			<p:tab id="WIZ_SolicitudCesionCPSN_TAB_CPSVE" title="#{msg['cesion.cpsnTitle']}" rendered="#{solicitudCesionCPSNBean.ventanillaFuncionalidadActiva}">
+				<sns:cesionCPSNVE nameBean="#{solicitudCesionCPSNBean.tabCesionCPSNVE}" />
+			</p:tab>
+	
+			<p:tab id="WIZ_SolicitudLiberacion_TAB_Oficios" title="#{msg.oficio}">
+				<sns:generarOficio nameBean="#{solicitudCesionCPSNBean.tabGenerarOficio}" />
+			</p:tab>
+		</p:wizard>
+	</h:form>
+	
+	<!-- Modal de Edicion de Proveedores. -->
+	<p:dialog
+		id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+		modal="true" appendTo="@(body)" closable="false"
+		header="#{msg['catalogo.proveedores.edicion.cabecera']}" 
+		scrollable="true" resizable="true" height="500">
+		<p:ajax 
+			event="close"
+			listener="#{solicitudCesionCPSNBean.tabGeneralesCesion.actualizarEdicionProveedor}"
+			update="FORM_SolicitudCesionCPSN:TAB_Generales_CesionCPSN">
+		</p:ajax>
+		<p:commandButton
+			id="BTN_Salir" global="false"
+			styleClass="customCloseModal"
+			value="X" closable="false"
+			onclick="PF('MDL_Proveedores').hide()">
+			<p:resetInput target="FORM_GestionProveedor" />	
+		</p:commandButton>
+		<ui:include src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml"/>
+	</p:dialog>
+
+</html>

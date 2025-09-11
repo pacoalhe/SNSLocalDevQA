@@ -1,0 +1,27 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+
+<p:dataTable id="TBLGN_versolicitudesTramite111" var="item"
+		widgetVar="tablaSolicitudes"
+		value="#{consultaTramitesBean.dataVerTramite.listH3111}"
+		lazy="true" paginator="true" paginatorPosition="bottom"
+		rows="#{consultaTramitesBean.cantidadPaginas}" resizableColumns="true"
+		reflow="true" emptyMessage="#{msg['buscador.noresultados']}" style="width: 100%">
+	
+	<p:column headerText="Identificador">
+		<h:outputText value="#{item.solicitudClaveServicio.claveSolicitada.solicitudClaveServicio.id}" />
+	</p:column>
+	<p:column headerText="Clave de Servicio no Geográfico">
+		<h:outputText value="#{item.codigo}" />
+	</p:column>
+
+	
+</p:dataTable>
+
+</html>

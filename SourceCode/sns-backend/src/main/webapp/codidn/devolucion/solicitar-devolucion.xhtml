@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<h:form id="FRM_Tabs_Devolucion">
+
+	<p:messages id="MSG_Wizard_Devolucion" showDetail="true"
+		autoUpdate="false" closable="true" showIcon="false" />
+
+	<p:wizard widgetVar="WIZ_SolicitudDevolucion"
+		id="WIZ_SolicitudDevolucion"
+		flowListener="#{devolucionLiberacionWzBean.siguientePaso}"
+		showNavBar="true" nextLabel="#{msg['manual.tab.siguiente']}"
+		backLabel="#{msg['manual.tab.anterior']}" style="min-width:1150px">
+
+		<p:tab id="WIZ_Solicitud_Dev_TAB_Datos_Generales"
+			title="#{msg['proveedor']}">
+			<sns:generalesDevolucionesCodigosId
+				id="TAB_Proveedor"
+				nameBean="#{devolucionLiberacionWzBean.tabGenerales}">
+			</sns:generalesDevolucionesCodigosId>
+		</p:tab>
+
+		<p:tab id="WIZ_Solicitud_Dev_TAB_Codigo"
+			title="#{msg['codigo.identificacion.devolucion-liberacion']}">
+			<sns:devolucionCodigosId 
+				id="TAB_Devolucion_Liberacion"
+				nameBean="#{devolucionLiberacionWzBean.tabDevoluciones}">
+			</sns:devolucionCodigosId>
+		</p:tab>  
+
+		<p:tab id="WIZ_Solicitud_Dev_TAB_Oficio" title="#{msg.oficio}">
+			<sns:generarOficio 
+				id="TAB_Oficio"
+				nameBean="#{devolucionLiberacionWzBean.tabGenerarOficio}" />
+		</p:tab> 
+
+	</p:wizard>
+
+</h:form>
+
+
+</html>

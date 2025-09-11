@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+	
+	<h:form id="FORM_SolicitudRedistribucion">
+		<p:messages id="MSG_Wizard_SolicitudRedistribucion" showDetail="true" autoUpdate="false" closable="true" showIcon="false"/>
+		<p:wizard 
+			widgetVar="WIZ_SolicitudRedistribucion" 
+			id="WIZ_SolicitudRedistribucion" 
+			flowListener="#{solicitudRedistribucionNgBean.siguientePaso}"
+			showNavBar="true" 
+			nextLabel="#{msg['manual.tab.siguiente']}" 
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width:1150px">
+	
+			<p:tab id="WIZ_SolicitudRedist_TAB_Proveedor" title="#{msg['redistribucion.generales']}">
+				<sns:generalesRedistribuciones
+					id="TAB_Generales_Redistribucion" 
+					nameBean= "#{solicitudRedistribucionNgBean.tabGenerales}">
+				</sns:generalesRedistribuciones>
+			</p:tab>
+			 
+			<p:tab id="WIZ_SolicitudRedist_TAB_Datos" title="#{msg['modalidadCambio']}" rendered="#{!solicitudRedistribucionNgBean.ventanillaFuncionalidadActiva}">
+				<sns:redistribucionNumeracionNg id="TAB_Datos" nameBean = "#{solicitudRedistribucionNgBean.tabRedistribucion}"/>
+ 			</p:tab>
+ 			
+ 			<p:tab id="WIZ_SolicitudRedist_TAB_DatosVE" title="#{msg['modalidadCambio']}" rendered="#{solicitudRedistribucionNgBean.ventanillaFuncionalidadActiva}">
+				<sns:redistribucionNumeracionNgVE id="TAB_DatosVE" nameBean = "#{solicitudRedistribucionNgBean.tabRedistribucionVE}"/>
+ 			</p:tab>
+ 			
+ 			<p:tab id="WIZ_SolicitudRedist_TAB_Oficios" title="#{msg.oficio}">
+				<sns:generarOficio nameBean="#{solicitudRedistribucionNgBean.tabGenerarOficio}"/>
+			</p:tab>
+			 
+		</p:wizard>
+	</h:form>
+	
+	<!-- Modal de Edición de Proveedores. -->
+	<p:dialog
+		id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+		modal="true" appendTo="@(body)" closable="false"
+		header="#{msg['catalogo.proveedores.edicion.cabecera']}" 
+		scrollable="true" resizable="true" width="1280" height="500">
+		<p:ajax 
+			event="close"
+			listener="#{solicitudRedistribucionNgBean.tabGenerales.actualizarEdicionProveedor}"
+			update="FORM_SolicitudRedistribucion:TAB_Generales_Redistribucion">
+		</p:ajax>
+		<p:commandButton
+			id="BTN_Salir" global="false"
+			styleClass="customCloseModal"
+			value="X" closable="false"
+			onclick="PF('MDL_Proveedores').hide()">
+			<p:resetInput target="FORM_GestionProveedor" />	
+		</p:commandButton>
+		<ui:include src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml"/>
+	</p:dialog>
+
+</html>

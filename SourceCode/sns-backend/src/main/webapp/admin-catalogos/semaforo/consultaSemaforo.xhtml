@@ -1,0 +1,243 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+	
+	<style>
+	    .styleGreen {
+	        background-color: #81F79F;
+	        background-image: none;
+	        color: #ffffff;
+	    }
+	    
+	    .styleYellow {
+	        background-color: #F2F5A9;
+	        background-image: none !important;
+	        color: #ffffff !important;
+	    }
+	    
+	    .styleRed {
+	        background-color: #F5A9A9;
+	        background-image: none;
+	        color: #ffffff;
+	    }
+	    
+	    .pi pi-check {
+	    	
+	    }
+	</style>
+	
+	<p:messages id="MSG_ConsultaSemaforo" showDetail="false" showSummary="true" 
+				autoUpdate="false" closable="true" showIcon="false"/>
+				
+		<p:fieldset legend="#{msg['semaforo.consultarSemaforo']}">		
+			<h:form id="FRM_ConsultaSemaforo">
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['semaforo.buscador']}</legend>
+
+					<h:panelGrid id="PNL_BuscarSemaforo" columns="3" cellpadding="3"
+						cellspacing="3">
+
+						<p:outputLabel for="CMB_Tramite" value="Nombre Tramite" />
+						<p:selectOneMenu id="CMB_Tramite" 
+							value="#{consultaSemaforoBean.tipoSolicitudSeleccionada}"
+							converter="#{tipoSolicitudConverter}"
+							style="width: 200px;">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultaSemaforoBean.tipoSolicitudes}"
+								var="tipoSolicitud" itemLabel="#{tipoSolicitud.descripcion}"
+								itemValue="#{tipoSolicitud}">
+							</f:selectItems>
+						</p:selectOneMenu>
+					</h:panelGrid>
+				</fieldset>
+
+				<h:panelGroup
+					style="margin: 35px auto; display:block; text-align:center;">
+					<p:commandButton value="#{msg['consultar.Buscar']}"	
+						icon="ui-icon-search"						
+						actionListener="#{consultaSemaforoBean.buscarSemaforo}"
+						update="MSG_ConsultaSemaforo TAB_consultaSemaforo"
+						style="height:30px; width:100px;margin-right:10px;">
+					</p:commandButton>										
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						icon="ui-icon-trash"
+						actionListener="#{consultaSemaforoBean.limpiarBusqueda}"
+						update="MSG_ConsultaSemaforo FRM_ConsultaSemaforo:PNL_BuscarSemaforo"
+						style="height:30px; width:100px;margin-right:10px;" process="@this">
+						<p:resetInput target="PNL_BuscarSemaforo" />
+					</p:commandButton>
+				</h:panelGroup>
+				<p:separator />
+
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['semaforo.tramites']}</legend>
+
+					<h:panelGrid id="PNL_ConsultaSemaforo" columns="2"
+						style="width: 100%;">
+						<p:commandButton value="#{msg['semaforo.Nuevo']}"
+						icon="ui-icon-plusthick"
+							action="#{consultaSemaforoBean.nuevoSemaforo}"
+							update="modalNuevoSemaforo"
+							oncomplete="PF('modalNuevoSemaforo').show();"
+							style="height:30px; width:140px;">
+						</p:commandButton>
+						
+						<p:selectOneMenu id="noPaginas"
+							style="float: right; text-align: right;"
+							value="#{consultaSemaforoBean.countPages}" dynamic="true">
+							<f:selectItems value="#{consultaSemaforoBean.itemsPage}" />
+							<p:ajax event="itemSelect"
+								update="TAB_consultaSemaforo"/>
+						</p:selectOneMenu>
+					</h:panelGrid>
+
+					<h:panelGrid id="PNL_Resumen_ConsultaSemaforo" columns="1"
+						style="margin-bottom:20px" cellpadding="3">
+
+						<p:dataTable id="TAB_consultaSemaforo" var="calculaSemaforo" 
+							widgetVar="loadTable"
+							value="#{consultaSemaforoBean.semaforoLista}" 
+							lazy="true"
+							paginator="true" paginatorPosition="bottom"
+							rows="#{consultaSemaforoBean.countPages}"
+							resizableColumns="true"
+							emptyMessage="#{msg['buscador.noresultados']}"
+							rowStyleClass="#{solicitud.calculoSolicitudSemaforo.bandColor eq 'V' ? 'styleGreen': 
+							solicitud.calculoSolicitudSemaforo.bandColor eq 'A' ? 'styleYellow' : 
+							solicitud.calculoSolicitudSemaforo.bandColor eq 'R' ? 'styleRed' :null}">
+
+							<p:column headerText="Nombre trámite" width="10%"
+								style="text-align:center;">
+								<h:outputText value="#{calculaSemaforo.tipoSolicitud.descripcion}" style="color:#111111;"/> 
+							</p:column>
+							<p:column headerText="Días límite prevención" width="10%"
+								style="text-align:center;">
+								<h:outputText value="#{calculaSemaforo.diasLimitePrevencion}" style="color:#111111;"/>
+							</p:column>
+							<p:column headerText="Días límite desahogo" width="10%"
+								style="text-align:center;">
+								<h:outputText value="#{calculaSemaforo.diasLimiteDesahogo}" style="color:#111111;"/>
+							</p:column>
+							<p:column headerText="Días límite prórroga" width="10%"
+								style="text-align:center;">
+								<h:outputText value="#{calculaSemaforo.diasLimiteProrroga}" style="color:#111111;"/>
+							</p:column>
+							<p:column headerText="Días límite respuesta" width="10%"
+								style="text-align:center;">							
+								<h:outputText value="#{calculaSemaforo.diasLimiteRespuesta}" style="color:#111111;"/>
+							</p:column>
+							<p:column headerText="Días límite entrega " width="10%"
+								style="text-align:center;">
+								<h:outputText value="#{calculaSemaforo.diasLimiteEntrega}" style="color:#111111;"/>
+							</p:column>
+							<p:column headerText="Habilitado" width="10%"
+								style="text-align:center;">
+								<h:outputText value="#{calculaSemaforo.habilitado eq 'Y' ? 'SI': 
+								calculaSemaforo.habilitado eq 'N' ? 'NO' : null}" style="color:#111111;"/> 
+							</p:column>
+							<p:column headerText="#{msg['consultar.Operaciones']}"
+								width="10%" style="text-align:center;">
+								<i class="pi ui-icon-wrench" style="size: 3rem"></i>
+								<p:commandButton title="Editar Semaforo" 
+									icon="pi ui-icon-wrench"
+									action="#{consultaSemaforoBean.edicionSemaforo(calculaSemaforo)}"
+									update=":modalConfigSemaforo"
+									oncomplete="PF('modalConfigSemaforo').show()">
+									<f:setPropertyActionListener value="#{calculaSemaforo}"
+										target="#{consultaSemaforoBean.semaforo}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+								<i class="pi ui-icon-flag" style="size: 3rem"></i>
+								<p:commandButton title="Habilitar / Deshabilitar"
+									icon="pi ui-icon-flag"
+									action="#{consultaSemaforoBean.habilitarSemaforo(calculaSemaforo)}"
+									update=":modalHabilitarSemaforo"
+									oncomplete="PF('modalHabilitarSemaforo').show()">
+									<f:setPropertyActionListener value="#{calculaSemaforo}"
+										target="#{consultaSemaforoBean.semaforo}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+								<i class="pi ui-icon-calculator" style="size: 3rem"></i>
+								<p:commandButton title="Porcentaje"
+									icon="pi ui-icon-calculator"
+									action="#{consultaSemaforoBean.porcentajeSemaforo(calculaSemaforo)}"
+									update=":modalPorcentajeSemaforo"
+									oncomplete="PF('modalPorcentajeSemaforo').show()">
+									<f:setPropertyActionListener value="#{calculaSemaforo}"
+										target="#{consultaSemaforoBean.semaforo}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+							</p:column>
+						</p:dataTable>
+					</h:panelGrid>
+				</fieldset>
+			</h:form>
+		
+			<!-- Modal para crear un nuevo Semaforo -->
+			<p:dialog header="Generar Semaforo"
+				id="modalNuevoSemaforo" widgetVar="modalNuevoSemaforo"
+				modal="true" closeOnEscape="true" closable="true" resizable="false"
+				appendTo="@(body)" width="55%" height="260">
+				<p:ajax event="close" listener="#{consultaSemaforoBean.reload()}"/>
+
+				<ui:include src="/admin-catalogos/semaforo/configurar/nuevoSemaforo.xhtml"/>
+			</p:dialog>
+			
+			<!-- Modal para configurar un Semaforo existente -->
+			<p:dialog header="Configurar Semaforo"
+				id="modalConfigSemaforo" widgetVar="modalConfigSemaforo"
+				modal="true" closeOnEscape="true" closable="true" resizable="false"
+				appendTo="@(body)" width="55%" height="260">
+				<p:ajax event="close" listener="#{consultaSemaforoBean.reload()}"/>
+
+				<ui:include src="/admin-catalogos/semaforo/configurar/edicionSemaforo.xhtml"/>
+			</p:dialog>
+			
+			<!-- Modal para habilitar o deshabilitar la configuracion del semaforo -->
+			<p:dialog header="Habiltar/Deahabilitar Semaforo"
+				id="modalHabilitarSemaforo" widgetVar="modalHabilitarSemaforo"
+				modal="true" closeOnEscape="true" closable="true" resizable="false"
+				appendTo="@(body)" width="42%" height="200">
+				<p:ajax event="close" listener="#{consultaSemaforoBean.reload()}" />
+
+				<ui:include src="/admin-catalogos/semaforo/configurar/configuraHabilitarSemaforo.xhtml"/>
+			</p:dialog>
+			
+			<!-- Modal para habilitar o deshabilitar la configuracion del semaforo -->
+			<p:dialog header="Configuracion de porcentajes"
+				id="modalPorcentajeSemaforo" widgetVar="modalPorcentajeSemaforo"
+				modal="true" closeOnEscape="true" closable="true" resizable="false"
+				appendTo="@(body)" width="50%" height="255">
+				<p:ajax event="close" listener="#{consultaSemaforoBean.reload()}" />
+
+				<ui:include src="/admin-catalogos/semaforo/configurar/configPorcentaje.xhtml"/>
+			</p:dialog>
+			
+		</p:fieldset>
+		
+		<!-- Loader -->
+		<p:ajaxStatus id="FRM_ConsultarSemaforos_Load"
+			onstart="PF('statusCesionDialog').show()"
+			onsuccess="PF('statusCesionDialog').hide()">
+		</p:ajaxStatus>
+
+		<p:dialog widgetVar="statusCesionDialog" modal="true"
+			draggable="false" closable="false" resizable="false"
+			showHeader="false">
+			<ui:include src="/componentes/loader.xhtml" />
+		</p:dialog>
+		
+	</ui:define>
+</ui:composition>
+</html>

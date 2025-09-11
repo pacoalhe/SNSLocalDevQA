@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<h:form id="FORM_SolicitudAsignacion">
+
+	<p:wizard widgetVar="WIZ_SolicitudAsignacion"
+		id="WIZ_SolicitudAsignacion"
+		flowListener="#{solicitudAsignacionWzBean.siguientePaso}"
+		showNavBar="true" nextLabel="#{msg['manual.tab.siguiente']}"
+		backLabel="#{msg['manual.tab.anterior']}" style="min-width:1150px">
+
+		<p:tab id="WIZ_SolicitudAsign_TAB_Datos_Generales"
+			title="#{msg['asignacion.codigo.generales']}">
+			<sns:generalesAsignacionesCodigoIdn
+				id="TAB_Generales_AsignacionesCodigoIdn"
+				nameBean="#{solicitudAsignacionWzBean.tabGenerales}">
+			</sns:generalesAsignacionesCodigoIdn>
+		</p:tab>
+
+		<p:tab id="WIZ_SolicitudAsign_TAB_AsignacionCodigo"
+			title="#{msg['asignacionAnalisis']}">
+			<sns:asignacionesCdgIdn id="TAB_AsignacionesCodigoIdn"
+				nameBean="#{solicitudAsignacionWzBean.tabAsignaciones}">
+			</sns:asignacionesCdgIdn>
+		</p:tab>
+
+		<p:tab id="WIZ_SolicitudAsign_TAB_Oficio" title="#{msg.oficio}">
+			<sns:generarOficio
+				nameBean="#{solicitudAsignacionWzBean.tabGenerarOficio}" />
+		</p:tab>
+
+	</p:wizard>
+
+</h:form>
+
+
+</html>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<h:form id="FORM_SolicitudCambioIDA">
+
+		<p:messages id="MSG_Wizard_SolicitudCambioIDA" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+
+		<p:wizard 
+			widgetVar="WIZ_SolicitudCambioIDA"
+			id="WIZ_SolicitudCambioIDA" 
+			flowListener="#{solicitudCambioIdaAsignatarioBean.siguientePaso}"
+			showNavBar="true"
+			nextLabel="#{msg['manual.tab.siguiente']}" 
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width: 1050px">
+
+			<p:tab id="WIZ_SolicitudCambioIDA_TAB_Proveedor" title="#{msg['manual.tab.generales']}">
+				<sns:generalesCambioIDANn id="TAB_Generales_CambioIDA" nameBean="#{solicitudCambioIdaAsignatarioBean.tabGenerales}" />
+			</p:tab>
+
+			<p:tab id="WIZ_SolicitudCambioIDA_TAB_CambioIDA" title="#{msg['redistribucion.ida']}" rendered="#{!solicitudCambioIdaAsignatarioBean.ventanillaFuncionalidadActiva}">
+				<sns:cambioIdaNn id="TAB_Cambio_IDA_NN" nameBean="#{solicitudCambioIdaAsignatarioBean.tabRedistribucion}"/>
+			</p:tab>
+			
+			<p:tab id="WIZ_SolicitudCambioIDA_TAB_CambioIDAVE" title="#{msg['redistribucion.ida']}" rendered="#{solicitudCambioIdaAsignatarioBean.ventanillaFuncionalidadActiva}">
+				<sns:cambioIdaNnVE id="TAB_Cambio_IDA_NN_VE" nameBean="#{solicitudCambioIdaAsignatarioBean.tabRedistribucionVE}"/>
+			</p:tab>
+
+			<p:tab id="WIZ_SolicitudCambioIDA_TAB_Oficios" title="#{msg.oficio}">
+				<sns:generarOficio nameBean="#{solicitudCambioIdaAsignatarioBean.tabGenerarOficio}"/>
+			</p:tab>
+		</p:wizard>
+	
+	</h:form>
+
+	<!-- Modal de Edición de Proveedores. -->
+	<p:dialog
+		id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+		modal="true" appendTo="@(body)" closable="false"
+		header="#{msg['catalogo.proveedores.edicion.cabecera']}" 
+		scrollable="true" resizable="true" width="1280" height="500">
+		<p:ajax 
+			event="close"
+			listener="#{solicitudCambioIdaAsignatarioBean.tabGenerales.actualizarEdicionProveedor}"
+			update="FORM_SolicitudCambioIDA:TAB_Generales_CambioIDA">
+		</p:ajax>
+		<p:commandButton
+			id="BTN_Salir" global="false"
+			styleClass="customCloseModal"
+			value="X" closable="false"
+			onclick="PF('MDL_Proveedores').hide()">
+			<p:resetInput target="FORM_GestionProveedor" />	
+		</p:commandButton>
+		<ui:include src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml"/>
+	</p:dialog>
+	
+</html>

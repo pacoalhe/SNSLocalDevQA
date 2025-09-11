@@ -1,0 +1,462 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+<composite:interface>
+	<composite:attribute name="nameBean" required="true"></composite:attribute>
+	<composite:attribute name="formRedistribucion" required="true"></composite:attribute>
+</composite:interface>
+
+<composite:implementation>
+	<p:messages id="MSG_Cambios_CIR" showDetail="false" showSummary="true"
+		autoUpdate="false" closable="true" escape="false" showIcon="false" />
+
+	<p:fieldset id="FL_Busqueda"
+		rendered="#{!cc.attrs.nameBean.dataForm.esVentanilla}">
+		<h:panelGrid id="pn_busqueda" columns="8" style="margin-bottom:20px"
+			cellpadding="3" cellspacing="3">
+			<!-- Clave de servicio -->
+			<h:outputLabel for="selClaveServicio"
+				value="#{msg['catalogo.clave.servicio']} *" cellspacing="1" />
+			<p:selectOneMenu cellspacing="2" id="selClaveServicio"
+				converter="#{claveServicioConverter}"
+				value="#{cc.attrs.nameBean.dataForm.claveSeleccionada}">
+				<f:selectItem itemLabel="Seleccionar" />
+				<f:selectItems value="#{cc.attrs.nameBean.listaClavesServicio}"
+					var="claveServicioSel" itemLabel="#{claveServicioSel.codigo}"
+					itemValue="#{claveServicioSel}">
+				</f:selectItems>
+
+			</p:selectOneMenu>
+
+			<!-- SNA -->
+			<p:outputLabel for="in_serie"
+				value="#{msg['asignacion.nng.serie']} *" />
+			<p:inputText id="in_serie" style="width: 70px;"
+				value="#{cc.attrs.nameBean.dataForm.sna}" maxlength="3">
+			</p:inputText>
+			<!--Número inicial -->
+			<p:outputLabel value="Numeracion Inicial *"
+				for="in_numeracionInicial" />
+			<p:inputText id="in_numeracionInicial" label="Numeracion Inicial *"
+				style="width: 70px;"
+				value="#{cc.attrs.nameBean.dataForm.numeroInicial}" maxlength="4">
+			</p:inputText>
+			<!-- Número final  -->
+			<p:outputLabel value="Numeracion Final *" for="in_numeracionFinal" />
+			<p:inputText id="in_numeracionFinal" label="Numeracion Final"
+				style="width: 70px;"
+				value="#{cc.attrs.nameBean.dataForm.numeroFinal}" maxlength="4">
+			</p:inputText>
+		</h:panelGrid>
+
+	</p:fieldset>
+	<p:panelGrid id="pn_botones" tyle="margin-bottom:20px" cellpadding="3"
+		rendered="#{!cc.attrs.nameBean.dataForm.esVentanilla}">
+		<p:commandButton id="btn_buscar" value="#{msg['consultar.Buscar']}"
+			action="#{cc.attrs.nameBean.realizarBusqueda}"
+			update="TBL_RANGOS_CAMBIAR"
+			style="height:30px; width:82px; margin: 12px">
+		</p:commandButton>
+		<p:commandButton id="btn_limpiar" value="#{msg['consultar.Limpiar']}"
+			actionListener="#{cc.attrs.nameBean.limpiarBusqueda}"
+			disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+			update="MSG_Cambios_CIR FL_Busqueda pn_busqueda"
+			style="height:30px; width:82px" process="@this">
+			<p:resetInput target="pn_busqueda" />
+		</p:commandButton>
+	</p:panelGrid>
+	<h:panelGrid id="PNL_SERIES" columns="6" style="margin-top:5px"
+		rendered="#{!cc.attrs.nameBean.dataForm.esVentanilla}" cellpadding="1"
+		cellspacing="1">
+		<p:fieldset id="FL_Series">
+			<p:dataTable id="TBL_RANGOS_CAMBIAR" var="detalle"
+				widgetVar="wid_rangos_cambiar"
+				value="#{cc.attrs.nameBean.rangosPorCambiarModel}"
+				selectionMode="single"
+				selection="#{cc.attrs.nameBean.dataForm.selectedRangosPorCambiar}"
+				lazy="true" paginator="true" paginatorPosition="bottom"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+				resizableColumns="true"
+				emptyMessage="#{msg['buscador.noresultados']}">
+				<f:facet name="header">#{msg['integracion.nng.series']}</f:facet>
+				<p:ajax event="rowSelect"
+					listener="#{cc.attrs.nameBean.selectRangoPorCambiar}"
+					update=":FORM_SolicitudIntegracionEspecificaNNG" />
+
+				<p:column headerText="#{msg['catalogo.clave.servicio']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.id.idClaveServicio}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.nng.serie']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.id.sna}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.nng.numero.inicial']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.numInicio}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.nng.numero.final']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.numFinal}" />
+				</p:column>
+				<p:column headerText="#{msg['consultar.PST_Solicitante']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.asignatario.nombre}" />
+				</p:column>
+				<!-- p:column headerText="#{msg['integracion.nng.ido.pnn']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.asignatario.ido}" />
+				</p:column-->
+				<p:column headerText="#{msg['historico.serie.bcd']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.asignatario.bcd}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.ida.pnn']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.asignatario.ida}" />
+				</p:column>
+				<p:column
+					headerText="#{msg['integracion.nng.consecutivo.asignacion']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.consecutivoAsignacion}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.estatus']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.estatus.codigo}" />
+				</p:column>
+				<p:column
+					headerText="#{msg['integracion.nng.nombre.concesionario']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.concesionario.nombre}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.ido.concesionario']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{detalle.rango.concesionario.bcd}" />
+				</p:column>
+			</p:dataTable>
+
+		</p:fieldset>
+	</h:panelGrid>
+
+	<p:fieldset id="FL_Acciones">
+		<h:panelGrid id="PNL_Implementacion" columns="6" cellspacing="3"
+			cellpadding="3" style="display:block;">
+		
+			<p:outputLabel for="selectIdo"
+				value="#{msg['integracion.nng.lista.idas']}" cellspacing="1"/>
+			<p:selectOneMenu id="selectIdo" autoWidth="false"
+				value="#{cc.attrs.nameBean.dataForm.idoSelected}" cellspacing="1"
+				converter="#{codigosPstConverter}">
+				<p:ajax event="change"
+					update="TBL_estado_integracion MSG_Cambios_CIR"
+					listener="#{cc.attrs.nameBean.cambiaIdoResumenes}">
+				</p:ajax>
+				<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+				<f:selectItems value="#{cc.attrs.nameBean.listaIDOs}" var="idoSel"
+					itemLabel="#{idoSel.codigo}" itemValue="#{idoSel}" />
+			</p:selectOneMenu>
+
+			<p:outputLabel for="CHK_Implementacion"
+				value="#{msg['liberacion.fimplementacion']}" />
+			<p:selectBooleanButton id="CHK_Implementacion" onLabel="Inmediata"
+				onIcon="ui-icon-check" offLabel="Programada" offIcon="ui-icon-close"
+				value="#{cc.attrs.nameBean.dataForm.implementacionInmediata}"
+				disabled="#{!cc.attrs.nameBean.tabHabilitado}">
+				<p:ajax event="change" update="FL_Acciones"
+					listener="#{cc.attrs.nameBean.inicializarFechaImplementacion}">
+				</p:ajax>
+			</p:selectBooleanButton>
+
+			<p:outputLabel for="TXT_TiempoImplementacion"
+				value="#{msg['liberacion.periodo.implementacion']}" />
+			<p:inputText id="TXT_TiempoImplementacion" required="false"
+				maxlength="3"
+				value="#{cc.attrs.nameBean.dataForm.periodoImplementacion}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.dataForm.implementacionInmediata 
+								and !cc.attrs.nameBean.dataForm.fechaImplCalendario)}"
+				style="width:30px"
+				validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+				<p:ajax event="change" update="DTE_Implementacion MSG_Cambios_CIR"
+					listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+				</p:ajax>
+			</p:inputText>
+
+			<p:selectOneRadio id="OPT_Implementacion"
+				value="#{cc.attrs.nameBean.dataForm.tipoPeriodoImplementacion}"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado)}">
+				<f:selectItem itemLabel="Calendario" itemValue="2" />
+				<f:selectItem itemLabel="Días" itemValue="0" />
+				<f:selectItem itemLabel="Meses" itemValue="1" />
+				<p:ajax event="change"
+					update="MSG_Cambios_CIR TXT_TiempoImplementacion DTE_Implementacion"
+					listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+				</p:ajax>
+			</p:selectOneRadio>
+
+			<p:calendar id="DTE_Implementacion"
+				value="#{cc.attrs.nameBean.dataForm.fechaImplementacion}"
+				locale="mx_MX" pattern="dd/MM/yyyy" mask="true" required="true"
+				navigator="true" yearRange="1995:c+10"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.dataForm.implementacionInmediata 
+								and cc.attrs.nameBean.dataForm.fechaImplCalendario)}">
+				<p:ajax event="dateSelect"
+					update="TXT_TiempoImplementacion MSG_Cambios_CIR"
+					listener="#{cc.attrs.nameBean.validarFechaImplementacion}">
+				</p:ajax>
+			</p:calendar>
+		</h:panelGrid>
+	</p:fieldset>
+<p:panel id="PNL_EDICION">
+	<h:panelGroup id="PNL_BOTONES">
+		<p:commandButton value="#{msg['manual.numeracion.boton_agregar']}"
+			rendered="#{!cc.attrs.nameBean.dataForm.esVentanilla || !cc.attrs.nameBean.dataForm.estaEditando}"
+			id="BTN_Integrar"
+			actionListener="#{cc.attrs.nameBean.agregaResumenes}"
+			update=":FORM_SolicitudIntegracionBloqueNNG"
+			disabled="#{!cc.attrs.nameBean.dataForm.botonAgregar}"
+			style="height:30px; width:82px" process="@this">
+		</p:commandButton>
+		<p:commandButton
+			value="#{msg['integracion.nng.accion.guardar.edicion']}"
+			rendered="#{cc.attrs.nameBean.dataForm.estaEditando}"
+			id="BTN_Guarda_Edit"
+			actionListener="#{cc.attrs.nameBean.guardarEdicion}"
+			update=":#{p:component('PNL_EDICION')}"
+			disabled="#{!cc.attrs.nameBean.dataForm.botonEditar}"
+			style="height:30px; width:82px" process="@this">
+		</p:commandButton>
+	</h:panelGroup>
+	<h:panelGroup id="PNL_tablas_resumen" columns="1"
+		style="text-align:center" width="100%">
+		<p:fieldset id="FL_Resumen_Actual">
+			<p:dataTable id="TBL_estado_actual" style="margin-top:20px;"
+				var="rangoAct" value="#{cc.attrs.nameBean.listaRangosActuales}"
+				paginator="true" paginatorPosition="bottom" rows="3"
+				resizableColumns="true" scrollable="true" lazy="true"
+				emptyMessage="#{msg['buscador.noresultados']}">
+
+				<f:facet name="header">#{msg['integracion.nng.resumen.actual']}</f:facet>
+				<p:column headerText="#{msg['catalogo.clave.servicio']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.id.idClaveServicio}" />
+				</p:column>
+				<p:column headerText="#{msg['asignacion.nng.serie']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.id.sna}" />
+				</p:column>
+				<p:column headerText="#{msg['asignacion.nng.numero.inicial']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.numInicio}" />
+				</p:column>
+				<p:column headerText="#{msg['asignacion.nng.numero.final']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.numFinal}" />
+				</p:column>
+				<p:column headerText="#{msg['consultar.PST_Solicitante']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.asignatario.nombre}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.ida.pnn']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.idCodigo.codigo}" />
+				</p:column>
+				<p:column headerText="#{msg['historico.serie.bcd']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.asignatario.bcd}" />
+				</p:column>
+				<!-- p:column headerText="#{msg['integracion.nng.ida.pnn']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.asignatario.ida}" />
+				</p:column-->
+				<p:column
+					headerText="#{msg['integracion.nng.consecutivo.asignacion']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.consecutivoAsignacion}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.fecha.asignacion']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.fechaAsignacion}" >
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.oficio.asignacion']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.oficioAsignacion}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.estatus']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.estatus.descripcion}" />
+				</p:column>
+				<p:column
+					headerText="#{msg['integracion.nng.nombre.concesionario']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.concesionario.nombre}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.ido.concesionario']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoActualizado.concesionario.ido}" />
+				</p:column>
+				<p:column headerText="#{msg['liberacion.mnc.fecha.imple']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{rangoAct.rango.fechaFinReserva}" >
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+			</p:dataTable>
+		</p:fieldset>
+		<p:fieldset id="FL_Resumen_Integracion">
+			<p:dataTable id="TBL_estado_integracion" var="integracionSol"
+				value="#{cc.attrs.nameBean.listaIntegracionesSolicitadas}"
+				scrollable="true" scrollWidth="95%"
+				emptyMessage="#{msg['buscador.noresultados']}" paginator="true"
+				paginatorPosition="bottom" lazy="true"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+				resizableColumns="true">
+
+				<f:facet name="header">#{msg['integracion.nng.resumen.modificado']}</f:facet>
+				<p:column headerText="#{msg['consultar.Operaciones']}" width="100"
+					style="font-size:12px;text-align:center;">
+					<p:commandButton title="#{msg['cancelar']}"
+						id="BTN_Elimina_Integracion"
+						actionListener="#{cc.attrs.nameBean.eliminarIntegracion(integracionSol)}"
+						update=":FORM_SolicitudIntegracionBloqueNNG"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" process="@this"
+						icon="ui-icon-circle-close">
+					</p:commandButton>
+					<p:commandButton title="#{msg['editar']}"
+						id="BTN_editar_integracion"
+						update="@form:tab_redistribucion:PNL_BOTONES"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+						actionListener="#{cc.attrs.nameBean.editaIntegracionSol(integracionSol)}"
+						process="@this" icon="ui-icon-pencil">
+					</p:commandButton>
+				</p:column>
+
+				<p:column headerText="#{msg['catalogo.clave.servicio']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.claveServicio}" />
+				</p:column>
+				<p:column headerText="#{msg['asignacion.nng.serie']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.sna}" />
+				</p:column>
+				<p:column headerText="#{msg['asignacion.nng.numero.inicial']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.inicioRango}" />
+				</p:column>
+				<p:column headerText="#{msg['asignacion.nng.numero.final']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.finRango}" />
+				</p:column>
+				<p:column headerText="#{msg['consultar.PST_Solicitante']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.asignatario.nombre}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.ida.pnn']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.idCodigoNuevo.codigo}" />
+				</p:column>
+				<p:column headerText="#{msg['historico.serie.bcd']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.asignatario.bcd}" />
+				</p:column>
+				<!-- p:column headerText="#{msg['integracion.nng.ida.pnn']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.asignatario.ida}" />
+				</p:column-->
+				<p:column
+					headerText="#{msg['integracion.nng.consecutivo.asignacion']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.consecutivoAsignacion}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.fecha.asignacion']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.fechaAsignacion}">
+						<f:convertDateTime pattern="dd/MM/yyyy"/>
+					</h:outputText>
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.oficio.asignacion']}"
+					width="15%" style="font-size:14px; text-align:center;">
+
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.estatus']}" width="15%"
+					style="font-size:14px; text-align:center;">
+					<h:outputText
+						value="#{integracionSol.estatusIntegracion.descripcion}" />
+				</p:column>
+				<p:column
+					headerText="#{msg['integracion.nng.nombre.concesionario']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.concesionario.nombre}" />
+				</p:column>
+				<p:column headerText="#{msg['integracion.nng.ido.concesionario']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.concesionario.ido}" />
+				</p:column>
+				<p:column headerText="#{msg['liberacion.mnc.fecha.imple']}"
+					width="15%" style="font-size:14px; text-align:center;">
+					<h:outputText value="#{integracionSol.fechaImplementacion}" >
+							<f:convertDateTime pattern="dd/MM/yyyy"/>
+						</h:outputText>
+				</p:column>
+			</p:dataTable>
+		</p:fieldset>
+
+	</h:panelGroup>
+		</p:panel>
+	<p:panel styleClass="botonera alaDcha">
+		<p:commandButton id="btnSalvar"
+			value="#{msg['manual.generales.btn.guardar']}" icon="ui-icon-disk"
+			actionListener="#{cc.attrs.nameBean.guardarCambios}"
+			disabled="#{!cc.attrs.nameBean.dataForm.botonGuardar}"
+			update="MSG_Cambios_CIR" style="height:30px; width:96px"
+			process="@this">
+		</p:commandButton>
+
+		<p:commandButton id="btnAplicar"
+			value="#{msg['integracion.nng.aplicar']}" icon="ui-icon-check"
+			actionListener="#{cc.attrs.nameBean.aplicarRedistribucion}"
+			disabled="#{!cc.attrs.nameBean.dataForm.botonAplicar}"
+			update="MSG_Cambios_CIR PNL_tablas_resumen"  style="height:30px; margin-left: 10px;"
+			process="@this">
+		</p:commandButton>
+	</p:panel>
+	<p:confirmDialog id="DLG_EliminarIntegracionSol"
+		widgetVar="DLG_EliminarIntegracionSol" global="false"
+		closeOnEscape="true" closable="false"
+		message="#{msg['eliminar.registro.confirmar']}"
+		header="#{msg['eliminar.registro']}" severity="alert"
+		appendTo="@(body)">
+		<p:commandButton value="Sí" icon="ui-icon-check"
+			oncomplete="PF('DLG_EliminarIntegracionSol').hide();"
+			style="height:30px; width:82px">
+			<p:ajax event="click" global="false"
+				listener="#{cc.attrs.nameBean.eliminarIntegracion}"
+				update="TBL_estado_integracion MSG_Cambios_CIR">
+			</p:ajax>
+		</p:commandButton>
+		<p:commandButton type="button" value="No" icon="ui-icon-close"
+			onclick="PF('DLG_EliminarIntegracionSol').hide();"
+			style="height:30px; width:82px">
+		</p:commandButton>
+	</p:confirmDialog>
+	<p:confirmDialog global="true" showEffect="fade" hideEffect="explode"
+		closeOnEscape="true" closable="false" severity="alert" widgetVar="cd">
+		<p:commandButton value="#{msg['confirmacion.aceptar']}" type="button"
+			styleClass="ui-confirmdialog-yes" />
+		<p:commandButton value="#{msg['confirmacion.rechazar']}"
+			styleClass="ui-confirmdialog-no" />
+	</p:confirmDialog>
+</composite:implementation>
+</html>

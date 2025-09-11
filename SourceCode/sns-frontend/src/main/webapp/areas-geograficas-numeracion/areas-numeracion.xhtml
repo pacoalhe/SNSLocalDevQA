@@ -1,0 +1,284 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+		"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:h="http://java.sun.com/jsf/html"
+	  xmlns:f="http://java.sun.com/jsf/core"
+	  xmlns:p="http://primefaces.org/ui"
+	  xmlns:ui="http://java.sun.com/jsf/facelets">
+
+<ui:composition template="/WEB-INF/templates/plantillaFront.xhtml">
+	<ui:define name="centro">
+		<p:messages id="MSG_AreasFront" showDetail="true" autoUpdate="false"
+					closable="true" showIcon="false" />
+		<p:ajaxStatus id="FORM_areas1_AS"
+					  onstart="PF('statusAreasDialog').show()"
+					  onsuccess="PF('statusAreasDialog').hide()">
+		</p:ajaxStatus>
+		<p:dialog widgetVar="statusAreasDialog" modal="true" draggable="false"
+				  closable="false" resizable="false" showHeader="false">
+			<ui:include src="/componentes/loader.xhtml" />
+		</p:dialog>
+		<!-- <p:blockUI block="FORM_areas1" widgetVar="FORM_areas1_BUI">
+            <ui:include src="/componentes/loader.xhtml" />
+        </p:blockUI> -->
+		<!-- Mapa Estados-->
+		<map name="map1">
+			<ui:repeat var="area"
+					   value="#{areasGeoNumeracionMainBean.listaAreas}">
+				<area shape="#{area.shape}" coords="#{area.coordenadas}"
+					  alt="#{area.nombreEstado}" title="#{area.nombreEstado}"
+					  onclick="document.getElementById('FORM_areas1:repaeatId:#{area.idLink}:L').click();return false;"
+					  href="#"></area>
+			</ui:repeat>
+		</map>
+		<!-- Mapa Estado/Nirs -->
+		<p:panel id="P_containerMap" styleClass="mycustompanel">
+			<map name="mapNir">
+				<ui:repeat id="repaeatNirId" var="areaNir" varStatus="status"
+						   value="#{areasGeoNumeracionMainBean.listaAreasNir}">
+					<area shape="poly" coords="#{areaNir.coordenadas}"
+						  onclick="document.getElementById('FORM_areas1:repaeatNirId:#{status.index}:N').click(); return false;"
+						  href="#" />
+				</ui:repeat>
+			</map>
+		</p:panel>
+		<h:form id="FORM_areas1">
+			<!-- Links de las áreas del mapa Estados -->
+			<ui:repeat var="estado" id="repaeatId"
+					   value="#{areasGeoNumeracionMainBean.listaAreas}">
+				<p:commandLink id="L"
+							   actionListener="#{areasGeoNumeracionMainBean.searchZonaMap(estado.idEstado)}"
+							   update=":FORM_areas1:P_containerVista1 :FORM_areas1:P_containerVista2 :P_containerMap"></p:commandLink>
+				<h:outputText value="x" style="display:none" />
+			</ui:repeat>
+
+			<p:panel id="P_containerVista1" styleClass="mycustompanel">
+				<!-- Links de las áreas del mapa Estado/Nir -->
+				<ui:repeat var="areaEstado" id="repaeatNirId"
+						   value="#{areasGeoNumeracionMainBean.listaAreasNir}">
+					<p:commandLink id="N" oncomplete="PF('infomunicipio').show();"
+								   actionListener="#{abnInfoBean.mapaNir(areaEstado.id.idNir)}"
+								   update=":FORM_areas1:P_containerVista2 :#{p:component('MDL_infomunicipio')}"></p:commandLink>
+				</ui:repeat>
+				<p:panelGrid id="PG_areas" styleClass="mycustomgrid" columns="1"
+							 rendered="#{areasGeoNumeracionMainBean.activateMap}" layout="grid">
+					<f:facet name="header">
+						<p:row>
+							<p:column colspan="7">
+								Áreas Geográficas de Numeración
+
+								<!-- Vista 1 zonas -->
+							</p:column>
+						</p:row>
+					</f:facet>
+					<p:row>
+						<p:column>
+							<!-- FJAH: Antes mostraba: value="Seleccione un estado en el mapa o en la lista para ver sus números de identificación regional:" -->
+							<p:outputLabel
+									value="Seleccione una zona en el mapa"
+									for="L_zonas"></p:outputLabel>
+							&nbsp;&nbsp;&nbsp;
+							<!-- Lista desplegable de selección de Zonas -->
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column>
+							<!-- Combo para seleccionar zona/region -->
+							<p:selectOneMenu id="L_zonas"
+											 value="#{areasGeoNumeracionMainBean.idRegionSelected}">
+								<p:ajax event="change"
+										listener="#{areasGeoNumeracionMainBean.onChangeRegion}"
+										update="TBL_mapas P_containerVista1 P_containerVista2 :P_containerMap"/>
+								<f:selectItem itemLabel="Seleccione una Zona"
+											  selected="true" itemDisabled="true" />
+								<f:selectItems value="#{areasGeoNumeracionMainBean.listaRegiones}"
+											   var="region"
+											   itemLabel="#{region.descripcion}" itemValue="#{region.idRegion}" />
+							</p:selectOneMenu>
+						</p:column>
+					</p:row>
+					<p:row>
+						<p:column>
+							<br></br>
+							<br></br>
+							<div class="ui-grid ui-grid-responsive">
+								<p:graphicImage value="#{areasGeoNumeracionMainBean.path}"
+												ismap="true" usemap="#map1"></p:graphicImage>
+								<div class="ui-grid-col-12"></div>
+							</div>
+							<br></br>
+							<br></br>
+							<br></br>
+						</p:column>
+					</p:row>
+
+				</p:panelGrid>
+			</p:panel>
+
+			<!-- Vista 2 NIR/zona -->
+			<p:panel id="P_containerVista2" styleClass="mycustompanel">
+
+				<p:panelGrid id="PG_nirEstado" styleClass="mycustomgridMapa"
+							 rendered="#{areasGeoNumeracionMainBean.estateTable}" layout="grid"
+							 columns="1">
+					<f:facet name="header">
+						<p:row>
+							<p:column colspan="7">
+								Consulta de Áreas Geográficas de Numeración
+							</p:column>
+						</p:row>
+
+					</f:facet>
+					<p:row>
+						<p:column>
+							<div class="ui-grid ui-grid-responsive">
+								<div class="ui-grid-row"
+									 style="padding-top: 30px; padding-bottom: 15px;">
+									<div class="ui-grid-col-12">
+										<p:outputLabel
+												value="Para consultar otra Zona puede seleccionarla en la siguiente lista ó seleccione regresar:"
+												for="L_zonas2"></p:outputLabel>
+										&nbsp;&nbsp;&nbsp;
+										<p:commandButton value="Regresar" id="BTN_volver"
+														 actionListener="#{areasGeoNumeracionMainBean.volver}"
+														 update="P_containerVista2 P_containerVista1"
+														 style="width: auto; height: auto; font-size: 13px; background-color:#D4D4D4"
+														 icon="ui-icon-arrowreturnthick-1-w" styleClass="sombreado">
+										</p:commandButton>
+									</div>
+								</div>
+								<div class="ui-grid-row" style="padding-bottom: 15px;">
+									<div class="ui-grid-col-12">
+										<!-- Lista desplegable de selección de Zonas -->
+										<p:selectOneMenu id="L_zonas2"
+														 value="#{areasGeoNumeracionMainBean.idRegionSelected}">
+											<p:ajax event="change"
+													listener="#{areasGeoNumeracionMainBean.onChangeRegion}"
+													update="TBL_mapas P_containerVista1 P_containerVista2 :P_containerMap"/>
+											<f:selectItem itemLabel="Seleccione una Zona de la lista"
+														  selected="true" itemDisabled="true" />
+											<f:selectItems value="#{areasGeoNumeracionMainBean.listaRegiones}"
+														   var="region" itemLabel="#{region.descripcion}"
+														   itemValue="#{region.idRegion}" selected="false" />
+										</p:selectOneMenu>
+									</div>
+								</div>
+								<div class="ui-grid-row"
+									 style="outline: #D4D4D4 solid 2px; background-color: white; padding-top: 30px; padding-bottom: 15px;">
+									<div class="ui-grid-col-6">
+										<p:graphicImage
+												value="#{areasGeoNumeracionMainBean.pathMapaNir}"
+												ismap="true" usemap="#mapNir"></p:graphicImage>
+									</div>
+
+									<div class="ui-grid-col-6" style="padding-right: 50px">
+										<!-- tabla info Zonas -->
+
+										<p:panelGrid id="TBL_mapas"
+													 rendered="#{areasGeoNumeracionMainBean.estateTable}"
+													 columns="2" layout="grid" styleClass="mycustomtable">
+											<f:facet name="header">
+												INFORMACIÓN DE LA ZONA
+											</f:facet>
+											<h:outputText value="Zona" />
+											<h:outputText value="#{areasGeoNumeracionMainBean.region.idRegion}" />
+
+											<h:outputText value="Municipios que conforman la Zona" />
+											<h:outputText value="#{areasGeoNumeracionMainBean.totalMunicipiosZona}" />
+
+											<h:outputText value="Numeración asignada (no representa líneas en servicio)" />
+											<h:outputText value="#{areasGeoNumeracionMainBean.numeracionZonaFormato}" />
+
+											<h:outputText value="Empresas que prestan el servicio en la zona" />
+											<p:commandLink
+													update=":MDL_infoProveedor P_containerVista2"
+													oncomplete="PF('infoProveedor').show();"
+													actionListener="#{areasGeoNumeracionMainBean.abrirDialogoConProveedoresZona}">
+												<h:outputText value="#{areasGeoNumeracionMainBean.numeroConcesionariosZona}" style="text-decoration: underline; cursor: pointer;">
+
+												</h:outputText>
+
+											</p:commandLink>
+
+											<h:outputText value="Definición geográfica de la zona" />
+											<h:panelGroup>
+												<a href="#{request.contextPath}/pdf/ZONA#{areasGeoNumeracionMainBean.region.idRegion}.pdf"
+												   download="ZONA#{areasGeoNumeracionMainBean.region.idRegion}.pdf"
+												   class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only"
+												   style="padding: .4em 1em; text-decoration: none;">
+												   <span class="ui-button-text">
+            												Descargar PDF de Zona #{areasGeoNumeracionMainBean.region.idRegion}
+												   </span>
+												</a>
+											</h:panelGroup>
+
+
+											<p:remoteCommand name="start" />
+											<p:remoteCommand name="stop" />
+
+										</p:panelGrid>
+									</div>
+								</div>
+							</div>
+						</p:column>
+
+					</p:row>
+
+
+
+				</p:panelGrid>
+
+				<!-- FJAH 03.06.2025 INICIO BLOQUEO
+                <p:fieldset legend="Información del área Geográfica de Numeración"
+                            rendered="#{areasGeoNumeracionMainBean.estateTable}">
+                    <p:fieldset id="FS_b1"
+                                legend="Búsqueda por área Geográfica de Numeración">
+                        ... (referencia del código que se retiro)
+                </p:fieldset>
+                </p:fieldset>
+                --> <!-- FJAH 03.06.2025 FIN BLOQUEO -->
+
+
+
+			</p:panel>
+			<br></br>
+
+		</h:form>
+
+		<!-- Modal 'municipio info' -->
+		<p:dialog id="MDL_infomunicipio" widgetVar="infomunicipio"
+				  header="RESULTADOS DE LA CONSULTA" modal="true" scrollable="true"
+				  resizable="false" appendTo="@(body)" height="500" width="95%">
+			<ui:include src="/areas-geograficas-numeracion/info-abn.xhtml" />
+		</p:dialog>
+		<!-- Modal 'municipio info' -->
+		<p:dialog id="MDL_infoProveedor" widgetVar="infoProveedor"
+				  header="RESULTADOS DE LA CONSULTA" modal="true" scrollable="true"
+				  resizable="false" appendTo="@(body)" height="500" width="95%">
+			<ui:include src="/areas-geograficas-numeracion/proveedor-info.xhtml" />
+		</p:dialog>
+		<!-- Modal 'poblacion Estado info' -->
+		<p:dialog id="MDL_infoPoblacionEstado" widgetVar="infoPoblacionEstado"
+				  header="RESULTADOS DE LA CONSULTA" modal="true" scrollable="true"
+				  resizable="false" appendTo="@(body)" height="500" width="95%">
+			<ui:include
+					src="/areas-geograficas-numeracion/poblacion-estado.xhtml" />
+		</p:dialog>
+		<!-- Modal 'municipio info' -->
+		<p:dialog id="MDL_infoPobEstado" widgetVar="infoPobEstado"
+				  header="RESULTADOS DE LA CONSULTA" modal="true" scrollable="true"
+				  resizable="false" appendTo="@(body)" height="500" width="95%">
+			<ui:include
+					src="/areas-geograficas-numeracion/info-poblacion-estado.xhtml" />
+		</p:dialog>
+		<!-- Modal 'Asignacion' -->
+		<p:dialog id="D_poblacionCiudad" widgetVar="poblacionCiudad"
+				  header="RESULTADOS DE LA CONSULTA" modal="true" scrollable="true"
+				  resizable="false" appendTo="@(body)" height="500" width="95%">
+			<ui:include
+					src="/consulta-numeracion/detalle-poblaciones-ciudad.xhtml" />
+		</p:dialog>
+	</ui:define>
+</ui:composition>
+</html>
+

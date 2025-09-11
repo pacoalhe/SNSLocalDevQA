@@ -1,0 +1,18 @@
+**/.classpath
+**/.project
+**/.settings/
+.idea/
+target/
+*.iml
+/bin/
+
+
+# Archivos compilados de Java
+**/*.class
+
+
+
+# Carpetas de salida comunes
+bin/
+build/
+out/

@@ -1,0 +1,86 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+		<br />
+		<br />
+
+		<p:fieldset legend="#{msg['automatica.cargaArchivoIFT']}">
+
+			<p:messages id="MSG_Cargararchivo" showDetail="false"
+				showSummary="true" autoUpdate="false" closable="true"
+				showIcon="false" />
+
+			<h:form id="frm" enctype="multipart/form-data">
+
+				<h:panelGrid layout="grid" styleClass="showcase-text-align-center">
+					<h:panelGroup
+						style="margin: 35px auto; display:block; text-align:center;">
+
+						<p:fileUpload
+							fileUploadListener="#{cargaArchivosIFTBean.handleFileUploadIFT}"
+							mode="advanced" label="#{msg['automatica.Elegir']}"
+							fileLimitMessage="#{msg['automatica.Limite']}"
+							invalidFileMessage="#{msg['automatica.Archivo.Invalido']}"
+							invalidSizeMessage="#{msg['automatica.Archivo.Tamaño']}"
+							update="MSG_Cargararchivo :frm PNL_resumen_carga"
+							uploadLabel="#{msg['automatica.Subir']}"
+							cancelLabel="#{msg['automatica.Cancelar']}" sizeLimit="10000000"
+							fileLimit="2" allowTypes="/(\.|\/)(csv)$/"
+							style="height:30px;font-size:1em"
+							oncomplete="reset(xhr, status, args)" /> 
+
+					</h:panelGroup>
+				</h:panelGrid>
+
+				<h:panelGrid id="PNL_resumen_carga" columns="1"
+					style="margin-bottom:20px" cellpadding="3">
+
+					<h:outputLabel>Comentarios: </h:outputLabel>
+					<p:inputTextarea rows="5" cols="100" counter="display"
+						disabled="#{cargaArchivosIFTBean.desabilitarAccion}"
+						value="#{cargaArchivosIFTBean.comentarios}" maxlength="1500"
+						counterTemplate="{0} caracteres restantes." autoResize="false" />
+					<h:outputText id="display" class="block" />
+
+					<h:panelGroup columns="2" style="display:block; text-align:right;">
+						<p:commandButton id="BTN_GuardarCargaArchivo"
+							value="Guardar carga"
+							actionListener="#{cargaArchivosIFTBean.guardarCargaArchivo}"
+							update="MSG_Cargararchivo :frm"
+							disabled="#{cargaArchivosIFTBean.desabilitarAccion}">
+						</p:commandButton>
+					</h:panelGroup>
+
+				</h:panelGrid>
+			</h:form>
+
+			<!-- Loader -->
+			<p:ajaxStatus id="FRM_CargaArchivos_Loading"
+				onstart="PF('statusCesionDialog').show()"
+				onsuccess="PF('statusCesionDialog').hide()">
+			</p:ajaxStatus>
+
+			<p:dialog widgetVar="statusCesionDialog" modal="true"
+				draggable="false" closable="false" resizable="false"
+				showHeader="false">
+				<ui:include src="/componentes/loader.xhtml" />
+			</p:dialog>
+		</p:fieldset>
+
+		<script type="text/javascript">
+			function reset(xhr, status, args) {
+				this.clearMessages();
+				return this.init(this.cfg);
+			}
+		</script>
+	</ui:define>
+</ui:composition>
+</html>

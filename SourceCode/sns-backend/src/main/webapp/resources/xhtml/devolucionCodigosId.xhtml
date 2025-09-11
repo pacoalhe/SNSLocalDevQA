@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<composite:interface>
+	<composite:attribute name="nameBean" required="true"></composite:attribute>
+</composite:interface>
+
+<composite:implementation>
+
+	<div id="#{cc.clientId}" style="width: 100%">
+
+		<p:messages id="MSG_DevolucionLiberacion" showDetail="false"
+			showSummary="true" autoUpdate="false" closable="true"
+			showIcon="false" />
+
+		<p:fieldset legend="#{msg['catalogo.estados.codigo']}">
+
+			<h:panelGrid id="PNL_Input_Codigo" columns="2" cellpadding="3"
+				cellspacing="3">
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="cod"
+						value="#{msg['mainMenu.CodigoIdentificacion']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText style="align:left;" id="cod"
+						value="#{cc.attrs.nameBean.codigoTx}"
+						disabled="#{cc.attrs.nameBean.solicitud.idTramiteControl!=null}"
+						maxlength="100" size="20">
+					</p:inputText>
+				</p:column>						
+			</h:panelGrid>
+ 			<h:panelGrid id="PNL_Buscar_Codigo" columns="2" cellpadding="3"
+				cellspacing="3">
+ 				<p:column>
+				<p:commandButton value="#{msg['consultar.Buscar']}"
+						actionListener="#{cc.attrs.nameBean.busquedaCodigoIdentificacion}"
+						icon="ui-icon-search"
+						style="height:25px; width:80px"
+						update="MSG_DevolucionLiberacion TBL_CodigoDevolucion"
+								 disabled="#{cc.attrs.nameBean.solicitud.idTramiteControl!=null}">
+				</p:commandButton>
+				</p:column>
+				<p:column>
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						actionListener="#{cc.attrs.nameBean.limpiarBusqueda}"
+						icon="ui-icon-trash"
+						update="MSG_DevolucionLiberacion PNL_Buscar_Codigo TBL_CodigoDevolucion"
+						style="height:25px; width:80px; margin-right:20px;"
+						process="@this"
+									 disabled="#{cc.attrs.nameBean.solicitud.idTramiteControl!=null}">
+						<p:resetInput target="PNL_Buscar_Codigo" />
+					</p:commandButton>
+				</p:column>	
+ 			</h:panelGrid>
+			<br/>
+			
+			<h:panelGrid id="PNL_Datos" columns="2" cellpadding="3"
+				cellspacing="3">
+				<p:dataTable id="TBL_CodigoDevolucion" widgetVar="TBL_CodigoDevolucion" var="devolucion"
+					value="#{cc.attrs.nameBean.devolucionDatos.listaDevoluciones}"
+					selection="#{cc.attrs.nameBean.multiSelectionManager.seleccionTabla}" rowKey="#{devolucion.codigosPst.codigo}"
+					rows="#{cc.attrs.nameBean.registroPorPagina}"
+					resizableColumns="true"
+					paginator="true" paginatorPosition="bottom"	
+					disabledSelection="#{!cc.attrs.nameBean.tabHabilitado}"
+					disabledTextSelection="#{!cc.attrs.nameBean.tabHabilitado}"				
+					scrollable="true" emptyMessage="#{msg['buscador.noresultados']}">
+					<f:facet name="header">#{msg['codigo.identificacion.asignado']}</f:facet>
+					
+					<p:ajax 
+						event="toggleSelect"
+						listener="#{cc.attrs.nameBean.seleccionPagina}" 
+						update=":#{p:component('TBL_CodigoDevolucion')}">
+					</p:ajax>
+							
+					<!-- <p:ajax 
+						event="rowSelectCheckbox" global="false"
+						listener="#{cc.attrs.nameBean.seleccionRango}" 
+						update=":#{p:component('TBL_CodigoDevolucion')}" >
+					</p:ajax>
+							
+				    <p:ajax 
+				       	event="rowUnselectCheckbox" global="false"
+				       	listener="#{cc.attrs.nameBean.deSeleccionRango}" 
+				       	update=":#{p:component('TBL_CodigoDevolucion')}" >
+				    </p:ajax> --> 
+				       		
+				    <p:column
+						selectionMode="multiple"
+						headerText=""
+						width="35" style="text-align:center; font-size:12px;">
+					</p:column>
+				
+					<p:column headerText="#{msg['general.consulta.pst']}" width="75"
+						style="text-align:center; font-size:12px;">
+						<h:outputText value="#{devolucion.proveedorSolicitante.nombre}" />
+
+					</p:column>
+				
+					<p:column headerText="#{msg['general.consulta.ida']}" width="75"
+						style="text-align:center; font-size:12px;">
+						<h:outputText
+								value="#{devolucion.codigosPst.tipoCodigo.id=='2' ? devolucion.codigosPst.codigo : null}" />
+					</p:column>
+				
+					<p:column headerText="#{msg['general.consulta.ido']}" width="75"
+						style="text-align:center; font-size:12px;">
+						<h:outputText value="#{devolucion.codigosPst.tipoCodigo.id=='1' ? devolucion.codigosPst.codigo : null}" />
+					</p:column> 
+				
+					<p:column headerText="#{msg['proveedor.antesBcd']}" width="75"
+						style="text-align:center; font-size:12px;">
+						<h:outputText value="#{devolucion.codigosPst.tipoCodigo.id=='3' ? devolucion.codigosPst.codigo : null}" />
+					</p:column> 
+				
+					<p:column headerText="#{msg['general.consulta.fecAsignacion']}" width="75"
+						style="text-align:center; font-size:12px;">
+						<h:outputText value="#{devolucion.fechaAsignacion}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column> 
+					
+					<p:column headerText="#{msg['liberacion.rangos.oficio.asignacion']}" width="75"
+						style="text-align:center; font-size:12px;">
+						<h:outputText value="#{devolucion.numeroOficio}" />
+					</p:column> 
+				
+					<p:column headerText="#{msg['redistribucion.estatus']}" width="75"
+						style="text-align:center; font-size:12px;">
+						<h:outputText value="#{devolucion.proveedorSolicitante.estatus.descripcion}" />
+					</p:column>
+				</p:dataTable>
+			</h:panelGrid>						
+		</p:fieldset>	
+		
+		<!-- FECHA IMPLEMENTACION / FECHA RESERVA -->
+		<p:fieldset id="FS_Implementacion">
+		<!-- Panel informacion FECHA IMPLEMENTACION -->
+			<h:panelGrid id="PNL_Implementacion" columns="7" cellspacing="3" cellpadding="3" style="display:block;">
+
+				<p:outputLabel for="CHK_Implementacion" value="#{msg['liberacion.fimplementacion']}"/>
+				<p:selectBooleanButton
+					id="CHK_Implementacion" 
+					onLabel="Inmediata" onIcon="ui-icon-check" 
+					offLabel="Programada" offIcon="ui-icon-close"
+					value="#{cc.attrs.nameBean.implementacionInmediata}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}">
+					<p:ajax
+						event="change"
+						update="FS_Implementacion OPT_Implementacion"
+						listener="#{cc.attrs.nameBean.inicializarFechaImplementacion}">
+					</p:ajax>
+				</p:selectBooleanButton>
+				
+				<p:outputLabel for="TXT_TiempoImplementacion" value="#{msg['liberacion.periodo.implementacion']}"/>
+				<p:inputText
+					id="TXT_TiempoImplementacion" required="true" maxlength="3"
+					value="#{cc.attrs.nameBean.periodoImplementacion}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.implementacionInmediata 
+								and !cc.attrs.nameBean.fechaImplCalendario)}"
+					style="width:30px"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+					<p:ajax
+						event="change"
+						update="DTE_Implementacion PNL_Reserva MSG_DevolucionLiberacion TXT_TiempoImplementacion "
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+				</p:inputText>
+				
+				<p:selectOneRadio 
+					id="OPT_Implementacion" 
+					value="#{cc.attrs.nameBean.tipoPeriodoImplementacion}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado and !cc.attrs.nameBean.implementacionInmediata)}">
+					<f:selectItem itemLabel="Calendario" itemValue="1"  />
+	            	<f:selectItem itemLabel="Días" itemValue="0" />
+	            	<p:ajax
+						event="change"
+						update="MSG_DevolucionLiberacion TXT_TiempoImplementacion DTE_Implementacion" 
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+	        	</p:selectOneRadio>
+				
+				<p:outputLabel for="DTE_Implementacion" value="#{msg['codigo.identificacion.fecha']}"/>
+				<p:calendar 
+					id="DTE_Implementacion"
+					value="#{cc.attrs.nameBean.fechaImplementacion}" locale="mx_MX"
+					pattern="dd/MM/yyyy" mask="true" required="true" navigator="true" yearRange="1995:c+10"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.implementacionInmediata 
+								and cc.attrs.nameBean.fechaImplCalendario)}">
+					<p:ajax 
+						event="dateSelect"
+						update="PNL_Reserva TXT_TiempoImplementacion MSG_DevolucionLiberacion"
+						listener="#{cc.attrs.nameBean.validarFechaImplementacion}">
+					</p:ajax>
+				</p:calendar>					
+			</h:panelGrid>
+		
+		<!-- Panel informacion FECHA RESERVA -->
+			<h:panelGrid id="PNL_Reserva" columns="7" cellspacing="3" cellpadding="3" style="display:block;">
+				<p:selectOneRadio 
+					id="OPT_Dias" 
+					value="#{cc.attrs.nameBean.tiempoPeriodoReserva}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado)}">
+					<f:selectItem itemLabel="Días" itemValue="0" />
+					<f:selectItem itemLabel="Meses" itemValue="1" />
+
+	            	<p:ajax
+						event="change"
+						update="MSG_DevolucionLiberacion PNL_Reserva TXT_TiempoReserva"
+						listener="#{cc.attrs.nameBean.actualizarFechaFinReserva}">
+					</p:ajax>
+	        	</p:selectOneRadio>
+	        	
+	        	<p:outputLabel for="TXT_TiempoReserva" value="#{msg['liberacion.reserva.tiempo']}"/>
+				<p:inputText
+					id="TXT_TiempoReserva" required="true" maxlength="3"
+					value="#{cc.attrs.nameBean.periodoReserva}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado)  }"
+					style="width:30px"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+					<p:ajax
+						event="change"
+						update="MSG_DevolucionLiberacion PNL_Reserva TXT_FinReserva"
+						listener="#{cc.attrs.nameBean.actualizarFechaFinReserva}">
+					</p:ajax>
+				</p:inputText>
+
+	        	<p:outputLabel for="TXT_InicioReserva" value="#{msg['liberacion.reserva.inicio']}"/>
+	       		<p:inputText
+	       			id="TXT_InicioReserva" disabled="true"
+	       			value="#{cc.attrs.nameBean.fechaInicioReserva}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </p:inputText>
+
+		        <p:outputLabel for="TXT_FinReserva" value="#{msg['liberacion.reserva.fin']}"/>
+				<p:inputText
+	       			id="TXT_FinReserva" disabled="true"
+	       			value="#{cc.attrs.nameBean.fechaFinReserva}">
+		        	<f:convertDateTime pattern="dd/MM/yyyy"/>
+		        </p:inputText>
+		        
+		        <br/>
+		    </h:panelGrid>
+		    <h:panelGrid id="PNL_Devolver" columns="1" cellspacing="3" cellpadding="3" style="margin: 0 auto;">    
+		        <p:commandButton id="btnDevolucion"
+					value="Liberar Codigo" icon="ui-icon-unlocked"
+					disabled="#{!(cc.attrs.nameBean.solicitud.estadoSolicitud.codigo == 'E')}"
+					update="MSG_DevolucionLiberacion TBL_ResumenDevolucion"
+					style="height:25px;  width:130px float:left;"
+								 actionListener="#{cc.attrs.nameBean.agregarDevolucion}">
+					<p:ajax update="MSG_DevolucionLiberacion TBL_ResumenDevolucion PNL_Devolver btnsLiberar "></p:ajax>
+				</p:commandButton>
+			</h:panelGrid>
+		</p:fieldset>
+		
+		<ui:include src="/codidn/devolucion/tablaDevolucionActual.xhtml"></ui:include> 
+		
+		<p:panel id="btnsLiberar" styleClass="botonera alaDcha">
+			<p:commandButton id="btnSalvar"
+				value="#{msg['manual.generales.btn.guardar']}" icon="ui-icon-disk"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.solicitud.estadoSolicitud.codigo == 'E')}"
+				actionListener="#{cc.attrs.nameBean.guardarCambiosManual}"
+				update="MSG_DevolucionLiberacion"
+				style="height:30px;  width:96px">
+			</p:commandButton>
+			
+			<p:commandButton 
+				id="btnLiberar" value="#{msg['liberacion.aplicar']}"
+				icon="ui-icon-check"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado and cc.attrs.nameBean.solicitud.estadoSolicitud.codigo == 'E')}"
+				actionListener="#{cc.attrs.nameBean.aplicarLiberacion}"
+				update="MSG_DevolucionLiberacion TBL_ResumenDevolucion PNL_Devolver btnsLiberar"
+
+				style="height:30px; margin-left: 10px;">
+				<p:ajax update="MSG_DevolucionLiberacion TBL_ResumenDevolucion PNL_Devolver btnsLiberar "></p:ajax>
+			</p:commandButton>
+		</p:panel>		
+
+	</div>
+</composite:implementation>
+
+</html>

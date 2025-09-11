@@ -1,0 +1,478 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+		<br />
+		<br />
+
+		<fieldset
+			class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+			<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['mainMenu.CodigoIdentificacion']}/#{msg['codigo.identificacion.asignacion']}</legend>
+
+			<p:messages id="MSG_AsignacionIdn" showDetail="false"
+				autoUpdate="false" closable="true" escape="false" showIcon="false" />
+
+			<h:form id="FRM_ConsultarAsignacionesIdn">
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['buscador.solicitud']}</legend>
+
+					<h:panelGrid id="PNL_Busqueda" columns="8" style="float:left"
+						cellpadding="3" cellspacing="3">
+
+						<h:outputLabel for="TXT_Consecutivo"
+							value="#{msg['consultar.Consecutivo']}" />
+						<p:inputText id="TXT_Consecutivo" required="false" minValue="9"
+							maxlength="9" mask="9"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.consecutivo}"
+							label="#{msg['consultar.Consecutivo']}" style="width: 150px;"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+						</p:inputText>
+
+						<h:outputLabel for="TXT_FolioVe" value="#{msg['cesion.FolioVE']}" />
+						<p:inputText id="TXT_FolioVe" required="false" maxlength="10"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.folioVE}"
+							label="#{msg['cesion.FolioVE']}" style="width: 150px;"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+						</p:inputText>
+
+						<h:outputLabel for="selproveedor" value="#{msg.proveedor}" />
+						<p:selectOneMenu id="selproveedor" autoWidth="false"
+							style="width:150px;"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.proveedorSeleccionado}"
+							converter="#{proveedorConverter}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultarAsignacionCodIdnBean.datosFiltros.listaProveedores}"
+								var="proveedorsel" itemLabel="#{proveedorsel.nombre}"
+								itemValue="#{proveedorsel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<p:outputLabel for="selTipoRed"
+							value="#{msg['catalogo.proveedores.edicion.tipoRed']}" />
+						<p:selectOneMenu id="selTipoRed" style="width: 120px;"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.tipoRedSeleccionado}"
+							converter="#{tipoRedConverter}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultarAsignacionCodIdnBean.datosFiltros.listadoTiposRed}"
+								var="tipoRed" itemLabel="#{tipoRed.descripcion}"
+								itemValue="#{tipoRed}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel value="#{msg['consultar.Numero_oficio']}" />
+						<p:inputText id="TXT_Oficio" required="false" maxlength="51"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.oficioPstSolicitante}"
+							label="#{msg['consultar.Numero_oficio']}" style="width: 150px;">
+						</p:inputText>
+						
+						<h:outputLabel value="#{msg['consultar.Tipo_oficio']}" />
+						<p:selectOneMenu 
+							id="seltipooficio" style="width:120px;"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.tipoOficioSeleccionado}" 
+							converter="#{tipoDestinatarioConverter}"> 
+							<f:selectItem itemLabel="Seleccionar"/>
+							<f:selectItems
+								value="#{consultarAsignacionCodIdnBean.datosFiltros.listaTipoOficios}"
+								var="tipoOficio1"
+								itemLabel="#{tipoOficio1.descripcion}"
+								itemValue="#{tipoOficio1}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel value="#{msg['consultar.Fecha_oficio']}" />
+						<p:calendar id="fSolicitudFOficio" required="false" locale="mx_MX"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.fechaOficio}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_oficio']}">
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+						<h:outputLabel for="selestado" value="#{msg['consultar.Estatus']}" />
+						<p:selectOneMenu id="selestado" style="width:150px;"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.estadoSeleccionado}"
+							converter="#{estatusSolicitudConverter}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultarAsignacionCodIdnBean.datosFiltros.listaEstados}"
+								var="estados1" itemLabel="#{estados1.descripcion}"
+								itemValue="#{estados1}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}" />
+						<p:calendar id="fSolicitudDesde" required="false" locale="mx_MX"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.fechaSolDesde}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}">
+							<p:ajax event="dateSelect" global="false"
+								update="fSolicitudHasta"
+								listener="#{consultarAsignacionCodIdnBean.habilitarFechaSolicitudHasta}">
+							</p:ajax>
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}" />
+						<p:calendar id="fSolicitudHasta" required="false" locale="mx_MX"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.fechaSolHasta}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							disabled="#{!consultarAsignacionCodIdnBean.fechaSolHastaHabilitado}"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+						<h:outputLabel for="fAsignacionDesde"
+							value="#{msg['consultar.Inicio_asignacion']}" />
+						<p:calendar id="fAsignacionDesde" required="false" locale="mx_MX"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.fechaAsignDesde}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Inicio_asignacion']}">
+							<p:ajax event="dateSelect" global="false"
+								update="fAsignacionHasta"
+								listener="#{consultarAsignacionCodIdnBean.habilitarFechaAsignacionHasta}">
+							</p:ajax>
+						</p:calendar>
+
+						<h:outputLabel for="fAsignacionHasta"
+							value="#{msg['consultar.Final_asignacion']}" />
+						<p:calendar id="fAsignacionHasta" required="false" locale="mx_MX"
+							value="#{consultarAsignacionCodIdnBean.datosFiltros.fechaAsignHasta}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							disabled="#{!consultarAsignacionCodIdnBean.fechaAsignHastaHabilitado}"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Final_asignacion']}">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+					</h:panelGrid>
+				</fieldset>
+
+				<h:panelGroup
+					style="margin: 15px auto; display:block; text-align:center;">
+					<p:commandButton value="#{msg['consultar.Buscar']}"
+						action="#{consultarAsignacionCodIdnBean.realizarBusqueda}"
+						update=":MSG_AsignacionIdn TBL_SolicitudesAsignacionCodigo"
+						style="height:30px; width:82px">
+					</p:commandButton>
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						action="#{consultarAsignacionCodIdnBean.limpiarBusqueda}"
+						update=":MSG_AsignacionIdn PNL_Busqueda TBL_SolicitudesAsignacionCodigo"
+						style="height:30px; width:82px; margin-right:20px;"
+						process="@this">
+						<p:resetInput target="PNL_Busqueda" />
+					</p:commandButton>
+				</h:panelGroup>
+
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['codigo.identificacion.consulta']}</legend>
+
+					<h:panelGrid width="100%">
+						<h:panelGroup style="display:block; text-align:right">
+							<p:commandButton value="#{msg['codigo.nueva.asignacion.idn']}"
+								title="#{msg['codigo.nueva.asignacion.idn']}"
+								icon="ui-icon-pencil" update=":MDL_AsignacionIdn"
+								action="#{solicitudAsignacionWzBean.nuevaSolicitud}"
+								oncomplete="PF('MDL_AsignacionIdn').show();">
+							</p:commandButton>
+						</h:panelGroup>
+					</h:panelGrid>
+
+					<p:dataTable id="TBL_SolicitudesAsignacionCodigo" 
+						var="consultar" widgetVar="tabla"
+						value="#{consultarAsignacionCodIdnBean.asignacionesIdnLazyModal}"
+						lazy="true" 
+						rows="#{consultarAsignacionCodIdnBean.registrosPorPagina}"
+						resizableColumns="true" paginator="true" paginatorPosition="bottom"
+						emptyMessage="#{msg['buscador.noresultados']}">
+
+						<p:column headerText="#{msg['semaforo.consultarSemaforo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<p:graphicImage url="#{consultar.semaforo}"
+								rendered="#{not empty consultar.semaforo}"
+								style="height: 16px; width: 16px; display: block; margin: 0px auto;">
+							</p:graphicImage>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Consecutivo']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.consecutivo}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.FolioVE']}" width="80" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.idTramiteControl}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.PST_Solicitante']}" width="200" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.solicitante}" />
+						</p:column>
+
+						<p:column headerText="#{msg['catalogo.proveedores.consulta.resultados.nombreCorto']}" width="130" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.nombreCorto}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_solicitud']}" width="130" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaSolicitud}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Tipo_oficio']}" width="90" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.tipoOficio}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Numero_oficio_resolucion']}" width="170" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.numOficioAsignacion}" />
+						</p:column>
+
+						<p:column headerText="#{msg['asignacion.fecha.oficio']}" width="170" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaOficioAsignacion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+											
+						<p:column headerText="#{msg['consultar.Fecha_prevencion']}" width="130" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prevencion']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaRespuestaPrevencion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_solicitud_prorroga']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaSolicitudProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_respuesta_prorroga']}" width="200" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaRespuestaSolicitudProrroga}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_limite_responder_prevencion']}" width="230" resizable="true"
+								 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{consultar.fechaLimiteResponderPrevencion}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Oficio_prevencion']}" width="200" resizable="true"
+								 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{consultar.oficioPrevencion}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Fecha_limite_responder_prorroga']}" width="200" resizable="true"
+								 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{consultar.fechaLimiteResponderProrroga}">
+									<f:convertDateTime pattern="dd/MM/yyyy" />
+								</h:outputText>
+						</p:column>
+							
+						<p:column headerText="#{msg['consultar.Fecha_desistimiento']}" width="150" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaDesistimiento}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+						
+						<p:column headerText="#{msg['consultar.Oficio_desechamiento']}" width="150" resizable="true"
+								 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{consultar.oficioDesechamiento}">
+								</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_negativa']}" width="130" resizable="true"
+							 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.fechaNegativa}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Oficio_negativa']}" width="150" resizable="true"
+								 	  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<h:outputText value="#{consultar.oficioNegativa}">
+								</h:outputText>
+						</p:column>
+							
+						<p:column headerText="#{msg['consultar.Estatus']}" width="150" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<h:outputText value="#{consultar.estatus}" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Operaciones']}" width="100" resizable="true"
+								  style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+							<p:commandButton title="#{msg['consultas.generales.detalle']}"
+								icon="ui-icon-pencil"
+								action="#{consultarAsignacionCodIdnBean.editarAsignacionIdn}"
+								update=":MDL_AsignacionIdn"
+								oncomplete="PF('MDL_AsignacionIdn').show();">
+								<f:setPropertyActionListener value="#{consultar}"
+									target="#{consultarAsignacionCodIdnBean.registroSeleccionado}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+
+							<p:commandButton
+								title="#{msg['consultar.generar_oficios']} - #{consultar.estatus}"
+								icon="ui-icon-document"
+								rendered="#{consultar.estatus != null and !(empty consultar.estatus)}"
+								action="#{consultarAsignacionCodIdnBean.generaOficio(consultar.solicitud)}"
+								oncomplete="PF('modalOficioTramite').show()">
+							</p:commandButton>
+
+							<p:commandButton title="#{msg['consultas.generales.cancelar']}"
+								icon="ui-icon-circle-close" onclick="PF('DLG_Cancelar').show()"
+								global="false">
+								<f:setPropertyActionListener value="#{consultar}"
+									target="#{consultarAsignacionCodIdnBean.registroSeleccionado}">
+								</f:setPropertyActionListener>
+							</p:commandButton>
+
+						</p:column>
+
+					</p:dataTable>
+				</fieldset>
+			</h:form>
+
+			<!-- Modal de NUEVA y EDITAR MDL_AsignacionIdn-->
+			<p:dialog id="MDL_AsignacionIdn" widgetVar="MDL_AsignacionIdn"
+				header="#{msg['mainMenu.CodigoIdentificacion']}/#{msg['codigo.identificacion.asignacion']}"
+				modal="true" appendTo="@(body)" scrollable="true" resizable="true"
+				closable="false" width="90%" height="500">
+				<ui:include src="/codidn/asignacion/solicitud-asignacion.xhtml">
+				</ui:include>
+				<p:commandButton id="BTN_Salir_Solicitud_Asignacion"
+					styleClass="customCloseModal" value="X" global="false"
+					onclick="PF('DLG_Salir_Solicitud_Asignacion').show()">
+					<p:resetInput target=":#{p:component('FORM_SolicitudAsignacion')}" />
+				</p:commandButton>
+			</p:dialog>
+
+			<!-- Confirmación al salir solicitud asginacion -->
+			<p:dialog id="DLG_Salir_Solicitud_Asignacion"
+				widgetVar="DLG_Salir_Solicitud_Asignacion" closeOnEscape="true"
+				closable="false" modal="true" header="Salir" resizable="false"
+				appendTo="@(body)" width="250" height="115">
+				<sns:exit-custom-dialog message="#{msg['cerrarDialogo.mensaje']}"
+					blockUIWidgetVar="salirSolicitudAsignacion_BUI"
+					confirmActionListener="#{solicitudAsignacionWzBean.resetTabs}"
+					onCompleteExit="PF('DLG_Salir_Solicitud_Asignacion').hide();PF('MDL_AsignacionIdn').hide();"
+					onCompleteCancel="PF('DLG_Salir_Solicitud_Asignacion').hide();"
+					updateComponentId=":FRM_ConsultarAsignacionesIdn:TBL_SolicitudesAsignacionCodigo"
+					resetValues="true" />
+			</p:dialog>
+
+			<!-- Modal de Edición de Proveedores. -->
+			<p:dialog id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+					  modal="true" appendTo="@(body)" closable="false"
+					  header="#{msg['catalogo.proveedores.edicion.cabecera']}"
+					  scrollable="true" resizable="true" height="500">
+				<p:ajax event="close"
+						listener="#{consultarAsignacionCodIdnBean.actualizarEdicionProveedor}"
+						update="FORM_SolicitudAsignacion:TAB_Generales_AsignacionesCodigoIdn">
+				</p:ajax>
+				<p:commandButton id="BTN_Salir_Proveedores" global="false"
+								 styleClass="customCloseModal" value="X" closable="false"
+								 onclick="PF('MDL_Proveedores').hide()">
+					<p:resetInput target="FORM_GestionProveedor" />
+				</p:commandButton>
+				<ui:include
+						src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml" />
+			</p:dialog>
+
+			<!-- Modal para eliminar la solicitud Asingacion de codigos PST IDN -->
+			<p:dialog id="DLG_Cancelar" widgetVar="DLG_Cancelar" modal="true"
+				closeOnEscape="true" closable="false" resizable="false"
+				header="#{msg['cancelar.registro']}" severity="alert"
+				appendTo="@(body)" width="250" height="50">
+
+				<h:form id="FRM_cancelarAsignacionDLG">
+
+					<p:separator style="border-color:#7AC142;" />
+					<div class="ui-grid">
+						<div class="ui-grid-row">
+							<div class="ui-grid-col-1">
+								<br></br>
+							</div>
+							<div class="ui-grid-col-5">
+								<p:commandButton value="Sí" icon="ui-icon-check"
+									oncomplete="PF('DLG_Cancelar').hide();">
+									<p:ajax event="click"
+										listener="#{consultarAsignacionCodIdnBean.cancelarAsingacionIdn}"
+										update=":MSG_AsignacionIdn FRM_ConsultarAsignacionesIdn">
+									</p:ajax>
+								</p:commandButton>
+							</div>
+							<div class="ui-grid-col-5">
+								<p:commandButton type="button" value="No" icon="ui-icon-close"
+									style="background: #D4D4D4;"
+									onclick="PF('DLG_Cancelar').hide();">
+								</p:commandButton>
+							</div>
+						</div>
+					</div>
+				</h:form>
+
+			</p:dialog>
+
+			<!-- Modal para generar directamente el oficio del trámite -->
+			<p:dialog id="modalOficioTramite" widgetVar="modalOficioTramite"
+				modal="true" appendTo="@(body)" header="#{msg['consultaAsigIdoIda.GenerarOficio']}"
+				closeOnEscape="true" closable="true" resizable="false" width="80%"
+				height="400">
+
+				<h:form id="oficioForm">
+					<sns:generadorOficioCommon
+						nameBean="#{consultarAsignacionCodIdnBean.generadorOficiosBean}" />
+				</h:form>
+			</p:dialog>
+
+			<p:ajaxStatus id="FRM_ConsultarAsignaciones_Idn"
+				onstart="PF('statusAsignacionIdnDialog').show()"
+				onsuccess="PF('statusAsignacionIdnDialog').hide()">
+			</p:ajaxStatus>
+			<p:dialog widgetVar="statusAsignacionIdnDialog" modal="true"
+				draggable="false" closable="false" resizable="false"
+				showHeader="false">
+				<ui:include src="/componentes/loader.xhtml" />
+			</p:dialog>
+
+		</fieldset>
+	</ui:define>
+</ui:composition>
+</html>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://java.sun.com/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:p="http://primefaces.org/ui" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:composite="http://java.sun.com/jsf/composite" xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<composite:interface>
+    <composite:attribute name="nameBean" required="true"></composite:attribute>
+</composite:interface>
+
+<composite:implementation>
+    <div id="#{cc.clientId}">
+        <p:messages id="MSG_GeneralesNng" showDetail="false" showSummary="true" autoUpdate="false" closable="true"
+            showIcon="false" />
+        <p:fieldset legend="Reporte Utilización">
+            <h:panelGrid id="PNL_Reporte" columns="6" style="margin-bottom:20px; float:left;" cellpadding="3"
+                cellspacing="3">
+
+
+                <h:outputLabel value="Total de registros analizados" />
+                <h:inputText value="#{cc.attrs.nameBean.totalRegistrosAnalizados}" 
+                       style="width: 150px;" disabled="true"/>
+
+                <h:outputLabel value="Entregado a tiempo" />
+                <h:inputText value="#{cc.attrs.nameBean.entregadoATiempo}" 
+                       style="width: 150px;" disabled="true"/>
+            
+            </h:panelGrid>
+        </p:fieldset>
+        <h:panelGrid id="PNL_Analisis" columns="8" style="margin-bottom:20px" cellpadding="3" cellspacing="3">
+            <p:fieldset legend="Detalle de Registros Analizados">
+                <p:dataTable id="TABL_SolicitudesReportesUtilizacionCPSI" widgetVar="tabla" var="detalle"
+                    value="#{cc.attrs.nameBean.archivo.reporteUtilH3104NNGP}" resizableColumns="true" lazy="true"
+                    rows="20" emptyMessage="#{msg['buscador.noresultados']}">
+
+                    <p:column headerText="Año">
+                        <h:outputText value="#{detalle.id.anio}" />
+                    </p:column>
+
+                    <p:column headerText="Mes">
+                        <h:outputText value="#{detalle.id.mes}" />
+
+                    </p:column>
+
+                    <p:column headerText="PST">
+                        <h:outputText value="#{cc.attrs.nameBean.archivo.proveedorSolicitante.nombre}" />
+                    </p:column>
+
+                    <p:column headerText="Clave">
+                        <h:outputText value="#{detalle.id.claveNNG}" />
+                    </p:column>
+
+                </p:dataTable>
+            </p:fieldset>
+        </h:panelGrid>
+
+
+        <p:panelGrid style="display:block;">
+
+            <p:commandButton value="Descargar Csv" ajax="false"
+                style="height:30px; margin-top: 30px;">
+                <p:fileDownload value="#{cc.attrs.nameBean.downloadValueCsv}" />
+            </p:commandButton>
+
+            <p:commandButton value="Exportar Reporte de Utilización" ajax="false"
+                disabled="#{cc.attrs.nameBean.totalRegistrosAnalizados == '0'}"
+                style="height:30px; margin-top: 15px;">
+                <p:fileDownload value="#{cc.attrs.nameBean.exportarDatos}" />
+            </p:commandButton>
+
+        </p:panelGrid>
+        
+        <!-- 		Apartado de los errores -->
+		<p:fieldset legend="Reporte Utilización con Errores">
+			<h:panelGrid id="PNL_Reporte_error" columns="6"
+				style="margin-bottom:20px; float:left;" cellpadding="3"
+				cellspacing="3">
+
+
+				<h:outputLabel value="Total tipos de error encontrados" />
+				<h:inputText value="#{cc.attrs.nameBean.totalRegistrosConError}"
+					style="width: 150px;" disabled="true" />
+			</h:panelGrid>
+		</p:fieldset>
+		
+		<h:panelGrid id="PNL_Errores" columns="8" style="margin-bottom:20px"
+			cellpadding="3" cellspacing="3">
+			<p:fieldset legend="Errores Encontrados">
+				<p:dataTable id="TABL_SolicitudesReportesUtilizacionErr"
+					widgetVar="tabla" var="error" rows="10"
+					value="#{cc.attrs.nameBean.archivo.errorReporte}"
+					resizableColumns="true" lazy="true"
+					emptyMessage="#{msg['buscador.noresultados']}">
+
+					<p:column headerText="Descripción del error">
+						<h:outputText value="#{error.descripcion}" />
+					</p:column>
+
+				</p:dataTable>
+			</p:fieldset>
+		</h:panelGrid>
+
+		<p:panelGrid style="display:block;">
+			<p:commandButton value="Generar Oficio"
+				disabled="#{cc.attrs.nameBean.btnExportarErrores}"
+				style="height:30px; margin-top: 15px;"
+				action="#{consultarReportesUtilizacionNngBean.generaOficio(cc.attrs.nameBean.archivo)}"
+				update=":modalOficioTramite"	
+				oncomplete="if (PF('modalOficioTramite')) PF('modalOficioTramite').show();">
+			</p:commandButton>
+		</p:panelGrid>
+
+    </div>
+</composite:implementation>
+
+</html>

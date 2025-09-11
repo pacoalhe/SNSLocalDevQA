@@ -1,0 +1,105 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+	
+	<h:form id="FRM_Edicion_Semaforo">
+	
+	<p:messages id="MSG_ConsultaSemaforo" showDetail="false" showSummary="true" 
+				autoUpdate="false" closable="true" showIcon="false"/>
+			
+		<p:fieldset id="FLS_Datos" legend="#{msg['semaforo.edicionSemaforo']}">
+			<h:panelGrid columns="4" cellspacing="3" cellpadding="3">
+						
+				<p:outputLabel for="INP_Tramite" value="Nombre Tramite" />
+				<p:inputText
+					id="INP_Tramite"
+					value="#{consultaSemaforoBean.semaforo.tipoSolicitud.descripcion}"
+					disabled="true"
+					style="width:200px">
+				</p:inputText>
+			
+				<p:outputLabel for="INP_Dias_Prevencion" value="Días límite prevención"/>
+				<p:inputText
+					id="INP_Dias_Prevencion"
+					required="false"
+					maxValue="30" 
+					minValue="1"
+					value="#{consultaSemaforoBean.semaforo.diasLimitePrevencion}"
+					type="number"
+					disabled="false"
+					style="width:200px">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Desahogo" value="Días límite desahogo"/>
+				<p:inputText
+					id="INP_Dias_Desahogo"
+					required="false"
+					maxValue="30" 
+					minValue="1"
+					value="#{consultaSemaforoBean.semaforo.diasLimiteDesahogo}"					
+					type="number"
+					disabled="false"
+					style="width:200px">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Prorroga" value="Días límite prórroga"/>
+				<p:inputText
+					id="INP_Dias_Prorroga"
+					required="false"
+					maxValue="30" 
+					minValue="1" 
+					value="#{consultaSemaforoBean.semaforo.diasLimiteProrroga}"
+					type="number"
+					disabled="false"
+					style="width:200px">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Respuesta" value="Días límite respuesta"/>
+				<p:inputText
+					id="INP_Dias_Respuesta"
+					required="false"
+					maxValue="30" 
+					minValue="1" 
+					value="#{consultaSemaforoBean.semaforo.diasLimiteRespuesta}"
+					type="number"
+					disabled="#{!(consultaSemaforoBean.habilitarEntradaRespuesta)}"
+					style="width:200px">
+				</p:inputText>
+				
+				<p:outputLabel for="INP_Dias_Entrega" value="Días límite entrega"/>
+				<p:inputText
+					id="INP_Dias_Entrega"
+					required="false"
+					maxValue="30" 
+					minValue="1"
+					value="#{consultaSemaforoBean.semaforo.diasLimiteEntrega}"
+					type="number"
+					disabled="#{!(consultaSemaforoBean.habilitarEntradaEntrega)}"
+					style="width:200px">
+				</p:inputText>
+				<!-- <p:outputLabel for="RD_Habilitar" value="Habilitar"/>
+			    <p:selectOneRadio id="RD_Habilitar" value="#{consultaSemaforoBean.semaforo.habilitado}">
+			    	<f:selectItem itemLabel="Si" itemValue="1"/>
+			        <f:selectItem itemLabel="No" itemValue="0"/>
+			    </p:selectOneRadio> -->
+		        
+			</h:panelGrid>
+			
+			<p:panelGrid id="PNL_Accion" style="display:block; text-align:center;">
+				<p:commandButton
+					id="BTN_Guardar"
+					icon="ui-icon-disk"
+					value="#{msg['manual.generales.btn.guardar']}"
+					action="#{consultaSemaforoBean.editarSemaforo}"
+					update="FRM_Edicion_Semaforo"
+					style="height:30px; width:120px;margin-top: 20px;">
+				</p:commandButton>
+			</p:panelGrid>
+		</p:fieldset>
+	</h:form>
+	
+</html>

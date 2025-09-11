@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://java.sun.com/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui" xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite" xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<composite:interface>
+	<composite:attribute name="nameBean" required="true"></composite:attribute>
+	<composite:attribute name="formAsignacion" required="true"></composite:attribute>
+
+</composite:interface>
+
+<composite:implementation>
+	<p:messages id="MSG_Asignacion" showDetail="false" showSummary="true" autoUpdate="false" closable="true"
+		escape="false" showIcon="false" />
+	<h:panelGrid id="PNL_Asignacion_clave" columns="10" style="margin-bottom:20px" cellpadding="3" cellspacing="3">
+
+		<p:outputLabel for="INP_idClaveServicio" value="Clave de Servicio" />
+		<p:inputText id="INP_idClaveServicio" style="width:150px;"
+			value="#{cc.attrs.nameBeanCS.solicitud.claveSolicitada.codigo}"
+			disabled="#{!cc.attrs.nameBeanCS.tabHabilitado || cc.attrs.nameBeanCS.solicitud.idTramiteControl!=null || cc.attrs.nameBeanCS.solicitud.claveSolicitada.estatus.cdg == '1'}" required="true" maxlength="60">
+			<p:ajax event="change" update="btnSalvar INP_descripcion tbl_resumen_claveservicio observaciones"
+				listener="#{cc.attrs.nameBeanCS.validarClave}" global="false" />
+		</p:inputText>
+
+		<p:outputLabel for="INP_descripcion" value="Descripcion" />
+		<p:inputText id="INP_descripcion" style="width:150px;"
+			value="#{cc.attrs.nameBeanCS.solicitud.claveSolicitada.descripcion}"
+			disabled="#{!cc.attrs.nameBeanCS.tabHabilitado}"
+			actionListener="#{cc.attrs.nameBeanCS.guardarCambiosManual}" required="true" maxlength="60">
+		</p:inputText>
+
+		<p:outputLabel for="chbVisibleWeb" value="Publica en la Web" style="width:50px;" />
+		<p:selectBooleanCheckbox id="chbVisibleWeb" disabled="#{!cc.attrs.nameBeanCS.tabHabilitado }"
+			value="#{cc.attrs.nameBeanCS.solicitud.claveSolicitada.visibleWeb}"
+		>
+		</p:selectBooleanCheckbox>
+	</h:panelGrid>
+
+	<h:panelGrid id="PNL_Asignacion_comentario" columns="10" style="margin-bottom:20px" cellpadding="3" cellspacing="3">
+
+		<p:outputLabel for="observaciones" value="Descripción Larga" />
+		<p:inputTextarea id="observaciones" 	disabled="#{!cc.attrs.nameBeanCS.tabHabilitado}"
+			value="#{cc.attrs.nameBeanCS.solicitud.claveSolicitada.descripcionLarga}" rows="5" cols="50"
+			counter="mod_display1" maxlength="1500" counterTemplate="#{msg['manual.generales.comentarios.counter']}"
+			autoResize="false" style="resize: none">
+		</p:inputTextarea>
+		<p:outputLabel id="mod_display1" />
+	</h:panelGrid>
+	<p:panel id="panel_accion" styleClass="botonera alaDcha">
+		<p:commandButton id="btnCrear" value="Crear" icon="ui-icon-disk"
+			action="#{cc.attrs.nameBeanCS.guardarCambiosMl}"
+			disabled="#{!(cc.attrs.nameBeanCS.tabHabilitado) ||  cc.attrs.nameBeanCS.solicitud.claveSolicitada.estatus.cdg == '1'}"
+			update="PNL_Asignacion_clave MSG_Asignacion tbl_resumen_claveservicio panel_boton panel_accion PNL_Asignacion_comentario" style="height:30px;  width:96px ;margin-right:20px;">
+		</p:commandButton>
+	</p:panel>
+
+
+
+	<p:dataTable id="tbl_resumen_claveservicio" var="claveSolicitadas" value="#{cc.attrs.nameBeanCS.solicitudTabla}"
+		paginator="true" paginatorPosition="bottom" rows="1" resizableColumns="true"
+		emptyMessage="#{msg['buscador.noresultados']}">
+
+		<f:facet name="header">#{msg['clave.resumen']}</f:facet>
+		<p:column headerText="Operación" width="15%" style="font-size:14px; text-align:center;">
+
+			<p:commandButton  id="BTN_ELIMINAR" value="X"
+							 update="tbl_resumen_claveservicio"
+							 disabled="#{claveSolicitadas.claveSolicitada.estatus.cdg == '1'}"
+							 onclick="PF('DLG_Eliminar').show()">
+			</p:commandButton>
+		</p:column>
+
+		<p:column headerText="Clave" width="15%" style="font-size:14px; text-align:center;">
+			<h:outputText value="#{claveSolicitadas.claveSolicitada.codigo}" />
+		</p:column>
+		<p:column headerText="Descripcion" width="15%" style="font-size:14px; text-align:center;">
+			<h:outputText value="#{claveSolicitadas.claveSolicitada.descripcion}" />
+		</p:column>
+		<p:column headerText="PST" width="15%" style="font-size:14px; text-align:center;">
+			<h:outputText value="#{claveSolicitadas.proveedorSolicitante.nombre}" />
+		</p:column>
+		<p:column headerText="IDO/IDA PST" width="15%" style="font-size:14px; text-align:center;">
+			<h:outputText value="#{claveSolicitadas.proveedorSolicitante.ido !=null ? claveSolicitadas.proveedorSolicitante.ido :  claveSolicitadas.proveedorSolicitante.ida}"  converter="#{idoaConverter}"/>
+		</p:column>
+		<p:column headerText="Fecha de Creación" width="15%" style="font-size:14px; text-align:center;">
+			<h:outputText value="#{claveSolicitadas.claveSolicitada.fechaCreacion}">
+				<f:convertDateTime pattern="dd/MM/yyyy" />
+			</h:outputText>
+		</p:column>
+		<p:column headerText="Estatus" width="15%" style="font-size:14px; text-align:center;">
+			<h:outputText value="#{claveSolicitadas.claveSolicitada.estatus.descripcion}" />
+		</p:column>
+
+	</p:dataTable>
+
+	<p:panel id="panel_boton" styleClass="botonera alaDcha">
+		<p:commandButton id="btnSalvar" value="#{msg['manual.generales.btn.guardar']}" icon="ui-icon-disk"
+			actionListener="#{cc.attrs.nameBeanCS.guardarCambiosManual}"
+			disabled="#{!(cc.attrs.nameBeanCS.tabHabilitado) || cc.attrs.nameBeanCS.solicitud.claveSolicitada.estatus.cdg == '1'}"
+			update="PNL_Asignacion_clave MSG_Asignacion tbl_resumen_claveservicio panel_boton panel_accion" style="height:30px;  width:96px ;margin-right:20px;">
+		</p:commandButton>
+		<p:commandButton id="btnAplicar" value="Aplicar" icon="ui-icon-disk"
+			actionListener="#{cc.attrs.nameBeanCS.aplicarCambios}"
+			disabled="#{cc.attrs.nameBeanCS.solicitud.claveSolicitada.estatus.cdg == '1'}"
+			style="height:30px;  width:96px ;margin-right:20px;"
+			update="PNL_Asignacion_clave MSG_Asignacion tbl_resumen_claveservicio panel_boton panel_accion PNL_Asignacion_comentario"
+			>
+		</p:commandButton>
+	</p:panel>
+	<p:confirmDialog
+			id="DLG_Eliminar" widgetVar="DLG_Eliminar"
+			global="false" closeOnEscape="true" closable="false"
+			message="#{msg['eliminar.registro.confirmar']}"
+			header="#{msg['eliminar.registro']}"
+			severity="alert" appendTo="@(body)">
+		<p:commandButton
+				value="Sí" icon="ui-icon-check"
+				oncomplete="PF('DLG_Eliminar').hide();"
+				style="height:30px; width:82px">
+			<p:ajax event="click" listener="#{cc.attrs.nameBeanCS.reiniciarClave}"
+					update="tbl_resumen_claveservicio"/>
+		</p:commandButton>
+		<p:commandButton
+				type="button" value="No" icon="ui-icon-close"
+				onclick="PF('DLG_Eliminar').hide();"
+				style="height:30px; width:82px">
+		</p:commandButton>
+	</p:confirmDialog>
+
+</composite:implementation>
+
+</html>

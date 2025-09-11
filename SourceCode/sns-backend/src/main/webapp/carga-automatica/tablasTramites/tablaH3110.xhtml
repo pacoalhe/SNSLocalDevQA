@@ -1,0 +1,42 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite">
+
+<!-- TABLA PARA TRAMITE: LIBERACION H3110 | NG_LIBERACION_SOLICITADA -->
+<p:dataTable id="TBLGN_versolicitudesTramite110" var="dsol"
+	widgetVar="tablaSolicitudes"
+	value="#{consultaTramitesBean.dataVerTramite.listLiberacion}"
+	lazy="true" paginator="true" paginatorPosition="bottom"
+	rows="#{consultaTramitesBean.cantidadPaginas}" resizableColumns="true"
+	reflow="true" emptyMessage="#{msg['buscador.noresultados']}">
+
+	<p:column headerText="Identificador" width="10%"
+		style="text-align:center;">
+		<h:outputText value="#{dsol.id}" />
+	</p:column>
+
+	<p:column headerText="Zona" width="20%" style="text-align:center;">
+		<h:outputText value="#{dsol.idRegion.idRegion}" />
+	</p:column>
+
+	<p:column headerText="No. Inicial" width="20%"
+		style="text-align:center;">
+		<h:outputText value="#{dsol.strNoInicialCompleto}" />
+	</p:column>
+
+	<p:column headerText="No. Final" width="20%" style="text-align:center;">
+		<h:outputText value="#{dsol.strNoFinalCompleto}" />
+	</p:column>
+
+	<p:column headerText="Modalidad de uso asignada" width="20%"
+		style="text-align:center;">
+		<h:outputText value="#{dsol.strModalidad}" />
+	</p:column>
+
+</p:dataTable>
+
+</html>

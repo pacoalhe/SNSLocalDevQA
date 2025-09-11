@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+	
+	<script type="text/javascript">
+		function showStatus() {
+			PF('statusLiberacionMncDialog').show();
+		}
+		function hideStatus() {
+			PF('statusLiberacionMncDialog').hide();
+		}
+	</script>
+
+	<h:form id="FORM_SolicitudLiberacionMnc">
+		
+		<p:wizard 
+			id="WIZ_SolicitudLiberacionMnc" 
+			widgetVar="WIZ_SolicitudLiberacionMnc"
+			flowListener="#{solicitudLiberacionMncBean.siguientePaso}"
+			showNavBar="true" 
+			nextLabel="#{msg['manual.tab.siguiente']}"
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width:1150px">
+	
+			<p:tab id="tab_general_liberacion" title="#{msg['manual.tab.generales']}">
+				<sns:generalesLiberacionMNC
+					id="TAB_Generales_LiberacionMnc"
+					nameBean="#{solicitudLiberacionMncBean.tabGenerales}">
+				</sns:generalesLiberacionMNC>
+			</p:tab>
+	
+			<p:tab id="tab_liberacion_mnc" title="#{msg['codigo.identificacion.devolucion-liberacion']}"
+			rendered="#{!solicitudLiberacionMncBean.ventanillaFuncionalidadActiva}">
+				<sns:liberacionDevolucionMNC
+					id="cmp_lib_dev"
+					nameBean="#{solicitudLiberacionMncBean.tabDevolucion}">
+				</sns:liberacionDevolucionMNC>
+			</p:tab>
+			
+			<p:tab id="tab_liberacion_mnc_ve" title="#{msg['codigo.identificacion.devolucion-liberacion']}"
+			rendered="#{solicitudLiberacionMncBean.ventanillaFuncionalidadActiva}">
+				<sns:liberacionDevolucionVEMNC
+					id="cmp_lib_dev_ve"
+					nameBean="#{solicitudLiberacionMncBean.tabDevolucionVE}">
+				</sns:liberacionDevolucionVEMNC>
+			</p:tab>
+	
+			<p:tab id="tab_oficios" title="#{msg.oficio}">
+				<sns:generarOficio nameBean="#{solicitudLiberacionMncBean.tabOficios}" />
+			</p:tab>
+			
+		</p:wizard>
+	</h:form>
+	<!-- Modal de Edición de Proveedores. -->
+	<p:dialog
+		id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+		modal="true" appendTo="@(body)" closable="false"
+		header="#{msg['catalogo.proveedores.edicion.cabecera']}" 
+		scrollable="true" resizable="true" width="1280" height="500">
+		<p:ajax 
+			event="close"
+			listener="#{solicitudLiberacionMncBean.tabGenerales.actualizarEdicionProveedor}"
+			update="FORM_SolicitudLiberacionMnc ">
+		</p:ajax>
+		<p:commandButton
+			id="BTN_Salir" global="false"
+			styleClass="customCloseModal"
+			value="X" closable="false"
+			onclick="PF('MDL_Proveedores').hide()">
+			<p:resetInput target="FORM_GestionProveedor" />	
+		</p:commandButton>
+		<ui:include src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml"/>
+	</p:dialog>
+</html>
+	
+	
+	
+	
+	
+	
+	

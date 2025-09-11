@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<h:form id="FORM_SolicitudCambioRED">
+
+		<p:messages id="MSG_Wizard_SolicitudCambioRED" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+
+		<p:wizard 
+			widgetVar="WIZ_SolicitudCambioRED"
+			id="WIZ_SolicitudCambioRED" 
+			flowListener="#{solicitudCambioRedAsignatarioBean.siguientePaso}"
+			showNavBar="true"
+			nextLabel="#{msg['manual.tab.siguiente']}" 
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width: 1150px">
+
+			<p:tab id="WIZ_SolicitudCambioRED_TAB_Proveedor" title="#{msg['manual.tab.generales']}">
+				<sns:generalesCambioREDNn id="TAB_Generales_CambioRED" nameBean="#{solicitudCambioRedAsignatarioBean.tabGenerales}" />
+			</p:tab>
+
+			<p:tab id="WIZ_SolicitudCambioRED_TAB_CambioRED" title="#{msg['redistribucion.red']}" rendered="#{!solicitudCambioRedAsignatarioBean.ventanillaFuncionalidadActiva}">
+				<sns:cambioRedNn id="TAB_Cambio_RED_NN" nameBean="#{solicitudCambioRedAsignatarioBean.tabRedistribucion}"/>
+			</p:tab>
+
+			<p:tab id="WIZ_SolicitudCambioRED_TAB_CambioREDVE" title="#{msg['redistribucion.red']}" rendered="#{solicitudCambioRedAsignatarioBean.ventanillaFuncionalidadActiva}">
+				<sns:cambioRedNnVE id="TAB_Cambio_RED_NN_VE" nameBean="#{solicitudCambioRedAsignatarioBean.tabRedistribucionVE}"/>
+			</p:tab>
+
+			<p:tab id="WIZ_SolicitudCambioRED_TAB_Oficios" title="#{msg.oficio}">
+				<sns:generarOficio nameBean="#{solicitudCambioRedAsignatarioBean.tabGenerarOficio}"/>
+			</p:tab>
+		</p:wizard>
+	
+	</h:form>
+
+	<!-- Modal de Edición de Proveedores. -->
+	<p:dialog
+		id="MDL_Proveedores" widgetVar="MDL_Proveedores"
+		modal="true" appendTo="@(body)" closable="false"
+		header="#{msg['catalogo.proveedores.edicion.cabecera']}" 
+		scrollable="true" resizable="true" width="1280" height="500">
+		<p:ajax 
+			event="close"
+			listener="#{solicitudCambioRedAsignatarioBean.tabGenerales.actualizarEdicionProveedor}"
+			update="FORM_SolicitudCambioRED:TAB_Generales_CambioRED">
+		</p:ajax>
+		<p:commandButton
+			id="BTN_Salir" global="false"
+			styleClass="customCloseModal"
+			value="X" closable="false"
+			onclick="PF('MDL_Proveedores').hide()">
+			<p:resetInput target="FORM_GestionProveedor" />	
+		</p:commandButton>
+		<ui:include src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml"/>
+	</p:dialog>
+	
+</html>

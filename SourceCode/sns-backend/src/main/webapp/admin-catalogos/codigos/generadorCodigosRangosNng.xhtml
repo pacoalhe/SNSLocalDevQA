@@ -1,0 +1,120 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+
+					
+		<fieldset
+			class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+			
+			<h:form id="FRM_CodeGenNNG">
+			
+<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['code.generator.titulo']}</legend>
+				<p:messages id="MSG_code_generator" showDetail="false" showSummary="true"  closable="true" showIcon="false"/>
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					
+					<h:panelGrid id="PNL_Busqueda" columns="8" style="float:left"
+						cellpadding="3" cellspacing="3">
+
+						<h:outputLabel for="selproveedor"
+							value="#{msg['consultar.PST_Solicitante']}" />
+						<p:selectOneMenu id="selproveedor" autoWidth="false"
+							style="width:150px;"
+							value="#{gestionCodigosRangosPSTBean.proveedorSelected}"
+							converter="#{proveedorConverter}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{gestionCodigosRangosPSTBean.listaProveedores}"
+								var="proveedorsel" itemLabel="#{proveedorsel.nombre}"
+								itemValue="#{proveedorsel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+
+						<h:outputLabel value="#{msg['catalogo.clave.servicio']}"
+							style="width:50px;" />
+						<p:selectOneMenu id="selClave" autoWidth="false"
+							converter="#{claveServicioConverter}" style="width: 141px;"
+							value="#{gestionCodigosRangosPSTBean.claveSelected}">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems value="#{gestionCodigosRangosPSTBean.listaClaves}"
+								var="claveServicioSel"
+								itemLabel="#{claveServicioSel.codigo} - #{claveServicioSel.descripcion}"
+								itemValue="#{claveServicioSel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel for="TXT_Serie" value="#{msg['consultar.serie']}" />
+						<p:inputText id="TXT_Serie" required="false" minValue="4"
+							maxlength="4" value="#{gestionCodigosRangosPSTBean.sna}"
+							label="#{msg['consultar.serie']}" style="width: 141px;">
+						</p:inputText>
+
+						<h:outputLabel value="#{msg['consultar.numInicial']}" />
+						<p:inputText id="TXT_NumInicial" required="false" minValue="9"
+							maxlength="9" mask="9"
+							value="#{gestionCodigosRangosPSTBean.numInicial}"
+							label="#{msg['consultar.numInicial']}" style="width: 141px;">
+						</p:inputText>
+
+						<h:outputLabel value="#{msg['consultar.numFinal']}" />
+						<p:inputText id="TXT_NumFinal" required="false" minValue="9"
+							maxlength="9" mask="9"
+							value="#{gestionCodigosRangosPSTBean.numFinal}"
+							label="#{msg['consultar.numFinal']}" style="width: 141px;">
+						</p:inputText>
+
+					</h:panelGrid>
+				</fieldset>
+
+				<p:panelGrid style="display:block;">
+					<p:commandButton value="Generar todos"
+						action="#{gestionCodigosRangosPSTBean.generarTodosCodigosNng}"
+						update="MSG_code_generator"
+						 style="height:50px; width:302px;">
+					</p:commandButton>
+
+				</p:panelGrid>
+				<p:panelGrid style="display:block;">
+					<p:commandButton value="Generar por clave"
+						action="#{gestionCodigosRangosPSTBean.generarCodigosNngPorClave}"
+						update="MSG_code_generator"
+						 style="height:50px; width:302px;">
+					</p:commandButton>
+
+				</p:panelGrid>
+				<p:panelGrid style="display:block;">
+					<p:commandButton value="Generar por rango"
+						action="#{gestionCodigosRangosPSTBean.generarCodigosNngPorRango}"
+						update="MSG_code_generator"
+						 style="height:50px; width:302px;">
+					</p:commandButton>
+
+				</p:panelGrid>
+				
+				<p:panelGrid style="display:block;">
+					<p:commandButton value="Generar por Pst"
+						action="#{gestionCodigosRangosPSTBean.generarCodigosNngPorPst}"
+						update="MSG_code_generator"
+						 style="height:50px; width:302px;">
+					</p:commandButton>
+
+				</p:panelGrid>
+
+
+			</h:form>
+
+
+
+		</fieldset>
+	</ui:define>
+</ui:composition>
+</html>

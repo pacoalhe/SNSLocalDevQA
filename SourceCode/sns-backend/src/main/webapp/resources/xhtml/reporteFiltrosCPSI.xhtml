@@ -1,0 +1,48 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:cp="http://java.sun.com/jsf/composite">
+
+	<cp:interface>
+		<cp:attribute name="nameBean" required="true"/>
+		<cp:attribute name="rendered" required="true"/>
+	</cp:interface>
+
+	<cp:implementation>
+		
+		<p:fieldset id="PFL_Fitros" rendered="#{cc.attrs.rendered}"
+			legend="#{msg['reporte.cpsi.tituloFiltros']}">
+			
+			<h:panelGrid columns="4" cellpadding="3" cellspacing="3">
+			
+				<p:outputLabel for="CAL_FechaInicioLiberacion"
+					value="#{msg['reporte.cpsi.fechaLiberacionInicio']}" 
+					rendered="#{cc.attrs.nameBean.filtrosCPSI.renderedFechaInicioLiberacion}"/>
+				<p:calendar id="CAL_FechaInicioLiberacion"
+					value="#{cc.attrs.nameBean.filtrosCPSI.fechaInicioLiberacion}" locale="mx_MX"
+					pattern="dd/MM/yyyy" mask="true" required="true" navigator="true"
+					yearRange="1995:c+10"
+					rendered="#{cc.attrs.nameBean.filtrosCPSI.renderedFechaInicioLiberacion}">
+				</p:calendar>
+
+				<p:outputLabel for="CAL_FechaFinLiberacion"
+					value="#{msg['reporte.cpsi.fechaLiberacionFin']}" 
+					rendered="#{cc.attrs.nameBean.filtrosCPSI.renderedFechaFinLiberacion}"/>
+				<p:calendar id="CAL_FechaFinLiberacion"
+					value="#{cc.attrs.nameBean.filtrosCPSI.fechaFinLiberacion}" locale="mx_MX"
+					pattern="dd/MM/yyyy" mask="true" required="true" navigator="true"
+					yearRange="1995:c+10"
+					rendered="#{cc.attrs.nameBean.filtrosCPSI.renderedFechaFinLiberacion}">
+				</p:calendar>
+			
+			</h:panelGrid>
+						
+		</p:fieldset>
+
+	</cp:implementation>
+
+</html>

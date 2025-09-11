@@ -1,0 +1,731 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+	<composite:interface>
+		<composite:attribute name="nameBean" required="true"></composite:attribute>
+		<composite:attribute name="formAsignacion" required="true"></composite:attribute>
+	</composite:interface>
+	<composite:implementation>
+		<p:panel id="pn_analisis">
+			<p:messages id="MSG_Analisis" showDetail="false" showSummary="true"
+			closable="true" showIcon="false" />
+			<!-- Etiquetas del proveedor -->
+			<dl>
+				<dt>
+					<h:outputText value="#{msg['asignacion.nng.proveedorsolictante']}: "
+					style="margin-bottom:40px; color: #7AC142;" />
+					<h:outputText
+					value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.nombre}"
+					style="margin-bottom:40px" />
+				</dt>
+				<dt>
+					<h:outputText value="#{msg['historico.serie.ido']}: "
+					style="margin-bottom:80px; color: #7AC142; padding:30px;" />
+					<h:outputText
+					value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ido}"
+					style="margin-bottom:80px" />
+					<h:outputText value="#{msg['historico.serie.ida']}: "
+					style="margin-bottom:80px; color: #7AC142;  padding:30px;" />
+					<h:outputText
+					value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ida}"
+					style="margin-bottom:80px" />
+					<h:outputText value="#{msg['historico.serie.bcd']}: "
+					style="margin-bottom:80px; color: #7AC142;  padding:30px;" />
+					<h:outputText
+					value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.bcd}"
+					style="margin-bottom:80px" />
+				</dt>
+			</dl>
+			<!-- Campos de IDO e IDA de proveedor -->
+			<p:fieldset id="field_1">
+				<h:panelGrid id="pn_datosConcesionarios" columns="8"
+				style="margin-bottom:20px" cellpadding="3" cellspacing="3"
+				rendered="#{cc.attrs.nameBean.especifica}"></h:panelGrid>
+				<!-- Datos de la numeración que se desean solicitar -->
+				<h:panelGrid id="pn_claveservicio" columns="8"
+				style="margin-bottom:20px" cellpadding="3" cellspacing="3">
+					<h:outputLabel for="selClaveServicio"
+					value="#{msg['catalogo.clave.servicio']} *" cellspacing="1" />
+					<p:selectOneMenu cellspacing="2" id="selClaveServicio"
+					converter="#{claveServicioConverter}"
+					value="#{cc.attrs.nameBean.numeracionSolicitada.claveServicio}">
+						<f:selectItem itemLabel="Seleccionar" />
+						<f:selectItems value="#{cc.attrs.nameBean.listaClavesServicio}"
+						var="claveServicioSel" itemLabel="#{claveServicioSel.codigo}"
+						itemValue="#{claveServicioSel}"></f:selectItems>
+						<p:ajax event="change" update="desClaveServicio" global="false" />
+					</p:selectOneMenu>
+					<p:outputLabel for="desClaveServicio" value="Descripción"
+					cellspacing="1" />
+					<p:inputText disabled="true" id="desClaveServicio"
+					value="#{cc.attrs.nameBean.numeracionSolicitada.claveServicio.descripcion}"
+					cellspacing="2" />
+					<p:commandButton id="BTN_nuevaClaveServicio" cellspacing="1"
+					icon="ui-icon-plus" process="@this">
+						<p:ajax event="click" update="pn_claveservicio"
+						oncomplete="PF('MDL_ClaveServicio').show();"></p:ajax>
+					</p:commandButton>
+					<p:tooltip for="BTN_nuevaClaveServicio"
+					value="#{msg['catalogo.clave.servicio.nueva']}" />
+				</h:panelGrid>
+				<h:panelGrid id="pn_variable" columns="8">
+					<p:outputLabel for="in_cantidad"
+					value="#{msg['manual.numeracion.cantidad_num']} *"
+					rendered="#{!cc.attrs.nameBean.especifica}" cellspacing="1" />
+					<p:inputText id="in_cantidad"
+					rendered="#{!cc.attrs.nameBean.especifica}" minlength="1000"
+					value="#{cc.attrs.nameBean.cantidadSolicitada}" maxlength="6"
+					cellspacing="2">
+						<p:ajax event="keyup" update="MSG_Analisis"
+						listener="#{cc.attrs.nameBean.validaCantidadNumeraciones}"
+						global="false" />
+					</p:inputText>
+					<p:outputLabel for="selconcesionario"
+					value="#{msg['manual.numeracion.concesionario']}" cellspacing="1"
+					rendered="#{!cc.attrs.nameBean.especifica}" />
+					<p:selectOneMenu id="selconcesionario" autoWidth="false"
+						value="#{cc.attrs.nameBean.numeracionSolicitada.concesionario}"
+									 disabled="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.tipoProveedor.cdg == 'C'}"
+					rendered="#{!cc.attrs.nameBean.especifica}"
+					converter="#{proveedorConverter}" cellspacing="1">
+						<p:ajax event="change" update="desIdoConcesionario" global="false"
+						listener="#{cc.attrs.nameBean.selectConcesionario}"/>
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems value="#{cc.attrs.nameBean.listaConcesionarios}"
+						var="concesionariosel" itemLabel="#{concesionariosel.nombre}"
+						itemValue="#{concesionariosel}" />
+					</p:selectOneMenu>
+
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+								   for="desIdoConcesionario" value="#{msg['proveedor.ido']}" />
+					<p:selectOneMenu id="desIdoConcesionario" style="width: 100px;"
+									 value="#{cc.attrs.nameBean.codigoIdoSeleccionado}"
+									 converter="#{codigosPstAsignacionConverter}"
+						    	     disabled="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.tipoProveedor.cdg == 'C'}">
+						<p:ajax event="change" global="false" listener="#{cc.attrs.nameBean.selectCodigoConcesionario}"/>
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems
+								value="#{cc.attrs.nameBean.catalogoCodigosPstConcesionario}"
+								var="varBcd" itemLabel="#{varBcd.codigo}" itemValue="#{varBcd}">
+						</f:selectItems>
+					</p:selectOneMenu>
+				</h:panelGrid>
+				<!-- -->
+				<h:panelGrid id="pn_datosespecifica" columns="8"
+				style="margin-bottom:20px" cellpadding="3">
+					<p:commandButton value="#{msg['manual.numeracion.agregar']}"
+					id="bt_seleccionar" styleClass="ui-priority-primary"
+					actionListener="#{cc.attrs.nameBean.agregarNumeracionSolicitada}"
+					update="MSG_Analisis pn_claveservicio pn_variable tbl_num_solicitada tbl_uso_clave pn_datosespecifica panel_boton"
+					style="height:30px; width:82px ;margin: 12px"></p:commandButton>
+					<p:commandButton value="#{msg['manual.numeracion.editar']}"
+					id="bt_seleccionar_ter" styleClass="ui-priority-primary"
+					actionListener="#{cc.attrs.nameBean.editarNumeracion}"
+					disabled="#{!cc.attrs.nameBean.editarNumeracion}"
+					update="MSG_Analisis pn_claveservicio pn_variable tbl_num_solicitada tbl_uso_clave pn_datosespecifica panel_boton"
+					style="height:30px; width:180px ;margin: 12px"
+					icon="ui-icon-pencil">
+						<p:confirm header="#{msg['confirmacion.titulo']}"
+						message="#{msg['confirmacion.mensaje.modificar']}"
+						icon="ui-icon-alert" />
+					</p:commandButton>
+				</h:panelGrid>
+			</p:fieldset>
+			<p:fieldset id="field_10">
+				<h:outputText value="#{msg['asignacion.nng.msj.select']}"
+				style="margin-bottom:40px; color: #7AC142; text-align:left; font-size:16px;" />
+				<!-- PANEL DE NUMERACIÓN SOLICITADA -->
+				<h:panelGrid id="pn_num_solicitada" columns="8"
+				style="margin-bottom:20px" cellpadding="3">
+					<p:dataTable id="tbl_num_solicitada" var="numeracionSolicitada"
+					value="#{cc.attrs.nameBean.numeracionesSolicitadasModel}"
+					selectionMode="single"
+					selection="#{cc.attrs.nameBean.selectedNumeracionSolicitada}"
+					paginator="true" paginatorPosition="bottom"
+					rows="#{cc.attrs.nameBean.registroPorPagina}"
+					resizableColumns="true"
+					emptyMessage="#{msg['buscador.noresultados']}">
+						<f:facet name="header">#{msg['asignacion.nng.numeraciones.solicitada']}</f:facet>
+						<p:ajax event="rowSelect"
+						listener="#{cc.attrs.nameBean.selectNumeracionSolicitada}"
+						update=":FORM_SolicitudAsignacionBloqueNNG" />
+						<p:column width="10%">
+							<p:commandButton title="#{msg['cancelar']}" process="@this"
+							update=":FORM_SolicitudAsignacionBloqueNNG"
+							action="#{cc.attrs.nameBean.cancelarNumeracionSolicitada(numeracionSolicitada)}"
+							icon="ui-icon-circle-close"></p:commandButton>
+						</p:column>
+						<p:column headerText="#{msg['catalogo.clave.servicio']}"
+						width="15%" style="font-size:14px; text-align:center;">
+							<h:outputText value="#{numeracionSolicitada.claveServicio.codigo}" />
+						</p:column>
+						<p:column headerText="#{msg['analisis.cantSolicitada']}"
+						width="15%" style="font-size:14px; text-align:center;">
+							<h:outputText value="#{numeracionSolicitada.cantidadSolicitada}" />
+						</p:column>
+						<p:column headerText="#{msg['analisis.cantAsignada']}" width="15%"
+						style="font-size:14px; text-align:center;">
+							<h:outputText value="#{numeracionSolicitada.cantidadAsignada}" />
+						</p:column>
+						<p:column headerText="#{msg['consultar.PST_Solicitante']}"
+						width="30%" style="font-size:14px;">
+							<h:outputText
+							value="#{numeracionSolicitada.proveedorSolicitante.nombre}" />
+						</p:column>
+						<p:column headerText="#{msg['proveedor.ido']}" width="15%"
+						style="font-size:14px; text-align:center;"
+						rendered="#{cc.attrs.nameBean.habilitaIdoPst}">
+							<h:outputText
+							value="#{numeracionSolicitada.proveedorSolicitante.ido}" />
+						</p:column>
+						<p:column headerText="#{msg['proveedor.ida']}" width="15%"
+						style="font-size:14px; text-align:center;"
+						rendered="#{cc.attrs.nameBean.habilitaIda}">
+							<h:outputText
+							value="#{numeracionSolicitada.proveedorSolicitante.ida}" />
+						</p:column>
+						<p:column headerText="#{msg['historico.serie.bcd']}" width="15%"
+						style="font-size:14px; text-align:center;"
+						rendered="#{cc.attrs.nameBean.habilitaIdoPst}">
+							<h:outputText
+							value="#{numeracionSolicitada.proveedorSolicitante.bcd}" />
+						</p:column>
+						<p:column headerText="#{msg['analisis.concesionario']}" width="30%"
+						style="font-size:14px;"
+						rendered="#{cc.attrs.nameBean.habilitaConcesionario}">
+							<h:outputText value="#{numeracionSolicitada.concesionario.nombre}" />
+						</p:column>
+						<p:column headerText="#{msg['analisis.idoConcesionario']}"
+						width="30%" style="font-size:14px;"
+						rendered="#{cc.attrs.nameBean.habilitaConcesionario}">
+							<h:outputText value="#{numeracionSolicitada.concesionario.ido}" />
+						</p:column>
+					</p:dataTable>
+				</h:panelGrid>
+			</p:fieldset>
+			<p:fieldset id="field_11">
+				<!-- CANTIDAD A ASIGNAR -->
+				<h:panelGrid id="pn_cant_asignar" columns="8" style="margin-top:20px"
+				cellpadding="3" cellspacing="3"
+				rendered="#{!cc.attrs.nameBean.especifica}">
+					<p:outputLabel for="IPT_asignar"
+					value="#{msg['asignacion.nng.numeracion.asignar']}" />
+					<p:inputText id="IPT_asignar"
+					label="#{msg['asignacion.nng.numeracion.asignar']}"
+					value="#{cc.attrs.nameBean.cantidadAsignar}" maxlength="7"
+					style="width:92px">
+						<p:ajax event="keyup"
+						listener="#{cc.attrs.nameBean.cargaCombinacionesPosibles}"
+						update="PGD_numeracionInicial idPanPropuesta" global="false" />
+					</p:inputText>
+					<p:outputLabel for="IPT_solicitada"
+					value="#{msg['asignacion.nng.numeracion.solicitada']}" />
+					<p:inputText id="IPT_solicitada"
+					label="#{msg['asignacion.nng.numeracion.solicitada']}"
+					value="#{cc.attrs.nameBean.selectedNumeracionSolicitada.cantidadSolicitada}"
+					style="width:92px" disabled="true" />
+					<p:outputLabel for="IPT_asignada"
+					value="#{msg['asignacion.nng.numeracion.asignada']}" />
+					<p:inputText id="IPT_asignada"
+					label="#{msg['asignacion.nng.numeracion.asignada']}"
+					value="#{cc.attrs.nameBean.selectedNumeracionSolicitada.cantidadAsignada}"
+					style="width:92px" disabled="true" />
+					<p:commandButton value="#{msg['boton.buscar.rangos']}"
+					id="BTN_buscarRangos"
+					disabled="#{!cc.attrs.nameBean.botonBuscarRangos}"
+					actionListener="#{cc.attrs.nameBean.buscarRangos}"
+					update=":FORM_SolicitudAsignacionBloqueNNG MSG_Analisis pn_series_disp pn_detalle_serie  tbl_serie_libre tbl_serie_disp_pst tbl_serie_disp_otro_pst "
+					style="height:30px;  width:150px ; margin: 12px;"></p:commandButton>
+					<p:commandButton value="#{msg['analisis.asignacion.generar']}"
+					id="BTN_generaAnalisis" style="height:43px; width:110px;"
+					ajax="false"
+					onclick="PrimeFaces.monitorDownload(showStatus, hideStatus)">
+						<p:fileDownload value="#{cc.attrs.nameBean.analisisNumeracion}" />
+					</p:commandButton>
+				</h:panelGrid>
+				
+				<h:outputText value="#{msg['asignacion.nng.msj.botones']}"
+				style="margin-bottom:40px; color: #7AC142; text-align:left; font-weight:bold; font-size:14px;" />
+				<!-- Propuesta de ayuda -->
+				<h:panelGrid id="idPanPropuesta" columns="6" cellpadding="1"
+				cellspacing="1">
+					<h:outputText value="#{msg['asignacion.nng.propuesta']}: "
+					style="margin-bottom:40px; color: #7AC142; font-size:16px;" />
+					<h:outputText value="#{cc.attrs.nameBean.propuesta}"
+					style="margin-top:5px margin-bottom:5px; font-size:16px;" />
+				</h:panelGrid>
+				<!-- PANEL DE SERIES -->
+				
+				<h:panelGrid id="pn_series_disp" columns="6" style="margin-top:5px"
+				cellpadding="1" cellspacing="1">
+					<p:fieldset id="field_2">
+						<!-- Series con asignación de numeración disponible PST (Solicitante) -->
+						<p:dataTable id="tbl_serie_disp_pst" var="detalle"
+						widgetVar="wid_serie_mis_pst"
+						value="#{cc.attrs.nameBean.seriePstModel}" selectionMode="single"
+						selection="#{cc.attrs.nameBean.selectedSeriePst}" lazy="true"
+						paginator="true" paginatorPosition="bottom"
+						rows="#{cc.attrs.nameBean.registroPorPagina}"
+						resizableColumns="true"
+						emptyMessage="#{msg['buscador.noresultados']}"
+						dblClickSelect="true">
+							<f:facet name="header">#{msg['asignacion.nng.serie.mismo.pst']}</f:facet>
+							<p:ajax event="rowSelect"
+							listener="#{cc.attrs.nameBean.selectSerieMismoPst}"
+							update=":FORM_SolicitudAsignacionBloqueNNG" />
+							<p:ajax event="rowDblselect"
+							listener="#{cc.attrs.nameBean.unSelectMismoPst}"
+							update="tbl_serie_disp_pst" />
+							<p:column headerText="#{msg['asignacion.nng.clave']}"
+							style="text-align:center;">
+								<h:outputText value="#{detalle.serie.id.idClaveServicio}" />
+							</p:column>
+							<p:column headerText="#{msg['asignacion.nng.serie']}"
+							style="text-align:center;">
+								<h:outputText value="#{detalle.serie.id.snaAsString}" />
+							</p:column>
+							<p:column headerText="#{msg['asignacion.nng.serie.ocupacion']}">
+								<h:outputText value="#{detalle.ocupacion}" />
+							</p:column>
+							<p:column headerText="#{msg['asignacion.nng.serie.disponible']}">
+								<h:outputText value="#{detalle.disponible}" />
+							</p:column>
+							<f:facet name="footer"></f:facet>
+						</p:dataTable>
+						<!-- Series con asignaciones de numeración disponibles de otros PST´s 	-->
+						<p:dataTable id="tbl_serie_disp_otro_pst" var="detalle"
+						widgetVar="wid_serie_otro_pst"
+						value="#{cc.attrs.nameBean.serieOtroPstModel}"
+						selectionMode="single"
+						selection="#{cc.attrs.nameBean.selectedSerieOtroPst}" lazy="true"
+						paginator="true" paginatorPosition="bottom"
+						rows="#{cc.attrs.nameBean.registroPorPagina}"
+						resizableColumns="true"
+						emptyMessage="#{msg['buscador.noresultados']}">
+							<f:facet name="header">#{msg['asignacion.nng.serie.otro.pst']}</f:facet>
+							<p:ajax event="rowSelect"
+							listener="#{cc.attrs.nameBean.selectSerieOtroPst}"
+							update=":FORM_SolicitudAsignacionBloqueNNG" />
+							<!-- p:ajax event="page"
+						oncomplete="#{cc.attrs.nameBean.habilitaDeshabilitaBotones(13)}"
+						update=":FORM_SolicitudAsignacionBloqueNNG"/-->
+							<p:ajax event="rowDblselect"
+							listener="#{cc.attrs.nameBean.unSelectOtroPst}"
+							update="tbl_serie_disp_otro_pst" />
+							<p:column headerText="#{msg['asignacion.nng.clave']}"
+							style="text-align:center;">
+								<h:outputText value="#{detalle.serie.id.idClaveServicio}" />
+							</p:column>
+							<p:column headerText="#{msg['asignacion.nng.serie']}"
+							style="text-align:center;">
+								<h:outputText value="#{detalle.serie.id.snaAsString}" />
+							</p:column>
+							<p:column headerText="#{msg['asignacion.nng.serie.ocupacion']}">
+								<h:outputText value="#{detalle.ocupacion}" />
+							</p:column>
+							<p:column headerText="#{msg['asignacion.nng.serie.disponible']}">
+								<h:outputText value="#{detalle.disponible}" />
+							</p:column>
+							<f:facet name="footer">
+								<p:commandButton value="#{msg['boton.seleccion.aleatoria']}"
+								id="BTN_aleatorioOcupado"
+								actionListener="#{cc.attrs.nameBean.seleccionAleatoriaOcupado}"
+								disabled="#{!cc.attrs.nameBean.botonAleatoriaSeriesConAsignacion}"
+								update=":FORM_SolicitudAsignacionBloqueNNG"
+								style="height:30px;  width:150px ; margin: 12px;"></p:commandButton>
+							</f:facet>
+						</p:dataTable>
+					</p:fieldset>
+					<!-- Tabla para mostrar las series libres -->
+					<p:dataTable id="tbl_serie_libre" var="detalle"
+					widgetVar="wid_serie_libre"
+					value="#{cc.attrs.nameBean.serieLibreModel}"
+					rowSelectMode="checkbox"
+					selection="#{cc.attrs.nameBean.selectedSerieLibre.seleccionTabla}"
+					lazy="true" paginator="true" paginatorPosition="bottom"
+					rows="#{cc.attrs.nameBean.registroPorPagina}"
+					resizableColumns="true"
+					emptyMessage="#{msg['buscador.noresultados']}">
+						<f:facet name="header">#{msg['asignacion.nng.serie.libre']}</f:facet>
+						<p:ajax event="toggleSelect"
+						listener="#{cc.attrs.nameBean.seleccionPaginaSerieLibre}"
+						update=":#{p:component('pn_analisis')}"></p:ajax>
+						<p:ajax event="rowSelectCheckbox"
+						listener="#{cc.attrs.nameBean.seleccionSerieLibre}"
+						update=":#{p:component('pn_analisis')}"></p:ajax>
+						<p:ajax event="rowUnselectCheckbox"
+						listener="#{cc.attrs.nameBean.deSeleccionSerieLibre}"
+						update=":#{p:component('pn_analisis')}"></p:ajax>
+						<p:column selectionMode="multiple" headerText="" width="15"
+						style="font-size:12px;"></p:column>
+						<p:column headerText="#{msg['asignacion.nng.clave']}"
+						style="text-align:center;">
+							<h:outputText value="#{detalle.serie.id.idClaveServicio}" />
+						</p:column>
+						<p:column headerText="#{msg['asignacion.nng.serie']}"
+						style="text-align:center;">
+							<h:outputText value="#{detalle.serie.id.snaAsString}" />
+						</p:column>
+						<p:column headerText="#{msg['asignacion.nng.serie.ocupacion']}">
+							<h:outputText value="#{detalle.ocupacion}" />
+						</p:column>
+						<p:column headerText="#{msg['asignacion.nng.serie.disponible']}">
+							<h:outputText value="#{detalle.disponible}" />
+						</p:column>
+						<f:facet name="footer">
+							<p:commandButton value="#{msg['boton.seleccion.manual']}"
+							id="BTN_manualPST"
+							disabled="#{!cc.attrs.nameBean.botonManualSeriesLibres}"
+							actionListener="#{cc.attrs.nameBean.seleccionManualLibre}"
+							update=":#{p:component('pn_analisis')}"
+							style="height:30px;  width:150px ; margin: 12px;"></p:commandButton>
+							<p:commandButton value="#{msg['boton.seleccion.aleatoria']}"
+							id="BTN_aleatoriolibre"
+							actionListener="#{cc.attrs.nameBean.seleccionAleatoriaLibre}"
+							disabled="#{!cc.attrs.nameBean.botonAleatoriaSeriesLibres}"
+							update=":#{p:component('pn_analisis')}"
+							style="height:30px;  width:150px ; margin: 12px;"></p:commandButton>
+						</f:facet>
+					</p:dataTable>
+				</h:panelGrid>
+			</p:fieldset>
+			
+			<!-- TABLA DE DETALLE DE SERIES SELECCIONADAS -->
+			<h:panelGrid id="pn_detalle_serie"
+			rendered="#{(cc.attrs.nameBean.selectedSeriePst != null || cc.attrs.nameBean.selectedSerieOtroPst != null)}">
+				<p:dataTable id="tbl_rangos_serie" var="rango"
+				value="#{cc.attrs.nameBean.listaRangosSeries}"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+				emptyMessage="#{msg['buscador.noresultados']}" paginator="true"
+				paginatorPosition="bottom" resizableColumns="true">
+					<f:facet name="header">#{msg['asignacion.nng.rangos.serie']}</f:facet>
+					<p:column headerText="#{msg['asignacion.nng.clave']}" width="15%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.id.idClaveServicio}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.serie']}" width="15%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.serie.id.snaAsString}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.numero.inicial']}"
+					width="15%" style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.numInicio}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.numero.final']}"
+					width="15%" style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.numFinal}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.serie.ocupacion']}"
+					width="15%" style="font-size:14px;">
+						<h:outputText
+						value="#{cc.attrs.nameBean.selectedSerieOcupada.ocupacion}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.serie.disponible']}"
+					width="15%" style="font-size:14px;">
+						<h:outputText
+						value="#{cc.attrs.nameBean.selectedSerieOcupada.disponible}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.pst']}" width="30%"
+					style="font-size:14px;">
+						<h:outputText
+						value="#{rango.solicitud.proveedorSolicitante.nombre}" />
+					</p:column>
+					<p:column headerText="#{msg['general.consulta.ido']}" width="15%"
+					style="font-size:14px;">
+						<h:outputText value="#{rango.solicitud.proveedorSolicitante.ido}" />
+					</p:column>
+					<p:column headerText="#{msg['general.consulta.ida']}" width="15%"
+					style="font-size:14px;">
+						<h:outputText value="#{rango.solicitud.proveedorSolicitante.ida}" />
+					</p:column>
+					<p:column headerText="#{msg['proveedor.antesBcd']}" width="15%"
+					style="font-size:14px;">
+						<h:outputText value="#{rango.solicitud.proveedorSolicitante.bcd}" />
+					</p:column>
+					<p:column headerText="#{msg['analisis.pstConcesionario']}"
+					width="30%" style="font-size:14px;">
+						<h:outputText
+						value="#{rango.numeracionSolicitada.concesionario.nombre}" />
+					</p:column>
+					<p:column headerText="#{msg['analisis.idoConcesionario']}"
+					width="30%" style="font-size:14px;">
+						<h:outputText
+						value="#{rango.numeracionSolicitada.concesionario.ido}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.consecutivo.rango']}"
+					width="15%" style="font-size:14px;">
+						<h:outputText value="#{rango.solicitud.id}" />
+					</p:column>
+					<p:column headerText="#{msg['general.consulta.numOficio']}"
+					width="15%" style="font-size:14px;">
+						<h:outputText value="#{rango.oficioAsignacion}" />
+					</p:column>
+					<p:column headerText="#{msg['general.consulta.fecAsignacion']}"
+					width="15%" style="font-size:14px;">
+						<h:outputText value="#{rango.fechaAsignacion}">
+							<f:convertDateTime pattern="dd/MM/yyyy"/>
+						</h:outputText>
+					</p:column>
+				
+				</p:dataTable>
+				<!-- SECCIÓN DE NUMERACIÓN MANUAL -->
+				<!-- >p:fieldset id="field_13"-->
+				<h:panelGrid id="PGD_numeracionInicial" columns="2"
+				style="margin-top:20px" cellpadding="3" cellspacing="3">
+					<!-- Boton que muestra la lista de sugerencia -->
+					<h:outputText
+					value="Para habilitar el botón 'Sugerir', el campo 'Numeración inicial' no deberá contener datos"
+					style="margin-bottom:40px; color: #7AC142; text-align:left;" />
+					<p:commandButton value="Sugerir" id="BTN_sugerir"
+					actionListener="#{cc.attrs.nameBean.sugerirRango}"
+					oncomplete="PF('sugerirNumeraciones').show()"
+					update=":cmp_sugerencia:FORM_sugerencia" global="false"
+					disabled="#{!cc.attrs.nameBean.botonSugerir}"
+					style="height:30px;  width:92px ;margin-right:20px; margin: 12px; align:left;"></p:commandButton>
+					
+				</h:panelGrid>
+				<h:panelGrid id="PGD_numeracionInicial2" columns="6"
+				style="margin-top:20px" cellpadding="3" cellspacing="3">
+					<h:outputText
+					value="Para seleccionar manualmente el rango, escriba el número en el cambo 'Numeración inicial'"
+					style="margin-bottom:40px; color: #7AC142; text-align:left;" />
+					<p:outputLabel value="Numeracion Inicial:" />
+					<p:inputText id="IPT_numeracionInicial" label="Numeracion Inicial"
+					value="#{cc.attrs.nameBean.numeracionInicial}" maxlength="4">
+						<p:ajax event="keyup"
+						listener="#{cc.attrs.nameBean.calculaNumeracionFinal}"
+						update="IPT_numeracionFinal MSG_Analisis BTN_seleccionar BTN_sugerir"
+						global="false" />
+					</p:inputText>
+					<p:outputLabel value="Numeracion Final: " />
+					<p:inputText id="IPT_numeracionFinal" label="Numeracion Final"
+					value="#{cc.attrs.nameBean.numeracionFinal}" disabled="true" />
+					<!-- Boton que selecciona la numeración a asignar-->
+					<p:commandButton value="Seleccionar" id="BTN_seleccionar"
+					actionListener="#{cc.attrs.nameBean.seleccionarRango}"
+					update=":#{p:component('pn_analisis')}"
+					disabled="#{!cc.attrs.nameBean.botonSeleccionar}"
+					style="margin: 12px;height:30px; width:82; align:right;"></p:commandButton>
+				</h:panelGrid>
+			</h:panelGrid>
+			<!-- RANGOS ASIGNADOS -->
+			<h:panelGrid id="pn_resultado_asignacion">
+				<p:dataTable id="tbl_rangos_asignados" var="rango"
+				value="#{cc.attrs.nameBean.listaRangosAsignados}" scrollable="true"
+				scrollWidth="95%" emptyMessage="#{msg['buscador.noresultados']}"
+				paginator="true" paginatorPosition="bottom"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+				resizableColumns="true" rendered="#{cc.attrs.nameBean.especifica}">
+					<f:facet name="header">#{msg['asignacion.nng.numeracion.asignada']}</f:facet>
+					<p:column headerText="#{msg['asignacion.nng.clave']}" width="15%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.id.idClaveServicio}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.serie']}" width="15%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.serie.id.snaAsString}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.numero.inicial']}"
+					width="15%" style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.numInicio}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.numero.final']}"
+					width="15%" style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.numFinal}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.pst']}" width="30%"
+					style="font-size:14px;">
+						<h:outputText
+						value="#{rango.solicitud.proveedorSolicitante.nombre}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.cliente']}" width="30%"
+					style="font-size:14px;">
+						<h:outputText value="#{rango.cliente}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.consecutivo.rango']}"
+					width="15%" style="font-size:14px;">
+						<h:outputText value="#{rango.solicitud.id}" />
+					</p:column>
+					<p:column headerText="#{msg['consultar.Fecha_asignacion']}"
+					width="20%" style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.solicitud.fechaAsignacion}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</h:outputText>
+					</p:column>
+					<p:column headerText="#{msg['consultar.Numero_oficio']}" width="30%"
+					style="font-size:14px;">
+						<h:outputText value="#{rango.solicitud.numOficioSolicitante}" />
+					</p:column>
+					<p:column headerText="#{msg['consultar.Operaciones']}"
+					style="text-align:center;">
+						<p:commandButton title="#{msg['consultar.generar_oficios']}"
+						icon="ui-icon-document"
+						action="#{cc.attrs.nameBean.generaOficio(rango)}"
+						oncomplete="PF('modalOficioTramite').show()"></p:commandButton>
+					</p:column>
+				</p:dataTable>
+				<!-- TABLA LISTA RANGOS -->
+				<p:dataTable id="tbl_num_para_asig" var="rango"
+				widgetVar="wid_numeracionSeleccionada"
+				value="#{cc.attrs.nameBean.listaRangos}" scrollable="true"
+				scrollWidth="95%" paginator="true" paginatorPosition="bottom"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+				resizableColumns="true"
+				emptyMessage="#{msg['buscador.noresultados']}">
+					<f:facet name="header">#{cc.attrs.nameBean.headerTablaRangos}</f:facet>
+					<p:column width="5%">
+						<p:commandButton title="#{msg['cancelar']}" process="@this"
+						update=":FORM_SolicitudAsignacionBloqueNNG"
+						action="#{cc.attrs.nameBean.cancelarRango(rango)}"
+						icon="ui-icon-circle-close"></p:commandButton>
+					</p:column>
+					<p:column headerText="#{msg['catalogo.clave.servicio']}" width="15%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.claveServicio.codigo}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.serie']}" width="10%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.snaAsString}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.numero.inicial']}"
+					width="15%" style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.inicioRango}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.numero.final']}"
+					width="15%" style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.finRango}" />
+					</p:column>
+					<p:column headerText="#{msg['proveedor.ida']}" width="15%"
+					style="font-size:14px; text-align:center;"
+					rendered="#{cc.attrs.nameBean.habilitaIda}">
+						<h:outputText
+						value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ida}" />
+					</p:column>
+					<p:column headerText="#{msg['proveedor.ido']}" width="15%"
+					style="font-size:14px; text-align:center;"
+					rendered="#{cc.attrs.nameBean.habilitaIdoPst}">
+						<h:outputText
+						value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ido}" />
+					</p:column>
+					<p:column headerText="#{msg['historico.serie.bcd']}" width="15%"
+					style="font-size:14px; text-align:center;"
+					rendered="#{cc.attrs.nameBean.habilitaIdoPst}">
+						<h:outputText
+						value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.bcd}" />
+					</p:column>
+					<p:column headerText="#{msg['analisis.pstConcesionario']}"
+					width="30%" style="font-size:14px;"
+					rendered="#{cc.attrs.nameBean.habilitaConcesionario}">
+						<h:outputText
+						value="#{rango.numeracionSolicitada.concesionario.nombre}" />
+					</p:column>
+					<p:column headerText="#{msg['analisis.idoConcesionario']}"
+					width="30%" style="font-size:14px;"
+					rendered="#{cc.attrs.nameBean.habilitaConcesionario}">
+						<h:outputText
+						value="#{rango.numeracionSolicitada.concesionario.ido}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.estatus']}" width="10%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{rango.estatus.descripcion}" />
+					</p:column>
+					<!--p:column headerText="#{msg['consultar.Operaciones']}"
+					style="text-align:center;"
+					rendered="#{cc.attrs.nameBean.habilitaBotonOficios}">
+						<p:commandButton title="#{msg['consultar.generar_oficios']}"
+						icon="ui-icon-document"
+						action="#{cc.attrs.nameBean.generaOficio(detalle)}"
+						update=":#{cc.attrs.formAsignacion}">
+						</p:commandButton>
+					</p:column-->
+				</p:dataTable>
+				<!-- TABLA ESTADÍSTICAS -->
+				<p:dataTable id="tbl_uso_clave" var="detalle"
+				value="#{cc.attrs.nameBean.listaDetalleUsoClaves}"
+				rows="#{cc.attrs.nameBean.registroPorPagina}"
+				emptyMessage="#{msg['buscador.noresultados']}" paginator="true"
+				paginatorPosition="bottom" resizeMode="expand"
+				resizableColumns="true" liveScroll="true" scrollable="true"
+				scrollWidth="98%">
+					<f:facet name="header">#{msg['asignacion.nng.porcentaje.uso']}
+						<h:commandLink>
+							<p:graphicImage style="background:#7ac142;"
+							value="/img/ico-excel.png" />
+							<p:dataExporter type="xls" target="tbl_uso_clave"
+							fileName="porcentaje_uso_claves_servicio" pageOnly="false" />
+						</h:commandLink>
+					</f:facet>
+					<p:column headerText="#{msg['catalogo.clave.servicio']}" width="40%"
+					style="font-size:14px; text-align:center;">
+						<h:outputText value="#{detalle.claveServicio.codigo}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.total.numeracion.asignada']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.totalNumeracionAsignada}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.total.numeracion.clave']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.totalNumeracionesClave}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.total.series.asignada']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.totalSeriesOcupadas}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.total.series.disponible']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.totalSeriesDisponibles}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.porcentaje.series.ocupadas']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.porcentajeSeriesOcupadas}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.porcentaje.series.disponible']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.porcentajeSeriesDisponibles}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.total.millares.conasig']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.totalMillaresAsignacion}" />
+					</p:column>
+					<p:column headerText="#{msg['asignacion.nng.total.millares.disp']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.totalMillaresDisponibles}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.porcentaje.millares.ocupados']}"
+					width="50%" style="font-size:14px;">
+						<h:outputText value="#{detalle.porcentajeMillaresOcupados}" />
+					</p:column>
+					<p:column
+					headerText="#{msg['asignacion.nng.porcentaje.millares.disponibles']}"
+					width="70%" style="font-size:14px;">
+						<h:outputText value="#{detalle.porcentajeMillaresDisponibles}" />
+					</p:column>
+				
+				</p:dataTable>
+			</h:panelGrid>
+			<p:panel id="panel_boton" styleClass="botonera alaDcha">
+				<p:commandButton id="btnSalvar"
+				value="#{msg['manual.generales.btn.guardar']}" icon="ui-icon-disk"
+				actionListener="#{cc.attrs.nameBean.guardarCambiosManual}"
+				disabled="#{!cc.attrs.nameBean.botonGuardar}" update="MSG_Analisis"
+				style="height:30px;  width:96px ;margin-right:20px;"></p:commandButton>
+			</p:panel>
+		
+		</p:panel>
+	</composite:implementation>
+</html>

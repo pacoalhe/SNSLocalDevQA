@@ -1,0 +1,384 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+		<br />
+		<br />
+
+		<fieldset
+			class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+			<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['mainMenu.NumeracionNoGeografica']}/#{msg['subredistribucion.cambio.idaasignatario']}</legend>
+
+			<p:messages id="MSG_CambioAsignatarioIda" showDetail="false"
+				autoUpdate="false" closable="true" escape="false" showIcon="false" />
+
+			<h:form id="FRM_ConsultarCambiosIdaAsignatarioNng">
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['buscador.solicitud']}</legend>
+
+					<h:panelGrid id="PNL_Busqueda" columns="8" style="float:left"
+						cellpadding="3" cellspacing="3">
+
+						<h:outputLabel for="TXT_Consecutivo"
+							value="#{msg['consultar.Consecutivo']}" />
+						<p:inputText id="TXT_Consecutivo" required="false" minValue="9"
+							maxlength="9" mask="9"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.consecutivo}"
+							label="#{msg['consultar.Consecutivo']}" style="width: 150px;"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+						</p:inputText>
+
+						<h:outputLabel for="TXT_FolioVe" value="#{msg['cesion.FolioVE']}" />
+						<p:inputText id="TXT_FolioVe" required="false" maxlength="10"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.folioVE}"
+							label="#{msg['cesion.folioVE']}" style="width: 150px;"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+						</p:inputText>
+
+						<h:outputLabel for="selproveedor" value="#{msg.proveedor}" />
+						<p:selectOneMenu id="selproveedor" autoWidth="false"
+							style="width:150px;"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.proveedorSeleccionado}"
+							converter="#{proveedorConverter}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.listaProveedores}"
+								var="proveedorsel" itemLabel="#{proveedorsel.nombre}"
+								itemValue="#{proveedorsel}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<p:outputLabel for="sel_TipoOficio"
+							value="#{msg['oficios.OficioAGenerar']}" />
+						<p:selectOneMenu id="sel_TipoOficio" autoWidth="false"
+							label="#{msg['oficios.OficioAGenerar']}"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.tipoOficioSeleccionado}"
+							converter="#{tipoDestinatarioConverter}" style="width: 150px;">
+							<f:selectItem itemLabel="Seleccionar" />
+							<f:selectItems
+								value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.listaOficiosDisponibles}"
+								var="tipoDestinatario"
+								itemLabel="#{tipoDestinatario.descripcion}"
+								itemValue="#{tipoDestinatario}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel for="TXT_Oficio"
+							value="#{msg['consultar.Numero_oficio']}" />
+						<p:inputText id="TXT_Oficio"
+							label="#{msg['consultar.Numero_oficio']}" required="false"
+							maxlength="51" style="width: 150px;"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.oficioPstSolicitante}">
+						</p:inputText>
+
+						<h:outputLabel for="fSolicitudFOficio"
+							value="#{msg['consultar.Fecha_oficio']}" />
+						<p:calendar id="fSolicitudFOficio" required="false" locale="mx_MX"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.fechaOficio}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_oficio']}">
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+						<h:outputLabel for="selestado" value="#{msg['consultar.Estatus']}" />
+						<p:selectOneMenu id="selestado" style="width:150px;"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.estadoSeleccionado}"
+							converter="#{estatusSolicitudConverter}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.listaEstados}"
+								var="estados1" itemLabel="#{estados1.descripcion}"
+								itemValue="#{estados1}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}" />
+						<p:calendar id="fSolicitudDesde" required="false" locale="mx_MX"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.fechaSolDesde}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaDesde}">
+							<p:ajax event="dateSelect" global="false"
+								update="fSolicitudHasta"
+								listener="#{consultarCambioIdaAsignatarioNngBean.habilitarFechaSolicitudHasta}">
+							</p:ajax>
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}" />
+						<p:calendar id="fSolicitudHasta" required="false" locale="mx_MX"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.fechaSolHasta}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							disabled="#{!consultarCambioIdaAsignatarioNngBean.fechaSolHastaHabilitado}"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_solicitud']} #{msg.fechaHasta}">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_redistribucion']} #{msg.fechaDesde}" />
+						<p:calendar id="fRedistDesde" required="false" locale="mx_MX"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.fechaRedistDesde}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_redistribucion']} #{msg.fechaDesde}">
+							<p:ajax event="dateSelect" global="false" update="fRedistHasta"
+								listener="#{consultarCambioIdaAsignatarioNngBean.habilitarFechaRedistHasta}">
+							</p:ajax>
+						</p:calendar>
+
+						<h:outputLabel
+							value="#{msg['consultar.Fecha_redistribucion']} #{msg.fechaHasta}" />
+						<p:calendar id="fRedistHasta" required="false" locale="mx_MX"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.fechaRedistHasta}"
+							pattern="dd/MM/yyyy" mask="true" style="width:150px"
+							disabled="#{!consultarCambioIdaAsignatarioNngBean.fechaRedistHastaHabilitada}"
+							navigator="true" yearRange="1995:c+10"
+							label="#{msg['consultar.Fecha_redistribucion']} #{msg.fechaHasta}">
+							<p:ajax event="change" global="false" />
+							<p:ajax event="dateSelect" global="false" />
+						</p:calendar>
+
+						<h:outputLabel for="TXT_Zona" value="#{msg['cesion.zona']}" />
+						<p:inputText id="TXT_Zona" required="false" maxlength="2"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.zona}"
+							label="#{msg['cesion.zona']}" style="width: 150px;"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+						</p:inputText>
+
+						<h:outputLabel for="TXT_Nir" value="#{msg['cesion.NIR']}" />
+						<p:inputText id="TXT_Nir" required="false" maxlength="3"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.cdgNir}"
+							label="#{msg['cesion.NIR']}" style="width: 150px;"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+						</p:inputText>
+
+						<h:outputLabel for="TXT_Serie" value="#{msg['cesion.serie']}" />
+						<p:inputText id="TXT_Serie" required="false" maxlength="5"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.sna}"
+							label="#{msg['cesion.serie']}" style="width: 150px;"
+							validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}">
+						</p:inputText>
+
+
+						<h:outputLabel for="cambioIDPST"
+							value="#{msg['consultar.Redistribucion_cambioPST']}" />
+						<p:selectOneMenu id="cambioIDPST" style="width:150px;"
+							autoWidth="false"
+							value="#{consultarCambioIdaAsignatarioNngBean.datosFiltros.cambioPst}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItem itemLabel="Cambio de modalidad de uso"
+								itemValue="1" />
+							<f:selectItem itemLabel="Cambio de IDO concesionario de red"
+								itemValue="2" />
+							<f:selectItem
+								itemLabel="Cambio de IDO del asignatario/Integración de códigos IDO"
+								itemValue="3" />
+							<f:selectItem
+								itemLabel="Cambio IDA del asignatario/Integración códigos IDA"
+								itemValue="4" />
+						</p:selectOneMenu>
+
+					</h:panelGrid>
+				</fieldset>
+
+				<h:panelGroup
+					style="margin: 15px auto; display:block; text-align:center;">
+					<p:commandButton value="#{msg['consultar.Buscar']}"
+						action="#{consultarCambioIdaAsignatarioNngBean.realizarBusqueda}"
+						update=":MSG_CambioAsignatarioIda TBL_Solicitudes"
+						style="height:30px; width:82px">
+					</p:commandButton>
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						action="#{consultarCambioIdaAsignatarioNngBean.limpiarBusqueda}"
+						update=":MSG_CambioAsignatarioIda PNL_Busqueda TBL_Solicitudes"
+						style="height:30px; width:82px; margin-right:20px;"
+						process="@this">
+						<p:resetInput target="PNL_Busqueda" />
+					</p:commandButton>
+				</h:panelGroup>
+
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['cambio.codigo.consulta.ida.asignatario']}</legend>
+
+					<h:panelGrid width="100%">
+						<h:panelGroup style="display:block; text-align:right">
+							<p:commandButton
+								value="#{msg['cambio.nuevo.codigo.asignatario']}"
+								title="#{msg['cambio.nuevo.codigo.asignatario']}"
+								icon="ui-icon-pencil" update=":MDL_CambioIdaAsignatarioNng"
+								action="#{solicitudCambioIdaAsignatarioWzBean.nuevaSolicitud}"
+								oncomplete="PF('MDL_CambioIdaAsignatarioNng').show();">
+							</p:commandButton>
+						</h:panelGroup>
+					</h:panelGrid>
+
+					<p:dataTable id="TBL_Solicitudes" widgetVar="tabla" var="consultar"
+						value="" lazy="true"
+						rows="#{consultarCambioIdaAsignatarioNngBean.registrosPorPagina}"
+						paginator="true" paginatorPosition="bottom"
+						resizableColumns="true"
+						emptyMessage="#{msg['buscador.noresultados']}">
+
+						<p:column headerText="#{msg['semaforo.consultarSemaforo']}"
+							style="text-align: center;">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Consecutivo']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.FolioVE']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.PST_Solicitante']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_solicitud']}"
+							style="text-align:center;">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_implementacion']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column
+							headerText="#{msg['consultar.Numero_oficio_resolucion']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_resolucion']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_redistribucion']}"
+							style="text-align:center;">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Prevencion']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Respuesta_Prevencion']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column
+							headerText="#{msg['consultar.Fecha_solicitud_prorroga']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column
+							headerText="#{msg['consultar.Fecha_respuesta_prorroga']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_desistimiento']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Fecha_negativa']}">
+							<h:outputText value="" />
+						</p:column>
+
+						<p:column headerText="#{msg['consultar.Estatus']}"
+							style="text-align:center;">
+							<h:outputText value="" />
+						</p:column>
+
+						<!-- operaciones y/o acciones -->
+						<p:column headerText="#{msg['consultar.Operaciones']}"
+							style="text-align:center;">
+							<p:commandButton title="#{msg['consultas.generales.detalle']}"
+								icon="ui-icon-pencil"
+								action="#{consultarCambioIdaAsignatarioNngBean.editarCambioIdoRed}"
+								update=":MDL_CambioIdaAsignatarioNng"
+								oncomplete="PF('MDL_CambioIdaAsignatarioNng').show();">
+							</p:commandButton>
+
+							<p:commandButton title="#{msg['consultar.generar_oficios']}"
+								icon="ui-icon-document">
+							</p:commandButton>
+
+							<p:commandButton title="#{msg['consultas.generales.cancelar']}"
+								icon="ui-icon-circle-close" onclick="PF('DLG_Cancelar').show()"
+								global="false">
+							</p:commandButton>
+
+						</p:column>
+
+					</p:dataTable>
+				</fieldset>
+			</h:form>
+
+			<!-- Modal de NUEVA y EDITAR MDL_CambioIdaAsignatarioNng-->
+			<p:dialog id="MDL_CambioIdaAsignatarioNng"
+				widgetVar="MDL_CambioIdaAsignatarioNng"
+				header="#{msg['subredistribucion.cambio.idaasignatario']}/#{msg['cambio.nuevo.codigo.asignatario']}"
+				modal="true" appendTo="@(body)" scrollable="true" resizable="true"
+				closable="false" width="90%" height="500">
+				<ui:include
+					src="/cida-asignatario/solicitud-cambio-asignatario-ida.xhtml">
+				</ui:include>
+				<p:commandButton id="BTN_Salir_Solicitud_CambioIdaAsignatarioNng"
+					styleClass="customCloseModal" value="X" global="false"
+					onclick="PF('DLG_Salir_Solicitud_CambioIdaAsignatarioNng').show()">
+					<p:resetInput
+						target=":#{p:component('FORM_SolicitudCambioAsignatarioIda')}" />
+				</p:commandButton>
+			</p:dialog>
+
+			<!-- Confirmación al salir solicitud cambio ida asignatario bloque -->
+			<p:dialog id="DLG_Salir_Solicitud_CambioIdaAsignatarioNng"
+				widgetVar="DLG_Salir_Solicitud_CambioIdaAsignatarioNng"
+				closeOnEscape="true" closable="false" modal="true" header="Salir"
+				resizable="false" appendTo="@(body)" width="250" height="115">
+				<sns:exit-custom-dialog message="#{msg['cerrarDialogo.mensaje']}"
+					blockUIWidgetVar="salirSolicitudCambioIdaAsignatarioNng_BUI"
+					confirmActionListener="#{solicitudCambioIdaAsignatarioWzBean.resetTabs}"
+					onCompleteExit="PF('DLG_Salir_Solicitud_CambioIdaAsignatarioNng').hide();PF('MDL_CambioIdaAsignatarioNng').hide();"
+					onCompleteCancel="PF('DLG_Salir_Solicitud_CambioIdaAsignatarioNng').hide();"
+					updateComponentId=":FRM_ConsultarCambiosIdaAsignatarioNng:TBL_Solicitudes"
+					resetValues="true" />
+			</p:dialog>
+
+			<!-- Confirmación al eliminar solicitud CambioIdoRed-->
+			<p:dialog id="DLG_Cancelar" widgetVar="DLG_Cancelar" modal="true"
+				resizable="false" closeOnEscape="true" closable="false"
+				header="#{msg['eliminar.registro']}" appendTo="@(body)" width="250"
+				height="50">
+
+			</p:dialog>
+
+
+			<p:ajaxStatus id="FRM_CambioAsigIdaRed"
+				onstart="PF('statusCambioAsigIdaRedDialog').show()"
+				onsuccess="PF('statusCambioAsigIdaRedDialog').hide()">
+			</p:ajaxStatus>
+			<p:dialog widgetVar="statusCambioAsigIdaRedDialog" modal="true"
+				draggable="false" closable="false" resizable="false"
+				showHeader="false">
+				<ui:include src="/componentes/loader.xhtml" />
+			</p:dialog>
+
+		</fieldset>
+	</ui:define>
+</ui:composition>
+</html>

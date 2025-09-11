@@ -1,0 +1,333 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<composite:interface>
+		<composite:attribute name="nameBean" required="true"></composite:attribute>
+	</composite:interface>
+
+	<composite:implementation>
+	
+		<style type="text/css">
+			.classTable .ui-column-title {
+				font-size: 0.7em;
+			}
+		</style>
+		
+		<p:messages id="MSG_CesionMNC" showDetail="false" showSummary="true"
+					autoUpdate="true" closable="true" escape="false" showIcon="false" />
+		
+		<p:fieldset id="MNCFieldset">
+		
+			<h:panelGrid id="PNL_infoMNC" columns="2" cellpadding="5">
+				
+				<!-- Combo de MNC -->
+				<p:outputLabel id="label_mnc" value="#{msg['asignacion.mnc']}"/>
+				<p:selectOneMenu
+					id="SEL_MNC" 
+					value="#{cc.attrs.nameBean.mncSeleccionado}" 
+					converter="#{mncconverter}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}" style="width: 200px;">
+					
+					<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}"/>
+					<f:selectItems 
+						value="#{cc.attrs.nameBean.listaMNC}" 
+						var="mncsel"
+						itemLabel="#{mncsel.id.idMNC}"
+						itemValue="#{mncsel}">
+					</f:selectItems>
+
+				</p:selectOneMenu>
+			
+			</h:panelGrid>
+		
+		</p:fieldset>
+
+		<p:panelGrid style="display:block;">
+			<p:commandButton value="#{msg['consultar.Buscar']}"
+				style="height:30px; width:82px;"
+				action="#{cc.attrs.nameBean.buscarMNCsCedente}"
+				update="MSG_CesionMNC PNL_infoMNC TBL_MNCsCedente"
+				process="@this PNL_infoMNC">
+			</p:commandButton>
+			<p:commandButton value="#{msg['consultar.Limpiar']}"
+				style="height:30px; width:82px; margin-left:20px;"
+				action="#{cc.attrs.nameBean.limpiar}"
+				update="PNL_infoMNC TBL_MNCsCedente"
+				process="@this">
+				<p:resetInput target="PNL_infoMNC" />
+			</p:commandButton>
+		</p:panelGrid>
+		
+		
+		<p:dataTable id="TBL_MNCsCedente"
+					var="mncCedente" widgetVar="TBL_MNCsCedente"
+					value="#{cc.attrs.nameBean.listaRangosMNC}"
+					selection="#{cc.attrs.nameBean.codigosSeleccionados}"
+					rowKey="#{mncCedente.id}" selectionMode="multiple"
+					scrollable="true"
+					emptyMessage="#{msg['buscador.noresultados']}"
+					styleClass="classTable"
+					sortBy="#{mncCedente.mnc.id.idMNC}">
+			
+			<f:facet name="header">#{msg['cesion.mnc.cedente']}</f:facet>
+	
+			<p:column headerText="#{msg['cesion.mnc.indicador']}" style="text-align:center;" width="100">
+				<h:outputText value="#{mncCedente.mnc.id.idMCC}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc']}" style="text-align:center;" width="90">
+				<h:outputText value="#{mncCedente.mnc.id.idMNC}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.msin']}" style="text-align:center;">
+				<h:outputText value="#{mncCedente.msinInicio}" />
+				<h:outputText value=" - " />
+				<h:outputText value="#{mncCedente.msinFin}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.pst']}" style="text-align:center;">
+				<h:outputText value="#{mncCedente.asignatario.nombre}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.idoida']}" style="text-align:center;" width="90">
+				<h:outputText value="#{mncCedente.asignatario.ido}" />
+				<h:outputText value="#{mncCedente.asignatario.ida}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.fechaasignacion']}" style="text-align:center;">
+				<h:outputText value="#{mncCedente.fechaAsignacion}" >
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.oficioasignacion']}" style="text-align:center;">
+				<h:outputText value="#{mncCedente.oficioAsignacion}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.estatus']}" style="text-align:center;" width="80">
+				<h:outputText value="#{mncCedente.estatusRangoMNC.descripcion}" />
+			</p:column>
+	
+		</p:dataTable>
+
+
+		<p:fieldset id="PNL_Implementacion">
+			<h:panelGrid columns="7" cellspacing="3" cellpadding="3"
+				style="display:block;">
+
+				<p:outputLabel for="CHK_Implementacion"
+					value="#{msg['buscadorCesiones.fimplementacion']}" /> <!-- PGAJ Panel/Modal Carga Manual -->
+				<p:selectBooleanButton id="CHK_Implementacion" 
+					value="#{cc.attrs.nameBean.implementacionInmediata}"
+					onLabel="#{msg['cesion.mnc.implementacion.inmediata']}" 
+					offLabel="#{msg['cesion.mnc.implementacion.programada']}"
+					onIcon="ui-icon-check"  offIcon="ui-icon-close"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}">
+
+					<p:ajax event="change" update="PNL_Implementacion"
+						listener="#{cc.attrs.nameBean.inicializarFechaImplementacion}">
+					</p:ajax>
+
+				</p:selectBooleanButton>
+	
+				<p:outputLabel for="TXT_TiempoImplementacion"
+					value="#{msg['buscadorCesiones.pimplementacion']}" />
+				<p:inputText id="TXT_TiempoImplementacion" 
+					value="#{cc.attrs.nameBean.periodoImplementacion}"
+					required="true" maxlength="3" style="width:30px"
+					validator="#{clientSideFieldValidatorBean.checkEnteroPositivo}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.implementacionInmediata 
+								and !cc.attrs.nameBean.fechaImplCalendario)}">
+					
+					<p:ajax event="change" update="DTE_Implementacion MSG_CesionMNC"
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+								
+				</p:inputText>
+	
+				<p:selectOneRadio id="OPT_Implementacion"
+					value="#{cc.attrs.nameBean.tipoPeriodoImplementacion}"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado and !cc.attrs.nameBean.implementacionInmediata)}">
+					<f:selectItem itemLabel="#{msg['cesion.mnc.implementacion.calendario']}" itemValue="2" />
+					<f:selectItem itemLabel="#{msg['cesion.mnc.implementacion.dias']}" itemValue="0" />
+					<f:selectItem itemLabel="#{msg['cesion.mnc.implementacion.meses']}" itemValue="1" />
+					
+					<p:ajax event="change"
+						update="MSG_CesionMNC TXT_TiempoImplementacion DTE_Implementacion"
+						listener="#{cc.attrs.nameBean.actualizarFechaImplementacion}">
+					</p:ajax>
+				
+				</p:selectOneRadio>
+	
+				<p:calendar id="DTE_Implementacion"
+					value="#{cc.attrs.nameBean.fechaImplementacion}"
+					locale="mx_MX" pattern="dd/MM/yyyy"
+					mask="true" required="true" navigator="true"
+					yearRange="1995:c+10"
+					disabled="#{!(cc.attrs.nameBean.tabHabilitado 
+								and !cc.attrs.nameBean.implementacionInmediata 
+								and cc.attrs.nameBean.fechaImplCalendario)}">
+
+					<p:ajax event="dateSelect"
+						update="TXT_TiempoImplementacion MSG_CesionMNC"
+						listener="#{cc.attrs.nameBean.validarFechaImplementacion}">
+					</p:ajax>
+				
+				</p:calendar>
+	
+			</h:panelGrid>
+		</p:fieldset>
+		
+		<p:panelGrid style="display:block;">
+
+			<p:commandButton id="BTN_AgregarCesion"
+				value="#{msg['manual.numeracion.boton_agregar']}"
+				action="#{cc.attrs.nameBean.agregarCesion}"
+				process="@this TBL_MNCsCedente"
+				update="MSG_CesionMNC TBL_MNCResumen TBL_MNCsCedente PNL_Implementacion btnSalvar btnAplicarCesion"
+				style="height:30px; width:85px"
+				disabled="#{!cc.attrs.nameBean.tabHabilitado}">
+			</p:commandButton>
+
+		</p:panelGrid>
+		
+			
+		<p:dataTable id="TBL_MNCResumen"
+					var="mncResumen"
+					value="#{cc.attrs.nameBean.listaResumenCesiones}"
+					paginator="true" paginatorPosition="bottom" rows="3"
+					resizableColumns="true" scrollable="true"
+					emptyMessage="#{msg['buscador.noresultados']}">
+			
+			<f:facet name="header">#{msg['cesion.mnc.resumen']}</f:facet>
+			
+			<p:column headerText="#{msg['cesion.mnc.operacion']}" resizable="true"
+					  style="text-align:center; font-size:12px;" width="60">
+				<p:commandButton
+					title="#{msg.eliminar}"
+					icon="ui-icon-circle-close"
+					update="TBL_MNCResumen"
+					onclick="PF('DLG_EliminarMNC').show()"
+					disabled="#{(!cc.attrs.nameBean.tabHabilitado or mncResumen.estatus.codigo != 'P')}">
+
+					<f:setPropertyActionListener 
+						value="#{mncResumen}" 
+						target="#{cc.attrs.nameBean.codigoCesionEliminar}" >
+					</f:setPropertyActionListener>
+
+				</p:commandButton>
+			</p:column>
+
+			<p:column headerText="#{msg['cesion.mnc.indicador']}" resizable="true"
+					  style="text-align:center; font-size:12px; text-overflow:ellipsis;" width="100">
+				<h:outputText value="#{mncResumen.mnc.id.idMCC}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc']}" resizable="true"
+					  style="text-align:center; font-size:12px; text-overflow:ellipsis;" width="80">
+				<h:outputText value="#{mncResumen.mnc.id.idMNC}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.msin']}" resizable="true"
+					  style="text-align:center; font-size:12px; text-overflow:ellipsis;" width="150">
+				<h:outputText value="#{mncResumen.msinInicio}" />
+				<h:outputText value=" - " />
+				<h:outputText value="#{mncResumen.msinFin}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.pstcesionario']}" resizable="true"
+					  style="text-align:center; font-size:12px; text-overflow:ellipsis;" width="200">
+				<h:outputText value="#{mncResumen.solicitudCesion.proveedorCesionario.nombre}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.idaidocesionario']}" resizable="true"
+					  style="text-align:center; font-size:12px; text-overflow:ellipsis;" width="130">
+				<h:outputText value="#{mncResumen.solicitudCesion.proveedorCesionario.ido}" />
+				<h:outputText value="#{mncResumen.solicitudCesion.proveedorCesionario.ida}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.consecutivoasig']}" resizable="true"
+					  style="text-align:center; font-size:12px;" width="150">
+				<h:outputText value="#{mncResumen.mnc.rangoMNC.consecutivoAsignacion}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.fechaasignacion']}" resizable="true"
+					  style="text-align:center; font-size:12px;" width="130">
+				<h:outputText value="#{mncResumen.mnc.rangoMNC.fechaAsignacion}" >
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.oficioasignacion']}" resizable="true"
+					  style="text-align:center; font-size:12px;" width="200">
+				<h:outputText value="#{mncResumen.mnc.rangoMNC.oficioAsignacion}" />
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.fechaimplementacion']}" resizable="true"
+					  style="text-align:center; font-size:12px;" width="130">
+				<h:outputText value="#{mncResumen.fechaImplementacion}" >
+					<f:convertDateTime pattern="dd/MM/yyyy" />
+				</h:outputText>
+			</p:column>
+			
+			<p:column headerText="#{msg['cesion.mnc.estatus']}" resizable="true"
+					  style="text-align:center; font-size:12px;" width="90">
+				<h:outputText value="#{mncResumen.estatus.descripcion}" />
+			</p:column>
+		
+		</p:dataTable>
+		
+		<p:panel styleClass="botonera alaDcha">
+			<p:commandButton id="btnSalvar"
+				value="#{msg['manual.generales.btn.guardar']}" icon="ui-icon-disk"
+				actionListener="#{cc.attrs.nameBean.guardarCambiosManual}"
+				process="@this TBL_MNCResumen"
+				update="MSG_CesionMNC TBL_MNCResumen" style="height:30px; width:95px"
+				disabled="#{(!cc.attrs.nameBean.tabHabilitado or !cc.attrs.nameBean.salvarHabilitado)}">
+			</p:commandButton>
+			
+			<p:commandButton 
+				id="btnAplicarCesion" value="#{msg['cesion.cedente.aplicar']}"
+				icon="ui-icon-check"
+				actionListener="#{cc.attrs.nameBean.cesionarCodigos}"
+				process="@this TBL_MNCResumen"
+				update="MSG_CesionMNC TBL_MNCResumen"
+				style="height:30px; margin-left: 10px;"
+				disabled="#{(!cc.attrs.nameBean.tabHabilitado or !cc.attrs.nameBean.salvarHabilitado)}">
+			</p:commandButton>
+		</p:panel>
+		
+		<p:confirmDialog 
+			id="DLG_EliminarMNC" widgetVar="DLG_EliminarMNC"
+			global="false" closeOnEscape="true" closable="false"
+			message="#{msg['eliminar.registro.confirmar']}"
+			header="#{msg['eliminar.registro']}"
+			severity="alert" appendTo="@(body)">
+			<p:commandButton
+				value="Sí" icon="ui-icon-check"
+				oncomplete="PF('DLG_EliminarMNC').hide();"
+				style="height:30px; width:82px">
+				<p:ajax
+					event="click" global="false"
+					listener="#{cc.attrs.nameBean.eliminarCesion}"
+					update="MSG_CesionMNC TBL_MNCResumen btnSalvar btnAplicarCesion">
+				</p:ajax>
+			</p:commandButton>
+			<p:commandButton
+				type="button" value="No" icon="ui-icon-close"
+				onclick="PF('DLG_EliminarMNC').hide();"
+				style="height:30px; width:82px">
+			</p:commandButton>
+		</p:confirmDialog>
+		
+	
+	</composite:implementation>
+</html>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<p:dataTable id="TBL_ResumenDevolucion" var="resumen"
+	value="#{cc.attrs.nameBean.devolucionDatos.listaDevolucionesHabilitadas}"
+	paginator="true" paginatorPosition="bottom"
+	resizableColumns="true"
+	scrollable="true" emptyMessage="#{msg['buscador.noresultados']}">
+
+	<f:facet name="header">#{msg['codigo.identificacion.resumen.devolucion-liberacion']}</f:facet>
+	
+	<p:column headerText="#{msg['consultar.Operaciones']}" width="50"
+		style="text-align:center; font-size:12px;">
+
+		<p:commandButton title="#{msg.eliminar}" icon="ui-icon-circle-close"
+			update="TBL_ResumenDevolucion"
+			disabled="#{!(resumen.estatus.codigo eq 'P' or resumen.estatus.codigo eq 'J') 
+				|| resumen.liberacionHabilitada eq '0'}"
+			onclick="PF('DLG_Eliminar').show()">	
+			<p:ajax event="click" listener="#{cc.attrs.nameBean.seleccionDevolucion(resumen)}"/>
+		</p:commandButton>
+	</p:column>
+
+	<p:column headerText="#{msg['general.consulta.pst']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.proveedorSolicitante.nombre}" />
+	</p:column>
+
+	<p:column headerText="#{msg['general.consulta.ida']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText
+			value="#{resumen.codigosPst.tipoCodigo.id=='2' ? resumen.codigosPst.codigo : null}" />
+	</p:column>
+
+	<p:column headerText="#{msg['general.consulta.ido']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.codigosPst.tipoCodigo.id=='1' ? resumen.codigosPst.codigo : null}" />
+	</p:column> 
+
+	<p:column headerText="#{msg['proveedor.antesBcd']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.codigosPst.tipoCodigo.id=='3' ? resumen.codigosPst.codigo : null}" />
+	</p:column> 
+
+	<p:column headerText="#{msg['codigo.identificacion.fecha.reserva']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.fechaReserva}" >
+			<f:convertDateTime pattern="dd/MM/yyyy" />
+		</h:outputText>
+	</p:column> 
+	
+	<p:column headerText="#{msg['codigo.identificacion.tiempo.impl']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.tiempoImplementacion}" />
+	</p:column> 
+
+	<p:column headerText="#{msg['liberacion.fimplementacion']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.fechaImplementacion}">
+			<f:convertDateTime pattern="dd/MM/yyyy" />
+		</h:outputText>
+	</p:column>
+	
+	<p:column headerText="#{msg['redistribucion.reserva.tiempo']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.tiempoReserva}" />
+	</p:column> 
+	
+	<p:column headerText="#{msg['redistribucion.reserva.inicio']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.fechaInicioReserva}">
+			<f:convertDateTime pattern="dd/MM/yyyy" />
+		</h:outputText>
+	</p:column>
+	<p:column headerText="#{msg['redistribucion.reserva.fin']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.fechaFinReserva}">
+			<f:convertDateTime pattern="dd/MM/yyyy" />
+		</h:outputText>
+	</p:column>
+	
+	<p:column headerText="#{msg['redistribucion.estatus']}" width="75"
+		style="text-align:center; font-size:12px;">
+		<h:outputText value="#{resumen.estatus.descripcion}" />
+	</p:column>
+
+</p:dataTable>
+
+	<p:confirmDialog 
+			id="DLG_Eliminar" widgetVar="DLG_Eliminar"
+			global="false" closeOnEscape="true" closable="false"
+			message="#{msg['eliminar.registro.confirmar']}"
+			header="#{msg['eliminar.registro']}"
+			severity="alert" appendTo="@(body)">
+			<p:commandButton
+				value="Sí" icon="ui-icon-check"
+				oncomplete="PF('DLG_Eliminar').hide();"
+				style="height:30px; width:82px">
+				<p:ajax event="click" listener="#{cc.attrs.nameBean.eliminarDevolucion}" 
+				update="MSG_DevolucionLiberacion TBL_ResumenDevolucion PNL_Datos TBL_CodigoDevolucion btnSalvar btnLiberar"/>
+			</p:commandButton>
+			<p:commandButton
+				type="button" value="No" icon="ui-icon-close"
+				onclick="PF('DLG_Eliminar').hide();"
+				style="height:30px; width:82px">
+			</p:commandButton>
+		</p:confirmDialog>
+
+</html>

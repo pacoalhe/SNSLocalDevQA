@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<h:form id="FORM_SolicitudReporteUtilCPSI">
+		<p:messages id="MSG_Wizard_SolicitudReporteUtilizacionCPSI" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+		<p:wizard 
+			widgetVar="WIZ_SolicitudRu"
+			id="WIZ_SolicitudRu" 
+			flowListener="#{solicitudReporteUtilizacionCpsiBean.siguientePaso}"
+			showNavBar="false"
+			nextLabel="#{msg['manual.tab.siguiente']}" 
+			backLabel="#{msg['manual.tab.anterior']}"
+			style="min-width: 1050px">
+			
+			<p:tab id="WIZ_SolicitudReporteUtil_TAB_Proveedor" title="#{msg['manual.tab.generales']}">
+				<sns:generalesReportesUtilizacion
+					id="TAB_Generales_AsigCPSI"
+					nameBean="#{solicitudReporteUtilizacionCpsiBean.tabGeneralesAsignacion}">
+				</sns:generalesReportesUtilizacion>
+			</p:tab>
+			
+		</p:wizard>
+	</h:form>
+	
+
+</html>

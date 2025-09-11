@@ -1,0 +1,80 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+	
+	<h:form id="FRM_Edicion_Porcent">
+	
+	<p:messages id="MSG_ConsultaSemaforo" showDetail="false" showSummary="true" 
+				autoUpdate="false" closable="true" showIcon="false"/>
+			
+		<p:fieldset id="FLS_Datos" legend="#{msg['semaforo.porcentaje']}">
+			<h:panelGrid columns="3" cellspacing="3" cellpadding="3">
+			
+				<p:outputLabel for="INP_Tramite" value="Nombre Tramite" />
+				<p:inputText
+					id="INP_Tramite"
+					value="#{consultaSemaforoBean.semaforo.tipoSolicitud.descripcion}"
+					disabled="true"
+					style="width:200px">
+				</p:inputText>
+				<!-- <p:progressBar value="100" 
+					labelTemplate="" displayOnly="false"/> -->
+						
+				<p:outputLabel for="INP_Porcentaje_CV" value="Semaforo Verde"/>
+				<p:inputText
+					id="INP_Porcentaje_CV"
+					maxValue="10" 
+					minValue="1"
+					value="#{consultaSemaforoBean.calculoDiasSemaforo.porcentajeColorVerde}"
+					type="number"
+					style="width:200px"
+					required="true">  
+				</p:inputText>  
+				<p:progressBar value="100" 
+					labelTemplate="%" displayOnly="true"/> 
+					
+				<p:outputLabel for="INP_Porcentaje_CA" value="Semaforo Amarillo"/>
+				<p:inputText
+					id="INP_Porcentaje_CA"
+					maxValue="10" 
+					minValue="1"
+					value="#{consultaSemaforoBean.calculoDiasSemaforo.porcentajeColorAmarillo}"
+					type="number"
+					style="width:200px"
+					required="true">  
+				</p:inputText>   
+				<p:progressBar value="100" 
+					labelTemplate="%" displayOnly="true"/> 
+					
+				<p:outputLabel for="INP_Porcentaje_CR" value="Semaforo rojo"/>
+				<p:inputText
+					id="INP_Porcentaje_CR"
+					maxValue="10" 
+					minValue="1"
+					value="#{consultaSemaforoBean.calculoDiasSemaforo.porcentajeColorRojo}"
+					type="number"
+					style="width:200px"
+					required="true">      
+				</p:inputText> 
+				<p:progressBar value="100" 
+					labelTemplate="%" displayOnly="true"/> 		
+			</h:panelGrid>			
+			
+			<p:panelGrid id="PNL_Accion" style="display:block; text-align:center;">
+				<p:commandButton
+					id="BTN_Guardar"
+					icon="ui-icon-disk"
+					value="#{msg['manual.generales.btn.guardar']}"
+					action="#{consultaSemaforoBean.cambiarPorcentajeSemaforo}"
+					update="FRM_Edicion_Porcent PNL_Accion MSG_ConsultaSemaforo"
+					style="height:30px; width:120px;margin-top: 20px;">
+				</p:commandButton>
+			</p:panelGrid>
+		</p:fieldset>
+	</h:form>
+	
+</html>

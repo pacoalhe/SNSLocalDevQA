@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+ <h:form id="FRM_ConsReportUtilizacionDescNN">
+   <p:fieldset legend="Tramites Desconocidos" style="width: 1400px;">
+   
+	<p:dataTable id="TBL_TramitesDesconocidos"
+		widgetVar="TBL_TramitesDesconocidos" var="archivo" lazy="false"
+		paginator="true" rows="5" style="width: 1400px;"
+		value="#{consultaArchivoDesconocidoBean.listReporteDesc}"
+		resizableColumns="true" paginatorPosition="bottom"
+		emptyMessage="#{msg['buscador.noresultados']}">
+
+		<p:column headerText="Id" width="22" resizable="true"
+			style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+			<h:outputText value="#{archivo.idArchivo}" />
+		</p:column>
+
+		<p:column headerText="Nombre Archivo"  width="360" resizable="true"
+			style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+			<h:outputText value="#{archivo.nombreArchivo}" />
+		</p:column>
+
+		<p:column headerText="Descripcion del Error" resizable="true"
+			style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+			<h:outputText value="#{archivo.error.descripcion}" />
+		</p:column>
+
+		<p:column headerText="Fecha" width="90" resizable="true"
+			style="text-align: center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+			<h:outputText value="#{archivo.fecha}">
+				<f:convertDateTime pattern="dd/MM/yyyy" />
+			</h:outputText>
+		</p:column>
+
+	</p:dataTable>
+   </p:fieldset>
+   
+   </h:form>
+
+</html>

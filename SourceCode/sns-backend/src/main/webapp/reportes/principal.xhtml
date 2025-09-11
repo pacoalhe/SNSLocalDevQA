@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+	<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+		<ui:define name="centro">
+			
+			<p:messages id="MSG_Reportes" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false" />		
+			<fieldset class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+			<legend class="ui-fieldset-legend ui-corner-all ui-state-default">Reportes</legend>
+			
+				<h:form id="FRM_ReportesSNS">
+					
+					<fieldset class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">Buscador</legend>
+						
+						<h:panelGrid id="PNL_Buscador" columns="2" style="margin-bottom:20px;float:left" cellpadding="3" cellspacing="3" >
+						
+							<h:outputLabel for="selectTipoReporte" value="Tipo de reporte" />
+							<p:selectOneMenu id="selectTipoReporte" style="width:150px;"
+								value="#{reportesSNSBean.tipoReporteSeleccionado}"
+								converter="#{tipoReporteSNSConverter}">
+								<f:selectItem itemLabel="Seleccionar" />
+								<f:selectItems
+									value="#{reportesSNSBean.listaReportesGrupo}"
+									var="tipoReporte" itemLabel="#{tipoReporte.descripcion}"
+									itemValue="#{tipoReporte}">
+								</f:selectItems>
+								
+								<p:ajax 
+									event="change" listener="#{reportesSNSBean.cargarReportes}"
+									process="@this" update="selectReporte">
+								</p:ajax>
+								
+							</p:selectOneMenu>
+							
+							<h:outputLabel for="selectReporte" value="Reportes" />
+							<p:selectOneMenu id="selectReporte" style="width:150px;"
+								value="#{reportesSNSBean.reporteSeleccionado}"
+								converter="#{reporteSNSConverter}">
+								<f:selectItem itemLabel="Seleccionar" />
+								<f:selectItems
+									value="#{reportesSNSBean.listaReportes}"
+									var="reporte" itemLabel="#{reporte.descripcion}"
+									itemValue="#{reporte}">
+								</f:selectItems>
+								
+								<p:ajax 
+									event="change" listener="#{reportesSNSBean.generarFuncionalidadReporteSeleccionado()}"
+									process="@this" update="FRM_ReportesSNS">
+								</p:ajax>
+								
+							</p:selectOneMenu>
+							
+						</h:panelGrid>
+					
+					</fieldset>
+					
+					<sns:reporteFiltrosCPSI
+						id="filtrosCPSI"
+						nameBean="#{reportesSNSBean}"
+						rendered="#{reportesSNSBean.filtrosCPSI.renderedFiltrosCPSI}"
+					/>					
+
+					<p:commandButton value="Generar reporte"
+						id="btn_analisis"
+						ajax="false"
+						icon="ui-icon-document"
+						style="height:30px; width:170px;"
+						onclick="PrimeFaces.monitorDownload(showStatus, hideStatus)">
+				
+						<p:fileDownload value="#{reportesSNSBean.reporteSNS}" />
+					
+					</p:commandButton>
+				
+				</h:form>
+			
+			</fieldset>
+			
+		</ui:define>
+	</ui:composition>
+</html>

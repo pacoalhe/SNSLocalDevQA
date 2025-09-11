@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+	
+	<composite:interface>
+		<composite:attribute name="nameBean" required="true"/>
+	</composite:interface>
+	
+	<composite:implementation>
+	
+		<style type="text/css">
+		
+			.classRadioCss .ui-widget-content {
+				border-color: transparent;
+				background-color: #F8F8F8;
+			}
+
+			.classRadioCss {
+				margin-right: 40px;
+			}
+			
+			.classNumberColumn {
+				border: none;
+				font-weight: normal;
+				box-shadow: none;
+			}
+			
+			.classTable .ui-column-title {
+				font-size: 0.7em;
+			}
+		
+		</style>
+		
+	
+		<p:messages id="MSG_AnalisisAsignacion" showDetail="false" showSummary="true" autoUpdate="false" closable="true" escape="false" showIcon="false"/>
+		
+		<p:fieldset id="MNCFieldset">
+
+			<h:panelGrid id="PNL_datosMNC" columns="7">
+
+				<!-- Combo de tipo estructura -->
+				<p:outputLabel id="label_estructura" for="SEL_TipoEstructura" value="#{msg['asignacion.mnc.estructura']}"/>
+				<p:selectOneMenu
+					id="SEL_TipoEstructura" 
+					value="#{cc.attrs.nameBean.tipoEstructuraSeleccionada}" 
+					converter="#{estructuramncconverter}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.tipoEstructuraDeshabilitada}"
+					style="margin-right: 40px;">
+
+					<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}"/>
+					<f:selectItems 
+						value="#{cc.attrs.nameBean.listaTiposEstructura}" 
+						var="tipoestructurasel"
+						itemLabel="#{tipoestructurasel.descripcion}"
+						itemValue="#{tipoestructurasel}">
+					</f:selectItems>
+
+					<p:ajax 
+						event="change" listener="#{cc.attrs.nameBean.seleccionTipoEstructura}"
+						update="MSG_AnalisisAsignacion MNCFieldset">
+					</p:ajax>
+
+				</p:selectOneMenu>
+
+				<!-- Radio para el tipo de MNC -->
+				<p:outputLabel for="RD_tipoMNC" value="#{msg['asignacion.mnc.tipoMNC']}"/>
+				<p:selectOneRadio id="RD_tipoMNC" value="#{cc.attrs.nameBean.tipoMNCSeleccionado}" 
+								  disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.tipoMNCdeshabilitado}" 
+								  layout="custom">
+
+				 	<f:selectItem itemValue="N"/>
+			    	<f:selectItem itemValue="A"/>
+
+			    </p:selectOneRadio>	
+			    
+			    <p:panelGrid columns="2" styleClass="classRadioCss">
+		            <h:panelGroup>
+		            	<p:radioButton id="radioMNCCompleto" for="RD_tipoMNC" itemIndex="0"/>
+		            	<h:outputLabel for="radioMNCCompleto" value="#{msg['asignacion.mnc.completos']}" />
+		            </h:panelGroup>
+		            <h:panelGroup>
+		            	<p:radioButton id="radioMNCIncompleto" for="RD_tipoMNC" itemIndex="1"/>
+		            	<h:outputLabel for="radioMNCIncompleto" value="#{msg['asignacion.mnc.incompletos']}" />
+		            </h:panelGroup>  
+		        </p:panelGrid>
+			    
+			    <!-- Combo de MNC -->
+				<p:outputLabel id="label_mnc" value="#{msg['asignacion.mnc']}"/>
+				<p:selectOneMenu
+					id="SEL_MNC" 
+					value="#{cc.attrs.nameBean.mncSeleccionado}" 
+					converter="#{mncconverter}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.mncdeshabilitado}">
+					
+					<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}"/>
+					<f:selectItems 
+						value="#{cc.attrs.nameBean.listaMNC}" 
+						var="mncsel"
+						itemLabel="#{mncsel.id.idMNC} - #{mncsel.estatusDescripcionMNC}"
+						itemValue="#{mncsel}">
+					</f:selectItems>
+					
+					<p:ajax 
+						event="change" listener="#{cc.attrs.nameBean.seleccionMNC}"
+						update="MSG_AnalisisAsignacion MNCFieldset">
+					</p:ajax>
+
+				</p:selectOneMenu>
+				
+			</h:panelGrid>
+			
+			<h:panelGrid id="PNL_MSINAdicionales" columns="8" style="margin-top: 15px;">
+			
+				<!-- Boolean boton MSIN Adicionales -->
+				<p:outputLabel for="CHK_MSINAdicional" value="#{msg['asignacion.mnc.msinadicionales']}"/>
+				<p:selectBooleanButton
+					id="CHK_MSINAdicional" 
+					onLabel="#{msg['confirmacion.aceptar']}" onIcon="ui-icon-check" 
+					offLabel="#{msg['confirmacion.rechazar']}" offIcon="ui-icon-close"
+					value="#{cc.attrs.nameBean.usarMSINAdicional}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.msinAdicionalDeshabilitado}" style="margin-right: 53px;">
+
+				</p:selectBooleanButton>
+				
+				<!-- Input MSIN Utilizados -->
+				<p:outputLabel for="TXT_MSIN_Utilizados" value="#{msg['asignacion.mnc.msinutilizados']}"/>
+				<p:inputNumber 
+					id="TXT_MSIN_Utilizados"
+					value = "#{cc.attrs.nameBean.msinUtilizados}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.msinUtilizadosDeshabilitados}"
+					thousandSeparator=","
+					maxValue="999999999"
+					decimalPlaces="0"
+					style="margin-right: 40px;"/>
+
+				<!-- Input MSIN No utilizados -->
+				<p:outputLabel for="TXT_MSIN_NoUtilizados" value="#{msg['asignacion.mnc.msinnoutilizados']}"/>
+				<p:inputNumber 
+					id="TXT_MSIN_NoUtilizados"
+					value = "#{cc.attrs.nameBean.msinNoUtilizados}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.msinNoUtilizadosDeshabilitado}"
+					thousandSeparator=","
+					maxValue="999999999"
+					decimalPlaces="0"
+					style="margin-right: 40px;"/>
+
+				<!-- Input % MSIN utilizados -->
+				<p:outputLabel for="TXT_MSIN_PorcentajeUtilizados" value="#{msg['asignacion.mnc.porcentajemsinutlizados']}"/>
+				<p:inputNumber 
+					id="TXT_MSIN_PorcentajeUtilizados"
+					value = "#{cc.attrs.nameBean.msinPorcentajeUtilizados}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.msinPorcentajeUtilizadosDeshabilitados}"
+					symbol="%"
+					symbolPosition="s"
+					decimalPlaces="0"
+					maxValue="99"
+					size="10"
+					style="margin-right: 40px;"/>
+
+			</h:panelGrid>
+
+			<h:panelGrid id="PNL_MSINCompletos" columns="8" style="margin-top: 15px;">
+			
+				
+				<p:outputLabel for="CHK_MSINCompletos" value="#{msg['asignacion.mnc.msincompletos']}"/>
+				<p:selectBooleanButton
+					id="CHK_MSINCompletos" 
+					onLabel="#{msg['confirmacion.aceptar']}" onIcon="ui-icon-check" 
+					offLabel="#{msg['confirmacion.rechazar']}" offIcon="ui-icon-close"
+					value="#{cc.attrs.nameBean.usarMSINCompletos}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.msinCompletosDeshabilitado}" style="margin-right: 56px;">
+
+					<p:ajax event="change" update="MSG_AnalisisAsignacion PNL_MSINCompletos"
+							listener="#{cc.attrs.nameBean.selccionMSINCompletos}" />
+
+				</p:selectBooleanButton>
+
+				<!-- Input Cantidad de MSIN -->
+				<p:outputLabel for="TXT_MSIN_CantidadVE" value="#{msg['asignacion.mnc.msincantidad']}"/>
+				<p:inputNumber 
+					id="TXT_MSIN_CantidadVE" widgetVar="TXT_MSIN_CantidadVE"
+					value = "#{cc.attrs.nameBean.msinCantidad}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.msinCantidadDeshabilitado}"
+					thousandSeparator=","
+					maxValue="999999999"
+					decimalPlaces="0"
+					style="margin-right: 40px;"/>
+					
+					
+				<!-- Boton de sugerir -->
+				<p:commandButton 
+					id="BTN_sugerir"
+					value="#{msg['asignacion.mnc.sugerir']}"
+					style="height:30px; width:82px; margin-left:20px;"
+					action="#{cc.attrs.nameBean.generarSugerenciasCantidadMSIN}"
+					onsuccess="PF('sugerirCantidad').show()"
+					process="@this"
+					update="TBL_sugerencias"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado or cc.attrs.nameBean.msinCantidadDeshabilitado}">
+				</p:commandButton>
+
+			</h:panelGrid>
+			
+		</p:fieldset>
+		
+		<p:panelGrid style="display:block;">
+			<p:commandButton value="#{msg['manual.codigos.agregar']}"
+				style="height:30px; width:82px;"
+				action="#{cc.attrs.nameBean.agregarMNC}"
+				update="MSG_AnalisisAsignacion MNCFieldset TBL_MNCSolicitado"
+				process="@this MNCFieldset">
+			</p:commandButton>
+			<p:commandButton value="#{msg['consultar.Limpiar']}"
+				style="height:30px; width:82px; margin-right:20px;"
+				action="#{cc.attrs.nameBean.limpiar}"
+				update="MNCFieldset"
+				process="@this">
+				<p:resetInput target="MNCFieldset" />
+			</p:commandButton>
+		</p:panelGrid>
+		
+		<p:fieldset legend="#{msg['asignacion.mnc.mncsolicitado']}">
+			
+			<!-- Tabla de MNC Solicitados (antes del resumen) -->
+			<p:dataTable id="TBL_MNCSolicitado" 
+						value="#{cc.attrs.nameBean.listaPreseleccionCodigosAsignados}"
+						var="mncSolicitado" widgetVar="tabla"
+						resizableColumns="true"
+						emptyMessage="#{msg['buscador.noresultados']}">
+
+				<p:column headerText="#{msg['asignacion.mnc.operacion']}" width="80" 
+						  style="text-align:center;">
+				
+					<p:commandButton
+						title="#{msg.eliminar}" 
+						icon="ui-icon-circle-close"
+						update="TBL_MNCSolicitado"
+						action="#{cc.attrs.nameBean.eliminarRegistroPreseleccion}">
+						
+						<f:setPropertyActionListener 
+							value="#{mncSolicitado}" 
+							target="#{cc.attrs.nameBean.codigoAsignadoEliminar}" >
+						</f:setPropertyActionListener>
+						
+					</p:commandButton>
+					
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.pstsolicitante']}" style="text-align:center;">
+					<h:outputText value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.nombre}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.estructura']}" style="text-align:center;">
+					<h:outputText value="#{mncSolicitado.mnc.estructuraMNC.descripcion}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc']}" style="text-align:center;">
+					<h:outputText value="#{mncSolicitado.mnc.id.idMNC}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.cantidadmsin']}" style="text-align:center;">
+					<p:inputNumber value="#{mncSolicitado.msinCantidad}" 
+								   decimalPlaces="0" styleClass="classNumberColumn" readonly="true"/>
+				</p:column>
+				
+				<p:column headerText="#{msg['asignacion.mnc.rangomsin']}" style="text-align:center;">
+					<h:outputText value="#{mncSolicitado.msinInicio}" />
+					<h:outputText value=" - " />
+					<h:outputText value="#{mncSolicitado.msinFin}" />
+				</p:column>
+
+			</p:dataTable>
+
+		</p:fieldset>
+
+		<p:panelGrid style="display:block;">
+			<p:commandButton value="#{msg['manual.codigos.agregar']}"
+				action="#{cc.attrs.nameBean.agregarAsignacionCodigoAsignadoMNC}"
+				update="TBL_MNCResumen TBL_MNCSolicitado btnAplicarAsignacion btnSalvar"
+				style="height:30px; width:82px;">
+			</p:commandButton>
+		</p:panelGrid>
+
+		<p:panelGrid style="display:block;" >
+
+			<!-- Boton oficios -->
+			<p:commandButton value="#{msg['oficios.Generacion']}"
+				id="btn_oficios" process="@this"
+				icon="ui-icon-document"
+				disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+				action="#{cc.attrs.nameBean.generaOficio}"
+				style="height:43px; width:110px; margin-top: 10px;">
+			</p:commandButton>
+
+			<!-- Boton generar analisis -->
+			<p:commandButton value="#{msg['asignacion.mnc.generaranalisis']}"
+				id="btn_analisis"
+				ajax="false"
+				icon="ui-icon-document"
+				style="height:43px; width:110px;"
+				onclick="PrimeFaces.monitorDownload(showStatus, hideStatus)">
+				
+				<p:fileDownload value="#{cc.attrs.nameBean.reporteAnalisisAsignacionMNC}" />
+
+			</p:commandButton>
+
+			<!-- Boton reporte de utilizacion -->
+			<p:commandButton value="#{msg['asignacion.mnc.reporteutilizacion']}"
+				id="btn_reportes" process="@this"
+				icon="ui-icon-document"
+				disabled="true"
+				style="height:43px; width:110px;">
+			</p:commandButton>
+
+		</p:panelGrid>
+
+		<p:fieldset legend="#{msg['asignacion.mnc.resumen']}">
+
+			<!-- Tabla de MNC RESUMEN -->
+			<p:dataTable id="TBL_MNCResumen"
+						value="#{cc.attrs.nameBean.listaResumenCodigosAsignados}"
+						var="mncResumen" widgetVar="TBL_MNCResumen"
+						scrollable="true"
+						emptyMessage="#{msg['buscador.noresultados']}" tableStyleClass="classTable">
+				
+				<p:column headerText="#{msg['asignacion.mnc.operacion']}" style="text-align:center;" width="60">
+					<p:commandButton
+						title="#{msg.eliminar}"
+						icon="ui-icon-circle-close"
+						update="TBL_MNCResumen"
+						onclick="PF('DLG_EliminarMNC').show()"
+						disabled="#{(!cc.attrs.nameBean.tabHabilitado or mncResumen.estatus.codigo != 'P')}">
+						
+						<f:setPropertyActionListener 
+							value="#{mncResumen}" 
+							target="#{cc.attrs.nameBean.codigoAsignadoEliminar}" >
+						</f:setPropertyActionListener>
+						
+					</p:commandButton>
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.indicador']}" style="text-align:center;" width="100">
+					<h:outputText value="#{mncResumen.mnc.id.idMCC}" />
+				</p:column>
+				
+				<p:column headerText="#{msg['asignacion.mnc']}" style="text-align:center; width: 60px;" width="50">
+					<h:outputText value="#{mncResumen.mnc.id.idMNC}" />
+				</p:column>
+				
+				<p:column headerText="#{msg['asignacion.mnc.cantidadmsin']}" style="text-align:center;">
+					<p:inputNumber value="#{mncResumen.msinCantidad}" 
+								   decimalPlaces="0" styleClass="classNumberColumn" readonly="true"/>
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.rangomsin']}" style="text-align:center;" width="150">
+					<h:outputText value="#{mncResumen.msinInicio}" />
+					<h:outputText value=" - " />
+					<h:outputText value="#{mncResumen.msinFin}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.pst']}" style="text-align:center;" width="210" >
+					<h:outputText value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.nombre}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.idoida']}" style="text-align:center;">
+					<h:outputText value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ido}" />
+					<h:outputText value="#{cc.attrs.nameBean.solicitud.proveedorSolicitante.ida}" />
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.fechaasignacion']}" style="text-align:center;" width="120" >
+					<h:outputText value="#{mncResumen.fechaAsignacion}" >
+						 <f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p:column>
+
+				<p:column headerText="#{msg['asignacion.mnc.estatus']}" style="text-align:center;">
+					<h:outputText value="#{mncResumen.estatus.descripcion}" />
+				</p:column>
+			</p:dataTable>
+
+		</p:fieldset>
+
+		<p:panel styleClass="botonera alaDcha">
+			<p:commandButton 
+				id="btnSalvar" 
+				value="#{msg['manual.generales.btn.guardar']}"
+				icon="ui-icon-disk" 
+				action="#{cc.attrs.nameBean.guardarCambiosManual}"
+				update="MSG_AnalisisAsignacion TBL_MNCResumen"
+				process="@this TBL_MNCResumen"
+				style="height:30px;  width:96px"
+				disabled="#{(!cc.attrs.nameBean.tabHabilitado or !cc.attrs.nameBean.salvarHabilitado)}">
+			</p:commandButton>
+			
+			<p:commandButton 
+				id="btnAplicarAsignacion" 
+				value="#{msg['asignacion.mnc.aplicarasignacion']}"
+				icon="ui-icon-check"
+				action="#{cc.attrs.nameBean.asignarCodigos}"
+				update="MSG_AnalisisAsignacion TBL_MNCResumen"
+				process="@this TBL_MNCResumen"
+				style="height:30px; margin-left: 10px;"
+				disabled="#{(!cc.attrs.nameBean.tabHabilitado or !cc.attrs.nameBean.salvarHabilitado)}">
+			</p:commandButton>
+		</p:panel>
+
+		<!-- Dialogo eliminación -->
+		<p:confirmDialog 
+			id="DLG_EliminarMNC" widgetVar="DLG_EliminarMNC"
+			global="false" closeOnEscape="true" closable="false"
+			message="#{msg['eliminar.registro.confirmar']}"
+			header="#{msg['eliminar.registro']}"
+			severity="alert" appendTo="@(body)">
+			<p:commandButton
+				value="Sí" icon="ui-icon-check"
+				oncomplete="PF('DLG_EliminarMNC').hide();"
+				style="height:30px; width:82px">
+				<p:ajax
+					event="click" global="false"
+					listener="#{cc.attrs.nameBean.eliminarAsignacion}"
+					update="TBL_MNCResumen MSG_AnalisisAsignacion btnSalvar btnAplicarAsignacion">
+				</p:ajax>
+			</p:commandButton>
+			<p:commandButton
+				type="button" value="No" icon="ui-icon-close"
+				onclick="PF('DLG_EliminarMNC').hide();"
+				style="height:30px; width:82px">
+			</p:commandButton>
+		</p:confirmDialog>
+		
+		<!-- Dialogo sugerencia -->
+		<p:dialog id="sugerirCantidad" widgetVar="sugerirCantidad"
+			header="SUGERENCIAS" appendTo="@(body)" modal="true" resizable="false"
+			width="550">
+			
+			<p:dataTable id="TBL_sugerencias" var="sugerenciaMSIN"
+				value="#{cc.attrs.nameBean.listaSugerenciasCantidadesMSIN}"
+				emptyMessage="#{msg['buscador.noresultados']}"	
+				selectionMode="single"
+				selection="#{cc.attrs.nameBean.sugerenciaSeleccionada}"
+				rowKey="#{sugerenciaMSIN.id}" lazy="true">
+				
+				<p:ajax event="rowSelect"
+					listener="#{cc.attrs.nameBean.cargarCantidadMSINSugerida}"
+					oncomplete="PF('sugerirCantidad').hide()"
+					update=":FORM_SolicitudAsignacionMNC:TAB_Analisis_AsigMNCVE:TXT_MSIN_CantidadVE"/>
+				
+				<p:column headerText="#{msg['asignacion.mnc.sugerir.descripcion']}" style="text-align:center;">
+					<h:outputText value="#{sugerenciaMSIN.descripcion}" />
+				</p:column>
+				<p:column headerText="#{msg['asignacion.mnc.sugerir.cantidadmsin']}" style="text-align:center;">
+					<p:inputNumber value="#{sugerenciaMSIN.cantidadMSIN}" 
+								   decimalPlaces="0" styleClass="classNumberColumn" readonly="true"/>
+				</p:column>
+			
+			</p:dataTable>
+
+		</p:dialog>
+
+	</composite:implementation>
+</html>

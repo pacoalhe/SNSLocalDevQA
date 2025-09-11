@@ -1,0 +1,670 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:h="http://java.sun.com/jsf/html"
+	  xmlns:f="http://java.sun.com/jsf/core"
+	  xmlns:p="http://primefaces.org/ui"
+	  xmlns:ui="http://java.sun.com/jsf/facelets"
+	  xmlns:sns="http://java.sun.com/jsf/composite/xhtml"
+	  xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+<ui:composition template="/WEB-INF/templates/plantilla3.xhtml">
+	<ui:define name="centro">
+		<br />
+		<br />
+
+		<p:fieldset legend="#{msg['automatica.consultaTramite']}">
+
+			<p:messages id="MSG_Consultatramite" showDetail="false"
+				showSummary="true" autoUpdate="false" closable="true" escape="false"
+				showIcon="false" />
+
+			<h:form id="FRM_Consultatramite">
+
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['buscador.tramites']}</legend>
+
+					<h:panelGrid id="PNL_ConsultarTramites" columns="8" cellpadding="3"
+						cellspacing="3">
+
+						<h:outputLabel for="selestado" value="#{msg['consultar.EstatusTramite']}" />
+						<p:selectOneMenu
+								id="selestado" style="width:150px;"
+								value="#{consultaTramitesBean.dataFiltros.estadoSeleccionado}"
+								converter="#{estatusSolicitudConverter}">
+							<f:selectItem itemLabel="Seleccionar"/>
+							<f:selectItems
+									value="#{consultaTramitesBean.listaEstados}"
+									var="estados1"
+									itemLabel="#{estados1.descripcion}"
+									itemValue="#{estados1}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<p:outputLabel for="Selpst_carga" value="PST" />
+						<p:selectOneMenu id="Selpst_carga" autoWidth="false"
+							value="#{consultaTramitesBean.dataFiltros.provSeleccionado}"
+							converter="#{proveedorAutoConverter}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultaTramitesBean.dataFiltros.listProveedores}"
+								var="provAuto" itemLabel="#{provAuto.nombre}"
+								itemValue="#{provAuto}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<p:outputLabel for="TipoSols_carga" value="#{msg['consultar.tipoTramite']}" />
+						<p:selectOneMenu id="TipoSols_carga" autoWidth="false"
+							value="#{consultaTramitesBean.dataFiltros.tipoSolicitud}"
+							converter="#{tipoSolicitudAutoConverter}">
+							<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+							<f:selectItems
+								value="#{consultaTramitesBean.dataFiltros.listTipoSolicitudes}"
+								var="tipoSolAuto" itemLabel="#{tipoSolAuto.descripcion}"
+								itemValue="#{tipoSolAuto}">
+							</f:selectItems>
+						</p:selectOneMenu>
+
+						<h:outputLabel for="fsolicitud_inicio" value="#{msg['consultar.fecha_solicitud_desde']}"/>
+						<p:calendar
+								id="fsolicitud_inicio" required="false" locale="mx_MX"
+								value="#{consultaTramitesBean.dataFiltros.numIniciofchSolicitud}"
+								pattern="dd/MM/yyyy" mask="true" style="width:150px"
+								label="#{msg['consultar.Inicio_solicitud']}"
+								navigator="true" yearRange="1995:c+10" >
+							<p:ajax event="dateSelect" update="fsolicitud_final" global="false"/>
+						</p:calendar>
+
+						<h:outputLabel for="fsolicitud_final" value="#{msg['consultar.fecha_solicitud_hasta']}" />
+						<p:calendar
+								id="fsolicitud_final" required="false" locale="mx_MX"
+								value="#{consultaTramitesBean.dataFiltros.numFinalfchSolicitud}"
+								pattern="dd/MM/yyyy" mask="true"  style="width:150px"
+								label="#{msg['consultar.Final_solicitud']}"
+								disabled="#{consultaTramitesBean.dataFiltros.numIniciofchSolicitud == null}"
+								navigator="true" yearRange="1995:c+10">
+							<p:ajax event="change" global="false"/>
+							<p:ajax event="dateSelect" global="false"/>
+						</p:calendar>
+
+						<h:outputLabel>FolioVE</h:outputLabel>
+						<p:inputText value="#{consultaTramitesBean.dataFiltros.idfolioVE}"
+							required="false" type="number" />
+
+					</h:panelGrid>
+				</fieldset>
+
+				<h:panelGroup
+					style="margin: 35px auto; display:block; text-align:center;">
+					<p:commandButton value="#{msg['consultar.Buscar']}"
+						actionListener="#{consultaTramitesBean.realizarConsultaTramite}"
+						update="MSG_Consultatramite TBLGN_consultatramite"
+						style="height:30px; width:82px;">
+					</p:commandButton>
+					<p:commandButton value="#{msg['consultar.Limpiar']}"
+						actionListener="#{consultaTramitesBean.limpiarBusqueda}"
+						update="MSG_Consultatramite FRM_Consultatramite:PNL_ConsultarTramites"
+						style="height:30px; width:82px;margin-right:20px;" process="@this">
+						<p:resetInput target="PNL_ConsultarTramites" />
+					</p:commandButton>
+
+				</h:panelGroup>
+				<p:separator />
+
+				<fieldset
+					class="ui-fieldset ui-widget ui-widget-content ui-corner-all">
+					<legend class="ui-fieldset-legend ui-corner-all ui-state-default">#{msg['automatica.Tramites']}</legend>
+
+
+					<h:panelGrid id="PNL_resumen_consultatramite" columns="1"
+						style="margin-bottom:20px" cellpadding="3">
+
+						<p:dataTable id="TBLGN_consultatramite" var="carga"
+							widgetVar="cargaTable"
+							value="#{consultaTramitesBean.listArchivos}" lazy="true"
+							paginator="true" paginatorPosition="bottom"
+							rows="#{consultaTramitesBean.cantidadPaginas}"
+							resizableColumns="true"
+							emptyMessage="#{msg['buscador.noresultados']}">
+
+							<p:column headerText="#{msg['semaforo.consultarSemaforo']}" width="80" resizable="true"
+									  style="text-align:center; font-size:12px; text-overflow:ellipsis; font-family: 'fuente1'">
+								<p:graphicImage url="#{carga.solicitud.calculoSolicitudSemaforo.rutaImagenBandColor}"
+												style="height: 16px; width: 16px; display: block; margin: 0px auto;"
+												rendered="#{not empty carga.solicitud.calculoSolicitudSemaforo.rutaImagenBandColor}">
+								</p:graphicImage>
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.Consecutivo']}" width="10%"
+								style="text-align:center;">
+								<h:outputText value="#{carga.solicitud.id}" />
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.PST']}" width="25%" style="text-align:center;">
+								<h:outputText
+									value="#{carga.solicitud.proveedorSolicitante.nombre}" />
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.tipoTramite']}" width="20%"
+								style="text-align:center;">
+								<h:outputText
+									value="#{carga.solicitud.tipoSolicitud.descripcion}" />
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.Fecha_solicitud']}" width="15%"
+								style="text-align:center;">
+								<h:outputText value="#{carga.fechaRegistro}">
+									<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+								</h:outputText>
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.FolioVE']}" width="12%"
+								style="text-align:center;">
+								<h:outputText value="#{carga.solicitud.idTramiteControl}" />
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.EstatusCarga']}" width="12%"
+								style="text-align:center;">
+								<h:outputText value="#{carga.estatusCarga.estatus}" />
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.EstatusTramite']}" width="12%"
+								style="text-align:center;">
+								<h:outputText
+									value="#{carga.solicitud.estadoSolicitud.descripcion}" />
+							</p:column>
+
+							<p:column headerText="#{msg['consultar.Operaciones']}"
+								width="10%" style="text-align:center;">
+
+								<p:commandButton title="Ver detalles" icon="ui-icon-search"
+									action="#{consultaTramitesBean.verTramite(carga.idArchivo)}"
+									update="modalVerTramite"
+									disabled="#{carga.estatusCarga.estatus == 'Cancelada'}"
+									oncomplete="PF('modalVerTramite').show();">
+								</p:commandButton>
+
+								<p:commandButton title="#{msg['consultas.generales.cancelar']}"
+									icon="ui-icon-circle-close"
+									disabled="#{carga.estatusCarga.estatus == 'Cancelada'}"
+									action="#{consultaTramitesBean.cancelTramite(carga.idArchivo)}"
+									update="DLG_eliminar" oncomplete="PF('DLG_eliminar').show();"
+									global="false">
+								</p:commandButton>
+
+								<p:commandButton title="#{msg['consultas.generales.cambiar']}"
+												 icon="ui-icon-refresh"
+												 disabled="#{consultaTramitesBean.cambioEstatusDisable(carga)}"
+												 update="modalCambiarEstatus"
+												 oncomplete="PF('modalCambiarEstatus').show();"
+												 global="false"
+												 action="#{consultaTramitesBean.cargarEstatus(carga)}"
+												 >
+									<f:setPropertyActionListener value="#{carga}"
+																 target="#{consultaTramitesBean.registroSeleccionado}">
+									</f:setPropertyActionListener>
+								</p:commandButton>
+							</p:column>
+
+						</p:dataTable>
+					</h:panelGrid>
+				</fieldset>
+			</h:form>
+
+			<p:dialog header="#{msg['consultar.verContenidoTramite']}" id="modalVerTramite"
+				widgetVar="modalVerTramite" modal="true" closeOnEscape="true"
+				resizable="false" appendTo="@(body)" width="98%" height="500">
+
+				<p:separator />
+				<p:messages id="MSG_VerConsultatramite" showDetail="false"
+					showSummary="true" autoUpdate="false" closable="true"
+					escape="false" showIcon="false" />
+
+				<h:panelGrid id="PNL_verconsultatramite" columns="1" layout="grid"
+					styleClass="showcase-text-align-center"
+					style="width: 100%; text-align:center;">
+
+					<p:row>
+						<p:outputLabel for="consecutivo" value="Consecutivo:" />
+						<p:spacer width="10" height="10" />
+						<p:inputText id="consecutivo" disabled="true"
+							value="#{consultaTramitesBean.cargaAutoSeleccionada.solicitud.id}" />
+
+						<p:spacer width="10" height="10" />
+						<p:outputLabel for="folioVE" value="Folio VE: " />
+						<p:spacer width="10" height="10" />
+						<p:inputText id="folioVE" disabled="true"
+							value="#{consultaTramitesBean.cargaAutoSeleccionada.solicitud.idTramiteControl}" />
+
+						<p:spacer width="10" height="10" />
+						<p:outputLabel for="fechaSol" value="Fecha Solicitud: " />
+						<p:spacer width="10" height="10" />
+						<p:inputText id="fechaSol" disabled="true"
+							value="#{consultaTramitesBean.cargaAutoSeleccionada.solicitud.fechaSolicitud}">
+							<f:convertDateTime pattern="dd/MM/yyyy" />
+						</p:inputText>
+					</p:row>
+					<br />
+
+					<p:row>
+						<p:outputLabel for="pst" value="PST:" />
+						<p:spacer width="10" height="10" />
+						<p:inputText id="pst" disabled="true" size="50"
+							value="#{consultaTramitesBean.cargaAutoSeleccionada.solicitud.proveedorSolicitante.nombre}" />
+
+						<p:spacer width="10" height="10" />
+						<p:outputLabel for="edoSol" value="Estatus de Solicitud: " />
+						<p:spacer width="10" height="10" />
+						<p:inputText id="edoSol" disabled="true"
+							value="#{consultaTramitesBean.cargaAutoSeleccionada.solicitud.estadoSolicitud.descripcion}" />
+					</p:row>
+					<br />
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='1'}">
+
+						<h:panelGrid id="PNL_tablaH3107" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3107.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='2'}">
+								 
+						<h:panelGrid id="PNL_tablaH3108" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3108.xhtml">
+							</ui:include>
+						</h:panelGrid>
+					
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='4'}">
+
+						<h:panelGrid id="PNL_tablaH3109" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3109.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='3'}">
+
+						<h:panelGrid id="PNL_tablaH3110" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3110.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='20'}">
+
+						<h:panelGrid id="PNL_tablaH3112" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3112.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='7'}">
+
+						<h:panelGrid id="PNL_tablaH3113" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3113.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='21'}">
+					
+						<h:panelGrid id="PNL_tablaH3114" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3114.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+					
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='8' and consultaTramitesBean.cargaAutoSeleccionada.estatusCarga.id != 3}">
+					
+						<h:panelGrid id="PNL_tablaH3115" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3115.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<!--  <c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='15' and consultaTramitesBean.cargaAutoSeleccionada.estatusCarga.id != 3}">
+					
+						<h:panelGrid id="PNL_tablaH3115" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3130.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>-->
+					
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='22'}">
+
+						<h:panelGrid id="PNL_tablaH3116" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3116.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+					
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='9'}">
+
+						<h:panelGrid id="PNL_tablaH3117" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3117.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='24'}">
+
+						<h:panelGrid id="PNL_tablaH3119" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3119.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='27'}">
+
+						<h:panelGrid id="PNL_tablaH3122" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3122.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+					
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='26'}">
+
+						<h:panelGrid id="PNL_tablaH3121" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3121.xhtml">
+							</ui:include>
+						</h:panelGrid>
+
+					</c:if>
+					
+
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='30'}">
+								 
+						<h:panelGrid id="PNL_tablaH3125" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3125.xhtml">
+							</ui:include>
+						</h:panelGrid>
+					
+					</c:if>
+					
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='11'}">
+								 
+						<h:panelGrid id="PNL_tablaH3126" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3126.xhtml">
+							</ui:include>
+						</h:panelGrid>
+					
+					</c:if>
+					
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='14'}">
+						
+						<h:panelGrid id="PNL_tablaH3129" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3129.xhtml">
+							</ui:include>
+						</h:panelGrid>
+					
+					</c:if>
+					
+				    <c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='16'}">
+								 
+						<h:panelGrid id="PNL_tablaH3131" columns="1" layout="grid">
+							<ui:include
+								src="/carga-automatica/tablasTramites/tablaH3131.xhtml">
+							</ui:include>
+						</h:panelGrid>
+					
+					</c:if>
+					
+					<c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='13'}">
+                        
+                        <h:panelGrid id="CPSN_tablaH3128" columns="1" layout="grid">
+                            <ui:include
+                                src="/carga-automatica/tablasTramites/tablaH3128.xhtml">
+                            </ui:include>
+                        </h:panelGrid>
+                    
+                    </c:if>
+                    
+                    <c:if test="${consultaTramitesBean.cargaAutoSeleccionada.solicitud.tipoSolicitud.cdg =='19'}">
+                        
+                        <h:panelGrid id="CPSN_tablaH3111" columns="1" layout="grid">
+                            <ui:include
+                                src="/carga-automatica/tablasTramites/tablaH3111.xhtml">
+                            </ui:include>
+                        </h:panelGrid>
+                    
+                    </c:if>
+					
+					<p:separator />
+				</h:panelGrid>
+				<br />
+
+				<h:panelGrid id="PNG_verconsultaErrores"
+					rendered="#{!empty consultaTramitesBean.dataVerTramite.listArchivosErrores}"
+					columns="1" layout="grid" styleClass="showcase-text-align-center"
+					style="width: 100%; text-align:center;">
+
+					<p:dataTable id="TBLGN_verconsultaErrores" var="derror"
+						widgetVar="tablaErrores"
+						value="#{consultaTramitesBean.dataVerTramite.listArchivosErrores}"
+						paginator="true" paginatorPosition="bottom"
+						rows="#{consultaTramitesBean.cantidadPaginas}"
+						resizableColumns="true" reflow="true"
+						emptyMessage="Sin errores en el archivo de carga...">
+						<f:facet name="header">
+							<p:outputLabel value="#{msg['automatica.Errores']}"
+								style="background: none;"
+								styleClass="text-title-table ui-datatable-header ui-widget-header ui-corner-top" />
+							<p:graphicImage style="background:#7ac142;"
+								value="/img/ico-excel.png" />
+						</f:facet>
+						<p:column headerText="Error"
+							style="text-align: left; text-align:center; width:30%">
+							<h:outputText value="#{derror.error}" />
+						</p:column>
+						<p:column headerText="#{msg['automatica.Tabla.Descripcion']}"
+							style="text-align: left;  text-align:center; width:60%">
+							<h:outputText value="#{derror.descripcion}" />
+						</p:column>
+
+					</p:dataTable>
+				</h:panelGrid>
+
+				<h:panelGrid id="PNG_vercomentarios"
+					rendered="#{consultaTramitesBean.cargaAutoSeleccionada.comentarios != null}">
+					<h:outputLabel>Comentarios: </h:outputLabel>
+					<p:inputTextarea rows="5" cols="100" disabled="true"
+						value="#{consultaTramitesBean.cargaAutoSeleccionada.comentarios}"
+						autoResize="false" />
+				</h:panelGrid>
+				<p:separator
+					rendered="#{consultaTramitesBean.cargaAutoSeleccionada.comentarios != null}" />
+
+				<h:panelGroup
+					style="margin: 35px auto; display:block; text-align:center;">
+					<p:commandButton value="Generar oficio"
+						actionListener="#{consultaTramitesBean.generarOficioTramite}"
+						disabled="#{empty consultaTramitesBean.dataVerTramite.listArchivosErrores 
+						|| consultaTramitesBean.cargaAutoSeleccionada.estatusCarga.estatus == 'Cancelada'}"
+						oncomplete="PF('modalOficioErroresTramite').show();"
+						style="height:30px; width:120px;">
+					</p:commandButton>
+					<p:commandButton value="Continuar tramite"
+						actionListener="#{consultaTramitesBean.continuarTramite}"
+						disabled="#{!empty consultaTramitesBean.dataVerTramite.listArchivosErrores}"
+						style="height:30px; width:140px;margin-right:20px;">
+					</p:commandButton>
+				</h:panelGroup>
+
+			</p:dialog>
+
+			<!--Modal para cambiar el estatus -->
+			<p:dialog id="modalCambiarEstatus" widgetVar="modalCambiarEstatus" modal="true"
+			closeOnEscape="true" resizable="false" appendTo="@(body)" header="#{msg['consultas.generales.cambiar']}"
+			width="20%">
+				<p:separator/>
+
+				<h:form id="FRM_cambiarEstatus" >
+					<p:messages id="messages" />
+					<h:panelGrid id="PNL_cambiarEstaus" columns="1" layout="grid" style="display: flex;flex-direction: column; align-items: center">
+						<p:selectOneRadio
+								id="cambioEstatusOption" layout="pageDirection"
+								required="true"
+								requiredMessage="El campo estatus es requerido"
+								value="#{consultaTramitesBean.estatusApply}">
+							<f:selectItem itemLabel="#{msg['consultas.cambioEstatus.optionOne']}" itemValue="E" itemDisabled="#{consultaTramitesBean.isTramiteDisable()}" />
+							<f:selectItem itemLabel="#{msg['consultas.cambioEstatus.optionTwo']}" itemValue="R" itemDisabled="#{consultaTramitesBean.isProrrogaDisable()}"/>
+							<f:selectItem itemLabel="#{msg['consultas.cambioEstatus.optionThree']}" itemValue="D" itemDisabled="#{consultaTramitesBean.isDesistidoDisable()}"/>
+						</p:selectOneRadio>
+					</h:panelGrid>
+					<p:separator/>
+					<div class="ui-grid">
+						<div class="ui-grid-row">
+							<div class="ui-grid-col-1">
+								<br></br>
+							</div>
+							<div class="ui-grid-col-5">
+								<p:commandButton value="#{msg['btn.aceptar.confirmar.generar.oficio']}" icon="ui-icon-check"
+												 update=":FRM_cambiarEstatus:messages"
+												 onclick="PF('DLG_confirmarCambioEstatus').show();">
+								</p:commandButton>
+							</div>
+							<div class="ui-grid-col-5">
+								<p:commandButton type="button" value="#{msg['btn.cancelar.confimar.generar.oficio']}" icon="ui-icon-close"
+												 style="background: #D4D4D4;"
+												 actionListener="#{consultaTramitesBean.setEstatusApply(null)}"
+												 onclick="PF('modalCambiarEstatus').hide();">
+									<p:resetInput target="cambioEstatusOption" />
+								</p:commandButton>
+							</div>
+						</div>
+					</div>
+				</h:form>
+			</p:dialog>
+			<!-- Modal para confirmar el cambio de estatus del tramite-->
+			<p:confirmDialog
+					id="DLG_confirmarCambioEstatus" widgetVar="DLG_confirmarCambioEstatus"
+					global="false" closeOnEscape="true" closable="false"
+					message="#{msg['consultas.cambioEstatus.msg']}"
+					header="#{msg['consultas.generales.cambiar']}"
+					severity="alert" appendTo="@(body)" >
+				<p:commandButton
+						value="#{msg['btn.aceptar.confirmar.generar.oficio']}" icon="ui-icon-check"
+						oncomplete="PF('DLG_confirmarCambioEstatus').hide();PF('modalCambiarEstatus').hide();"
+						action="#{consultaTramitesBean.cambiarEstatus}"
+						update="MSG_Consultatramite FRM_Consultatramite"
+						style="height:30px; width:100px">
+				</p:commandButton>
+				<p:commandButton
+						type="button" value="#{msg['btn.cancelar.confimar.generar.oficio']}" icon="ui-icon-close"
+						onclick="PF('DLG_confirmarCambioEstatus').hide();"
+						style="height:30px; width:100px">
+				</p:commandButton>
+			</p:confirmDialog>
+			<!-- Modal para eliminar la carga del tramite -->
+			<p:dialog id="DLG_eliminar" widgetVar="DLG_eliminar" modal="true"
+				closeOnEscape="true" closable="false" resizable="false"
+				header="#{msg['cancelar.registro']}" severity="alert"
+				appendTo="@(body)" width="250" height="50">
+
+				<h:form id="FRM_eliminarTramiteDLG">
+
+					<p:separator style="border-color:#7AC142;" />
+					<div class="ui-grid">
+						<div class="ui-grid-row">
+							<div class="ui-grid-col-1">
+								<br></br>
+							</div>
+							<div class="ui-grid-col-5">
+								<p:commandButton value="#{msg['confirmacion.aceptar']}" icon="ui-icon-check"
+									oncomplete="PF('DLG_eliminar').hide();">
+									<p:ajax event="click"
+										listener="#{consultaTramitesBean.cancelarTramite}"
+										update="MSG_Consultatramite FRM_Consultatramite"
+										oncomplete="PF('modalOficioCancelTramite').show();">
+									</p:ajax>
+								</p:commandButton>
+							</div>
+							<div class="ui-grid-col-5">
+								<p:commandButton type="button" value="#{msg['confirmacion.rechazar']}" icon="ui-icon-close"
+									style="background: #D4D4D4;"
+									onclick="PF('DLG_eliminar').hide();">
+								</p:commandButton>
+							</div>
+						</div>
+					</div>
+				</h:form>
+
+			</p:dialog>
+
+			<!-- Modal para generar oficio al eliminar la carga del tramite -->
+			<p:dialog header="Generar oficio de cancelacion del tramite"
+				id="modalOficioCancelTramite" widgetVar="modalOficioCancelTramite"
+				modal="true" closeOnEscape="true" closable="true" resizable="false"
+				appendTo="@(body)" width="50%" height="500">
+
+				<h:form id="FRM_oficioCancelDLG">
+					<p:outputLabel>Hola oficio cancelacion</p:outputLabel>
+				</h:form>
+
+			</p:dialog>
+
+
+			<!-- Modal para generar oficio al tener errores la carga del trÃƒÆ’Ã‚Â¡mite -->
+			<p:dialog header="#{msg['automatica.GenerarOficioErrores']}"
+				id="modalOficioErroresTramite" widgetVar="modalOficioErroresTramite"
+				modal="true" closeOnEscape="true" closable="true" resizable="false"
+				appendTo="@(body)" width="80%" height="400">
+
+				<h:form id="oficioForm">
+					<sns:generadorOficioCommon
+						nameBean="#{consultaTramitesBean.generadorOficiosBean}" />
+				</h:form>
+			</p:dialog>
+
+
+			<!-- Loader -->
+			<p:ajaxStatus id="FRM_ConsultarTramites_Loading"
+				onstart="PF('statusCesionDialog').show()"
+				onsuccess="PF('statusCesionDialog').hide()">
+			</p:ajaxStatus>
+
+			<p:dialog widgetVar="statusCesionDialog" modal="true"
+				draggable="false" closable="false" resizable="false"
+				showHeader="false">
+				<ui:include src="/componentes/loader.xhtml" />
+			</p:dialog>
+
+		</p:fieldset>
+	</ui:define>
+
+</ui:composition>
+</html>

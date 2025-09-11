@@ -1,0 +1,488 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:composite="http://java.sun.com/jsf/composite"
+	xmlns:sns="http://java.sun.com/jsf/composite/xhtml">
+
+<composite:interface>
+	<composite:attribute name="nameBean" required="true"></composite:attribute>
+</composite:interface>
+
+<composite:implementation>
+
+	<div id="#{cc.clientId}" style="width: 100%">
+		<!-- 		<p:inputText value="#{cc.clientId}"></p:inputText> -->
+
+		<p:messages id="MSG_AsignacionesCodIdn" showDetail="false"
+			showSummary="true" autoUpdate="false" closable="true" escape="false"
+			showIcon="false" />
+
+		<!-- 			<ui:include -->
+		<!-- 		src="/admin-catalogos/proveedor/edicion-proveedoresV2.xhtml" /> -->
+
+		<p:fieldset legend="#{msg['catalogo.proveedores.edicion.cabecera']}">
+
+			<h:panelGrid id="PNL_Proveedor" columns="8" cellpadding="3"
+				cellspacing="3">
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_Nombre"
+						value="#{msg['catalogo.proveedores.edicion.nombre']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText style="align:left;" id="TXT_Nombre"
+						value="#{cc.attrs.nameBean.datos.proveedor.nombre}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" required="true"
+						maxlength="100" size="20" autocomplete="false">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_NombreCorto"
+						value="#{msg['catalogo.proveedores.edicion.nombreCorto']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText style="align:left;" id="TXT_NombreCorto"
+						value="#{cc.attrs.nameBean.datos.proveedor.nombreCorto}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" maxlength="35"
+						size="20" required="true">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_Usuario"
+						value="#{msg['catalogo.proveedores.edicion.usuario']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText style="text-align:left;" id="TXT_Usuario"
+						value="#{cc.attrs.nameBean.datos.proveedor.usuario.userid}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" maxlength="20"
+						size="20" required="true">
+						<p:ajax event="blur" update="TXT_Password"
+							listener="#{cc.attrs.nameBean.asignarContrasenaUsuario}" />
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_Password"
+						value="#{msg['catalogo.proveedores.edicion.password']}" />
+				</p:column>
+
+				<p:column>
+					<p:password style="text-align:left;" id="TXT_Password"
+						value="#{cc.attrs.nameBean.datos.proveedor.usuario.contrasenna}"
+						redisplay="true" maxlength="40" size="20"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" required="true"
+						title="#{msg['catalogo.proveedores.edicion.password.formato']}">
+						<p:ajax event="blur" update="MSG_AsignacionesCodIdn, mensajeAltaPassword"
+							listener="#{cc.attrs.nameBean.editarContrasenaUsuario}"
+							oncomplete="PF('mensajeAltaPassword').show()">
+						</p:ajax>
+					</p:password>
+					<p:tooltip style="border:5px groove #7AC142" for="TXT_Password"
+						trackMouse="true" />
+					<!-- 					<p:tooltip style="border:5px groove #7AC142" for="TXT_Password" -->
+					<!-- 						showEvent="focus" hideEvent="blur" showEffect="clip" -->
+					<!-- 						hideEffect="clip"/> -->
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+						for="selTipoProveedor"
+						value="#{msg['catalogo.proveedores.edicion.tipoPst']}" />
+				</p:column>
+
+				<p:column>
+					<p:selectOneMenu id="selTipoProveedor" style="width: 120px;"
+						value="#{cc.attrs.nameBean.datos.proveedor.tipoProveedor}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" autoWidth="false"
+						converter="#{tipoProveedorConverter}" required="true">
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems value="#{cc.attrs.nameBean.datos.listadoTipoPst}"
+							var="tipoPst" itemLabel="#{tipoPst.descripcion}"
+							itemValue="#{tipoPst}">
+						</f:selectItems>
+					</p:selectOneMenu>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+						for="selTipoRed"
+						value="#{msg['catalogo.proveedores.edicion.tipoRed']}" />
+				</p:column>
+
+				<p:column>
+					<p:selectOneMenu id="selTipoRed" style="width: 120px;"
+						value="#{cc.attrs.nameBean.datos.proveedor.tipoRed}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+						converter="#{tipoRedConverter}" required="true">
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems value="#{cc.attrs.nameBean.datos.listadoTiposRed}"
+							var="tipoRed" itemLabel="#{tipoRed.descripcion}"
+							itemValue="#{tipoRed}">
+						</f:selectItems>
+					</p:selectOneMenu>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+						for="selEstado"
+						value="#{msg['catalogo.proveedores.edicion.estado']}" />
+				</p:column>
+
+				<p:column>
+					<p:selectOneMenu id="selEstado" style="width: 80px;"
+						value="#{cc.attrs.nameBean.datos.proveedor.estado}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+						converter="#{estadoConverter}" required="true">
+						<f:selectItem itemLabel="Seleccionar" />
+						<f:selectItems value="#{cc.attrs.nameBean.datos.listadoEstados}"
+							var="estadoSel" itemLabel="#{estadoSel.nombre}"
+							itemValue="#{estadoSel}">
+						</f:selectItems>
+					</p:selectOneMenu>
+				</p:column>
+				<p:column>
+
+					<p:outputLabel styleClass="margin-right10" for="TXT_Calle"
+						value="#{msg['catalogo.proveedores.edicion.calle']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText id="TXT_Calle"
+						value="#{cc.attrs.nameBean.datos.proveedor.calle}" maxlength="50"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" size="20"
+						required="true">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_NumExt"
+						value="#{msg['catalogo.proveedores.edicion.numExt']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText id="TXT_NumExt"
+						value="#{cc.attrs.nameBean.datos.proveedor.numExt}" maxlength="50"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" size="20"
+						required="true">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_NumInt"
+						value="#{msg['catalogo.proveedores.edicion.numInt']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText id="TXT_NumInt"
+						value="#{cc.attrs.nameBean.datos.proveedor.numInt}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" maxlength="50"
+						size="20">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_Colonia"
+						value="#{msg['catalogo.proveedores.edicion.colonia']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText id="TXT_Colonia"
+						value="#{cc.attrs.nameBean.datos.proveedor.colonia}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" maxlength="50"
+						size="20" required="true">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_Ciudad"
+						value="#{msg['catalogo.proveedores.edicion.ciudad']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText id="TXT_Ciudad"
+						value="#{cc.attrs.nameBean.datos.proveedor.ciudad}"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" maxlength="50"
+						size="20" required="true">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10" for="TXT_CodigoPostal"
+						value="#{msg['catalogo.proveedores.edicion.codigoPostal']}" />
+				</p:column>
+
+				<p:column>
+					<p:inputText id="TXT_CodigoPostal"
+						value="#{cc.attrs.nameBean.datos.proveedor.cp}" maxlength="5"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado}" size="5"
+						required="true"
+						onkeypress="if (48 > (event.which || event.keyCode) || (event.which || event.keyCode) > 57) { return false;} return true;">
+					</p:inputText>
+				</p:column>
+
+				<p:column>
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+						for="selEstatus"
+						value="#{msg['catalogo.proveedores.edicion.estatus']}" />
+				</p:column>
+
+				<p:column>
+					<p:selectOneMenu id="selEstatus" style="width: 100px;"
+						value="#{cc.attrs.nameBean.datos.proveedor.estatus}"
+						converter="#{estatusConverter}" disabled="true">
+						<f:selectItem itemLabel="Seleccionar" />
+						<f:selectItems value="#{cc.attrs.nameBean.datos.listadoEstatus}"
+							var="estatusSel" itemLabel="#{estatusSel.descripcion}"
+							itemValue="#{estatusSel}">
+						</f:selectItems>
+					</p:selectOneMenu>
+				</p:column>
+			</h:panelGrid>
+
+		</p:fieldset>
+
+		<p:fieldset
+			legend="#{msg['catalogo.proveedores.edicion.selec.codigo.id']}"
+			style="width:900px">
+
+			<h:panelGrid id="PNT_SelectCodigoPST" columns="2" cellpadding="3"
+				cellspacing="3" style="width:100%;">
+
+				<p:outputLabel for="selCodigoID"
+					value="#{msg['asignacion.tipo.codigo']}" />
+				<p:selectOneMenu id="selCodigoID" style="width: 140px;"
+					value="#{cc.attrs.nameBean.datos.tipoCodigoSeleccionado}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado || !cc.attrs.nameBean.solicitudManual}"
+					converter="#{String}"
+					update="PNT_SelectCodigoPST"				>
+					<p:ajax event="change" update="@this selCodigosLibres "
+					listener="#{cc.attrs.nameBean.actualizaCodigosLibres}"
+					/>
+					<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+					<f:selectItems value="#{cc.attrs.nameBean.datos.listadoTipoCodigo}"
+						var="cod" itemLabel="#{cod}" itemValue="#{cod}">
+					</f:selectItems>
+				</p:selectOneMenu>
+
+				<p:outputLabel for="selCodigosLibres"
+					value="#{msg['asignacion.codigos.libres']}" />
+				<p:selectOneMenu id="selCodigosLibres" style="width: 140px;"
+					value="#{cc.attrs.nameBean.datos.codigoLibreSeleccionado}"
+					disabled="#{!cc.attrs.nameBean.tabHabilitado}"
+					converter="#{BigDecimal}">
+					<p:ajax event="change" update="@this" />
+					<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+					<f:selectItems
+						value="#{cc.attrs.nameBean.datos.listadoCodigosLibres}"
+						var="codlib" itemLabel="#{codlib}" itemValue="#{codlib}">
+					</f:selectItems>
+				</p:selectOneMenu>
+			</h:panelGrid>
+
+			<h:panelGroup
+				style="margin: 15px auto; display:block; text-align:center;">
+				<p:commandButton id="BTN_AsignarCodigo"
+					icon="ui-icon-arrowthick-1-s"
+					disabled="#{(cc.attrs.nameBean.desacBotonSelect)}"
+					value="#{msg['manual.generales.seleccionar']}">
+					<p:ajax event="click"
+							update="MSG_AsignacionesCodIdn  PNL_GrupoConvenio PNT_SelectCodigoPST TBL_CodigoPstAsignacion BTN_AplicarAsignacionCodigo"
+						listener="#{cc.attrs.nameBean.aplicarCodigosIdentificacion}" />
+				</p:commandButton>
+				<!-- 				type="reset" -->
+			</h:panelGroup>
+
+		</p:fieldset>
+
+		<p:fieldset
+			legend="#{msg['catalogo.proveedores.edicion.convenios.titulo']}"
+			style="width:900px">
+
+			<h:panelGrid id="DAT_Convenio" columns="2" cellpadding="3"
+				cellspacing="3" style="width:100%;">
+				<p:column>
+					<p:outputLabel for="CHK_AplicarConvenio"
+						value="#{msg['asignacion.aplicar.convenio']}" />
+					<p:spacer width="10" />
+					<p:selectBooleanButton id="CHK_AplicarConvenio" onLabel="Sí"
+						onIcon="ui-icon-check" offLabel="No" offIcon="ui-icon-close"
+						disabled="#{!cc.attrs.nameBean.tabHabilitado || cc.attrs.nameBean.obligatorioConvenio}"
+						value="#{cc.attrs.nameBean.aplicarConvenio}">
+						<p:ajax event="change" update="@form"
+							listener="#{cc.attrs.nameBean.iniciarValoresConvenio}" />
+					</p:selectBooleanButton>
+				</p:column>
+
+			</h:panelGrid>
+
+			<h:panelGrid id="PNL_GrupoConvenio"
+				rendered="#{cc.attrs.nameBean.aplicarConvenio}" style="width: 100%;">
+				<p:spacer height="10"></p:spacer>
+				<h:panelGrid id="PNL_NuevoConvenio" columns="4" cellpadding="3"
+					cellspacing="3">
+
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+						for="NC_selTipoRed"
+						value="#{msg['catalogo.proveedores.edicion.tipoRed']}" />
+					<p:selectOneMenu id="NC_selTipoRed" style="width: 100px;"
+						value="#{cc.attrs.nameBean.datos.tipoRedConvenio}"
+						converter="#{tipoRedConverter}" required="true"
+						requiredMessage="El tipo de Red es obligatorio.">
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems
+							value="#{cc.attrs.nameBean.datos.listadoTiposRedConvenio}"
+							var="tRed" itemLabel="#{tRed.descripcion}" itemValue="#{tRed}">
+						</f:selectItems>
+					</p:selectOneMenu>
+
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+						for="NC_selProveedorConvenio"
+						value="#{msg['manual.generales.pst']}" />
+					<p:selectOneMenu id="NC_selProveedorConvenio" autoWidth="false"
+						value="#{cc.attrs.nameBean.datos.provSeleccionado}"
+						required="true" converter="#{proveedorConverter}"
+						style="width:190px">
+						<p:ajax event="change"
+							update="MSG_AsignacionesCodIdn NC_selIdo NC_selBcd btnSalvarConvenio"
+							listener="#{cc.attrs.nameBean.colocarValoresConvenio}">
+						</p:ajax>
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems value="#{cc.attrs.nameBean.datos.listaProveedores}"
+							var="proveedorsel" itemLabel="#{proveedorsel.nombre}"
+							itemValue="#{proveedorsel}">
+						</f:selectItems>
+					</p:selectOneMenu>
+
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+								   for="NC_selIdo" value="#{msg['proveedor.ido']}" />
+					<p:selectOneMenu id="NC_selIdo" style="width: 100px;"
+									 value="#{cc.attrs.nameBean.datos.idoSeleccionado}"
+									 converter="#{codigosPstAsignacionConverter}" required="true"
+									 requiredMessage="El codigo IDO es obligatorio."
+					>
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems
+								value="#{cc.attrs.nameBean.datos.codigosIdo}"
+								var="varIdo" itemLabel="#{varIdo.codigo}" itemValue="#{varIdo}">
+						</f:selectItems>
+					</p:selectOneMenu>
+
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+								   for="NC_selBcd" value="#{msg['proveedor.antesBcd']}" />
+					<p:selectOneMenu id="NC_selBcd" style="width: 100px;"
+									 value="#{cc.attrs.nameBean.datos.bcdSeleccionado}"
+									 converter="#{codigosPstAsignacionConverter}" required="true"
+									 requiredMessage="El codigo IDD es obligatorio.">
+						<f:selectItem itemLabel="#{msg['manual.generales.seleccionar']}" />
+						<f:selectItems
+								value="#{cc.attrs.nameBean.datos.codigosBcd}"
+								var="varBcd" itemLabel="#{varBcd.codigo}" itemValue="#{varBcd}">
+						</f:selectItems>
+					</p:selectOneMenu>
+
+
+					<p:outputLabel styleClass="margin-right10 vertical-alignSuper"
+						for="NC_IdnContrato"
+						value="#{msg['catalogo.proveedores.edicion.convenios.contrato']}" />
+					<p:inputText style="align:left;" id="NC_IdnContrato"
+						value="#{cc.attrs.nameBean.datos.contrato}" required="true"
+						requiredMessage="El contrato es obligatorio." maxlength="99"
+						size="16">
+					</p:inputText>
+
+					<p:outputLabel for="fCelebracion"
+						value="#{msg['catalogo.proveedores.edicion.convenios.fecCelebracion']}" />
+					<p:calendar id="fCelebracion" locale="mx_MX" pattern="dd/MM/yyyy"
+						value="#{cc.attrs.nameBean.datos.fechaCelebracion}" mask="true"
+						navigator="true" yearRange="1995:c+10" required="true"
+						requiredMessage="El La fecha de celebración es obligatorio."
+						style="width:140px;">
+						<p:ajax event="dateSelect" global="false"
+							update="MSG_AsignacionesCodIdn PNL_btnAgregarConvenio"
+							listener="#{cc.attrs.nameBean.activarBotonCrearConvenio}">
+						</p:ajax>
+						<p:ajax event="keyup" global="false"
+							update="MSG_AsignacionesCodIdn PNL_btnAgregarConvenio"
+							listener="#{cc.attrs.nameBean.activarBotonCrearConvenio}">
+						</p:ajax>
+					</p:calendar>
+				</h:panelGrid>
+
+				<h:panelGrid id="PNL_convenioObs" columns="3" cellpadding="3"
+					cellspacing="3">
+					<p:outputLabel value="#{msg['manual.generales.comentarios']}" />
+					<p:inputTextarea id="TA_observaciones" rows="2" cols="50"
+						value="#{cc.attrs.nameBean.datos.observaciones}" maxlength="1500"
+						counter="display" counterTemplate="{0} caracteres restantes."
+						autoResize="false" style="resize: none">
+					</p:inputTextarea>
+					<h:outputText id="display" class="block" />
+				</h:panelGrid>
+
+				<h:panelGroup id="PNL_btnAgregarConvenio"
+					style="margin: 15px auto; display:block; text-align:center;">
+
+					<p:commandButton value="#{msg['manual.numeracion.boton_agregar']}"
+						id="btnSalvarConvenio"
+						update="MSG_AsignacionesCodIdn PNL_btnAgregarConvenio PNL_GrupoConvenio PNL_Proveedor BTN_AsignarCodigo MSG_AsignacionesCodIdn PNT_SelectCodigoPST TBL_CodigoPstAsignacion BTN_AplicarAsignacionCodigo"
+						disabled="#{cc.attrs.nameBean.desacBotonAgregarConvenio || cc.attrs.nameBean.datos.provConvenio != null}"
+						icon="ui-icon-disk"
+						actionListener="#{cc.attrs.nameBean.generarNuevoConvenio}">
+					</p:commandButton>
+				</h:panelGroup>
+
+			</h:panelGrid>
+		</p:fieldset>
+
+
+		<ui:include src="/codidn/asignacion/tablaCodigoAsign.xhtml"></ui:include>
+		<p:panel styleClass="botonera alaDcha">
+			<p:commandButton id="BTN_AplicarAsignacionCodigo"
+				value="#{msg['asignacion.boton_aplicar']}"
+				disabled="#{cc.attrs.nameBean.desacAplicarAsignCodigo}">
+				<p:ajax update="MSG_AsignacionesCodIdn TBL_CodigoPstAsignacion BTN_AplicarAsignacionCodigo TBL_ResumenAsignActual PNT_SelectCodigoPST"
+					listener="#{cc.attrs.nameBean.asignarAsignacionesCodigos}"></p:ajax>
+			</p:commandButton>
+		</p:panel>
+
+		<ui:include src="/codidn/asignacion/tablaAsignActual.xhtml"></ui:include>
+
+
+		<!-- 	</p:fieldset> -->
+
+		<p:panel styleClass="botonera alaDcha">
+			<p:commandButton id="btnSalvar"
+				value="#{msg['manual.generales.btn.guardar']}" icon="ui-icon-disk"
+				disabled="#{!(cc.attrs.nameBean.tabHabilitado)}"
+				actionListener="#{cc.attrs.nameBean.guardarCambiosManual}"
+				update="MSG_AsignacionesCodIdn TBL_CodigoPstAsignacion TBL_ResumenAsignActual"
+				style="height:30px;  width:96px">
+			</p:commandButton>
+		</p:panel>
+
+
+		<p:dialog id="mensajeAltaPassword" showHeader="true"
+			style="padding-top:0;border:5px groove #7AC142; margin-bottom:30px; margin-top: 0px;"
+			height="650px;" width="500px;" resizable="false"
+			widgetVar="mensajeAltaPassword" closable="true" closeOnEscape="true"
+			modal="true" appendTo="@(body)">
+			<h:panelGrid style="text-align:center;" columns="1">
+				<h:outputText value="#{msg['catalogo.proveedores.alta.mensaje']}" />
+				<h:outputText
+					value="#{msg['catalogo.proveedores.alta.mensaje.password']} #{cc.attrs.nameBean.datos.passSinEncriptar}" />
+			</h:panelGrid>
+		</p:dialog>
+
+	</div>
+</composite:implementation>
+
+</html>

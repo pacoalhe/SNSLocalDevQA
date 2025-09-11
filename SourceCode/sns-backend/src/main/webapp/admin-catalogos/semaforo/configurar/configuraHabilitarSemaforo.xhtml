@@ -1,0 +1,53 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:ui="http://java.sun.com/jsf/facelets">
+	
+	<h:form id="FRM_Edicion_Habilitar">
+	
+	<p:messages id="MSG_ConsultaSemaforo" showDetail="false" showSummary="true" 
+				autoUpdate="false" closable="true" showIcon="false"/>
+			
+		<p:fieldset id="FLS_Datos" legend="#{msg['semaforo.activarSemaforo']}">
+			<h:panelGrid columns="4" cellspacing="3" cellpadding="3">
+						
+				<p:outputLabel for="INP_Tramite" value="Nombre Tramite" />
+				<p:inputText
+					id="INP_Tramite"
+					value="#{consultaSemaforoBean.semaforo.tipoSolicitud.descripcion}"
+					disabled="true"
+					style="width:200px">
+				</p:inputText>
+						
+				<p:outputLabel for="RD_Habilitar" value="Habilitar"/> 
+			    <p:selectOneRadio id="RD_Habilitar" value="#{consultaSemaforoBean.semaforo.habilitado}" required="true">
+			    	<!-- <f:selectItem itemLabel="Deshabilitar" itemValue="N"/> -->
+			    	<f:selectItem itemLabel="SI" itemValue="Y"/>
+			    	<f:selectItem itemLabel="NO" itemValue="N"/>
+			    </p:selectOneRadio>				          
+			</h:panelGrid>			
+			
+			<p:panelGrid id="PNL_Accion" style="display:block; text-align:center;">
+				<p:commandButton
+					id="BTN_Guardar"
+					icon="ui-icon-disk"
+					value="#{msg['manual.generales.btn.guardar']}"
+					action="#{consultaSemaforoBean.cambiarHabilitadoSemaforo}"
+					update="FRM_Edicion_Habilitar PNL_Accion"
+					style="height:30px; width:120px;margin-top: 40px;">
+					<p:confirm header="#{msg['semaforo.header.confirmacion.habilitar']}" message="#{msg['semaforo.msg.confirmacion.habilitar']}" icon="ui-icon-alert"/>
+				</p:commandButton>
+				
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+       				 <p:commandButton value="#{msg['semaforo.btn.confirmar']}" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" 
+       				 action="#{consultaSemaforoBean.reload}"/>
+        			<p:commandButton value="#{msg['semaforo.btn.cancelar']}" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+    			</p:confirmDialog>
+			</p:panelGrid>
+		</p:fieldset>
+	</h:form>
+	
+</html>
