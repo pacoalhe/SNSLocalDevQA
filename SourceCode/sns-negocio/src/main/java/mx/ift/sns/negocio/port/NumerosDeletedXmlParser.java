@@ -63,8 +63,8 @@ public class NumerosDeletedXmlParser extends DefaultHandler {
             this.writer.close();
         }
 
-        LOGGER.info("XML Cancelados parseado -> Declarados={}, Generados={}, Invalidos={}",
-                totalDeclarados, totalGenerados, invalidosXml);
+        //LOGGER.info("XML Cancelados parseado -> Declarados={}, Generados={}, Invalidos={}",
+        //        totalDeclarados, totalGenerados, invalidosXml);
     }
 
 
@@ -138,21 +138,26 @@ public class NumerosDeletedXmlParser extends DefaultHandler {
                 currentNumero.setAssigneeCr(toBigDecimal(value));
 
             } else if ("ActionDate".equalsIgnoreCase(qName)) {
+                // Guardar siempre el valor crudo, sea válido o no
+                currentNumero.setRawActionDate(value);
+
+                // Intentar parsear solo si son exactamente 14 dígitos
                 try {
-                    if (value != null && !value.isEmpty()) {
+                    if (value != null && value.matches("^\\d{14}$")) {
                         String formatted = value.replaceFirst(
                                 "(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})",
                                 "$1-$2-$3 $4:$5:$6"
                         );
                         Timestamp ts = Timestamp.valueOf(formatted);
-                        currentNumero.setActionDate((Timestamp) ts); //fuerza a Timestamp
+                        currentNumero.setActionDate(ts);
+                    } else {
+                        currentNumero.setActionDate((Timestamp) null);
                     }
                 } catch (Exception e) {
-                    LOGGER.warn("ActionDate inválido: {}", value);
-                    currentNumero.setActionDate((Timestamp) null); //fuerza a Timestamp
+                    currentNumero.setActionDate((Timestamp) null);
                 }
-
-            } else if ("PortData".equalsIgnoreCase(qName)) {
+            }
+            else if ("PortData".equalsIgnoreCase(qName)) {
                 if (isRegistroValido(currentNumero)) {
                     try {
                         if (writer != null) {
@@ -165,7 +170,7 @@ public class NumerosDeletedXmlParser extends DefaultHandler {
                     }
                 } else {
                     invalidosXml++;
-                    LOGGER.warn("Registro Cancelado inválido descartado: {}", currentNumero);
+                    //LOGGER.warn("Registro Cancelado inválido descartado: {}", currentNumero);
                 }
                 currentNumero = null;
 
@@ -185,11 +190,35 @@ public class NumerosDeletedXmlParser extends DefaultHandler {
                 return new BigDecimal(value);
             }
         } catch (NumberFormatException e) {
-            LOGGER.warn("Valor no numérico para campo BigDecimal en Cancelados: '{}'", value);
+            //LOGGER.warn("Valor no numérico para campo BigDecimal en Cancelados: '{}'", value);
         }
         return null;
     }
 
+    /**
+     * Valida únicamente que el bloque <PortData> tenga estructura mínima,
+     * sin exigir que los campos obligatorios tengan contenido.
+     *
+     * Los vacíos se escribirán en el CSV como "", y se marcarán después
+     * en mapRowANumeroCancelado con el motivo específico.
+     */
+    private boolean isRegistroValido(NumeroCancelado nc) {
+        return nc != null
+                // Etiquetas obligatorias de texto: deben existir, aunque estén vacías
+                && nc.getPortId()       != null
+                && nc.getPortType()     != null
+                && nc.getAction()       != null
+                && nc.getNumberFrom()   != null
+                && nc.getNumberTo()     != null
+                && nc.getIsMpp()        != null
+                // Fecha: basta con que la etiqueta exista (contenido vacío se maneja en CSV)
+                && nc.getRawActionDate() != null;
+        // Nota: NO validamos RIDA, RCR, AssigneeIDA ni AssigneeCR aquí.
+        // Si vienen vacíos o inválidos, se registran como error en la fase CSV.
+    }
+
+
+    /*
     private boolean isRegistroValido(NumeroCancelado nc) {
         return nc != null &&
                 nc.getPortId() != null && !nc.getPortId().isEmpty() &&
@@ -200,30 +229,35 @@ public class NumerosDeletedXmlParser extends DefaultHandler {
                 nc.getIsMpp() != null && !nc.getIsMpp().isEmpty() &&
                 nc.getRida() != null &&
                 nc.getRcr() != null &&
-                nc.getActionDate() != null &&
+                // Ahora acepta que ActionDate sea nulo siempre que rawActionDate exista
+                (nc.getActionDate() != null ||
+                        (nc.getRawActionDate() != null && !nc.getRawActionDate().isEmpty())) &&
                 nc.getAssigneeIda() != null &&
                 nc.getAssigneeCr() != null;
     }
 
+     */
+
 
     private String toCsvRow(NumeroCancelado n) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(safe(n.getPortId())).append("|");          // 1 PORTID
-        sb.append(safe(n.getPortType())).append("|");        // 2 PORTTYPE
-        sb.append(safe(n.getAction())).append("|");          // 3 ACTION
-        sb.append(safe(n.getNumberFrom())).append("|");      // 4 NUMBERFROM
-        sb.append(safe(n.getNumberTo())).append("|");        // 5 NUMBERTO
-        sb.append(safe(n.getIsMpp())).append("|");           // 6 ISMPP
-        sb.append(safeNumber(n.getRida())).append("|");      // 7 RIDA
-        sb.append(safeNumber(n.getRcr())).append("|");       // 8 RCR
-        sb.append(safeNumber(n.getDida())).append("|");      // 9 DIDA
-        sb.append(safeNumber(n.getDcr())).append("|");       // 10 DCR
-        sb.append(formatDate(n.getActionDate())).append("|");// 11 ACTIONDATE
-        sb.append(safeNumber(n.getAssigneeIda())).append("|");// 12 ASSIGNEEIDA
-        sb.append(safeNumber(n.getAssigneeCr()));             // 13 ASSIGNEECR
+        String[] cols = new String[13];
+        cols[0]  = safe(n.getPortId());
+        cols[1]  = safe(n.getPortType());
+        cols[2]  = safe(n.getAction());
+        cols[3]  = safe(n.getNumberFrom());
+        cols[4]  = safe(n.getNumberTo());
+        cols[5]  = safe(n.getIsMpp());
+        cols[6]  = safeNumber(n.getRida());
+        cols[7]  = safeNumber(n.getRcr());
+        cols[8]  = safeNumber(n.getDida());
+        cols[9]  = safeNumber(n.getDcr());
+        cols[10] = safe(n.getRawActionDate());   // crudo del XML
+        cols[11] = safeNumber(n.getAssigneeIda());
+        cols[12] = safeNumber(n.getAssigneeCr());
 
-        return sb.toString();
+        return String.join("|", cols);
     }
+
 
     private String safe(Object value) {
         return (value == null) ? "" : value.toString().trim();
@@ -233,7 +267,7 @@ public class NumerosDeletedXmlParser extends DefaultHandler {
         try {
             return (value == null) ? "" : new BigDecimal(value.toString()).toPlainString();
         } catch (Exception e) {
-            LOGGER.warn("Valor no numérico encontrado en Cancelados: {}", value);
+            //LOGGER.warn("Valor no numérico encontrado en Cancelados: {}", value);
             return "";
         }
     }

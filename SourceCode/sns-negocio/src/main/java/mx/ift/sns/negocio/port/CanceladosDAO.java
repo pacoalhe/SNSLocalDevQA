@@ -308,7 +308,7 @@ public class CanceladosDAO {
 			throw ex;
 		}
 
-		LOGGER.info("Cancelados eliminados por fecha {}: {}", fechaStr, total);
+		//LOGGER.info("Cancelados eliminados por fecha {}: {}", fechaStr, total);
 		return total;
 	}
 
@@ -368,7 +368,7 @@ public class CanceladosDAO {
 				ps.addBatch();
 			}
 			ps.executeBatch();
-			LOGGER.info("Snapshot ORIGEN (cancelados) insertado: {} registros", lote.size());
+			//LOGGER.info("Snapshot ORIGEN (cancelados) insertado: {} registros", lote.size());
 		} catch (Exception e) {
 			LOGGER.error("Error insertando snapshot origen cancelados", e);
 		}
@@ -411,11 +411,11 @@ public class CanceladosDAO {
 				}
 			}
 
-			LOGGER.info("Validación snapshot vs CSV Cancelados -> Snapshot={}, CSV={}", totalSnapshot, totalFilasCsv);
+			//LOGGER.info("Validación snapshot vs CSV Cancelados -> Snapshot={}, CSV={}", totalSnapshot, totalFilasCsv);
 
 			// 2. Si coincide → intentar MERGE express único desde snapshot
 			if (totalSnapshot == totalFilasCsv) {
-				LOGGER.info("Snapshot completo Cancelados. Ejecutando MERGE express (único desde snapshot)...");
+				//LOGGER.info("Snapshot completo Cancelados. Ejecutando MERGE express (único desde snapshot)...");
 
 				String sql =
 						"MERGE INTO PORT_NUM_CANCELADO t " +
@@ -446,7 +446,7 @@ public class CanceladosDAO {
 
 				try {
 					totalExitos = st.executeUpdate(sql);
-					LOGGER.info("MERGE express ejecutado correctamente en Cancelados. Filas afectadas={}", totalExitos);
+					//LOGGER.info("MERGE express ejecutado correctamente en Cancelados. Filas afectadas={}", totalExitos);
 
 				} catch (SQLException ex) {
 					//Aquí se cambia de estrategia
@@ -564,7 +564,7 @@ public class CanceladosDAO {
 
 					// log cada 10k
 					if (insertados % 10000 == 0) {
-						LOGGER.info("Escritos {} registros en XML (cancelados)...", insertados);
+						//LOGGER.info("Escritos {} registros en XML (cancelados)...", insertados);
 					}
 
 				} catch (Exception exFila) {
@@ -594,11 +594,11 @@ public class CanceladosDAO {
 				}
 			}
 
-			LOGGER.info("Validación snapshot vs CSV (delete portados) -> Snapshot={}, CSV={}", totalSnapshot, totalFilasCsv);
+			//LOGGER.info("Validación snapshot vs CSV (delete portados) -> Snapshot={}, CSV={}", totalSnapshot, totalFilasCsv);
 
 			// 2. Si coincide → intentar DELETE express desde snapshot
 			if (totalSnapshot == totalFilasCsv) {
-				LOGGER.info("Snapshot completo. Ejecutando DELETE express en PORT_NUM_PORTADO...");
+				//LOGGER.info("Snapshot completo. Ejecutando DELETE express en PORT_NUM_PORTADO...");
 
 				String sql =
 						"DELETE FROM PORT_NUM_PORTADO p " +
@@ -609,7 +609,7 @@ public class CanceladosDAO {
 
 				try {
 					totalEliminados = st.executeUpdate(sql);
-					LOGGER.info("DELETE express ejecutado correctamente. Filas eliminadas={}", totalEliminados);
+					//LOGGER.info("DELETE express ejecutado correctamente. Filas eliminadas={}", totalEliminados);
 
 				} catch (SQLException ex) {
 					LOGGER.error("DELETE express falló → rollback automático aplicado. "
@@ -811,7 +811,7 @@ public class CanceladosDAO {
 	 * Solo se genera cuando hay registros fallidos.
 	 */
 	public void generarXmlFallidosCanceladosBatch() throws Exception {
-		LOGGER.info("Iniciando generación de XML con cancelados fallidos (modo batch)...");
+		//LOGGER.info("Iniciando generación de XML con cancelados fallidos (modo batch)...");
 
 		final String SQL_SELECT =
 				"SELECT PORTID, PORTTYPE, ACTION, NUMBERFROM, NUMBERTO, ISMPP, " +
@@ -883,7 +883,7 @@ public class CanceladosDAO {
 		}
 
 		if (total == 0) {
-			LOGGER.info("No se generó XML de cancelados fallidos: no hay registros.");
+			//("No se generó XML de cancelados fallidos: no hay registros.");
 			return;
 		}
 
@@ -901,8 +901,11 @@ public class CanceladosDAO {
 			writer.write(xmlContent.toString());
 		}
 
+		/*
 		LOGGER.info("Archivo XML (batch) de cancelados fallidos generado: {} (Total={})",
 				outFile.getAbsolutePath(), total);
+
+		 */
 	}
 
 

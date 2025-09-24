@@ -422,7 +422,7 @@ public class PortabilidadService implements IPortabilidadService {
             InputSource sanitizedSource = sanitizeAndValidateXml(tmpPorted, registrosInvalidos, false);
 
             if (sanitizedSource == null) {
-                LOGGER.error("Archivo {} descartado por errores críticos en cabecera/pie", tmpPorted.getName());
+                LOGGER.error("Archivo {} descartado por errores críticos en toda la estructura", tmpPorted.getName());
 
                 // Generar log de inválidos para evidencias QA/Prod
                 if (!registrosInvalidos.isEmpty()) {
@@ -588,7 +588,7 @@ public class PortabilidadService implements IPortabilidadService {
      */
     private void invalidEstructura(String mensaje, String bloque, List<String> registrosInvalidos) {
         // Log técnico para depuración
-        LOGGER.error("{} {}", mensaje, bloque);
+        //LOGGER.error("{} {}", mensaje, bloque);
 
         if (registrosInvalidos != null) {
             registrosInvalidos.add(mensaje); // mensaje requerido
@@ -845,10 +845,10 @@ public class PortabilidadService implements IPortabilidadService {
             SAXParserFactory factory = SAXParserFactory.newInstance();
             SAXParser saxParser = factory.newSAXParser();
 
-            InputSource sanitizedSource = sanitizeAndValidateXml(tmpDeleted, registrosInvalidos, false);
+            InputSource sanitizedSource = sanitizeAndValidateXml(tmpDeleted, registrosInvalidos, true);
 
             if (sanitizedSource == null) {
-                LOGGER.error("Archivo {} descartado por errores críticos en cabecera/pie", tmpDeleted.getName());
+                LOGGER.error("Archivo {} descartado por errores críticos en toda la estructura", tmpDeleted.getName());
 
                 // Generar log de inválidos para evidencias QA/Prod
                 if (!registrosInvalidos.isEmpty()) {
@@ -958,24 +958,99 @@ public class PortabilidadService implements IPortabilidadService {
 
     /**
      * Limpia un XML potencialmente mal formado (Portados o Cancelados) para que pueda ser parseado por SAX.
-     * Valida cabecera, pie, y corrige PortData cuando es posible.
-     * Lo que no se pueda corregir se envía a registrosInvalidos y se descarta el bloque.
+     * Valida cabecera y pie.
+     * Incorrectos se envía a registrosInvalidos y se descarta el archivo XML.
      *
      * Si la cabecera o pie son inválidos, retorna null y con ello se debe truncar el proceso
      * (sólo se generan logs de estructura inválida).
      */
+    private boolean sanitizeHeaderAndFooter(final File original,
+                                            final List<String> registrosInvalidos) throws IOException {
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(original))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    lines.add(line.trim());
+                }
+            }
+        }
+
+        int n = lines.size();
+        if (n < 8) { // mínimo cabecera (6) + pie (2)
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", "EOF", registrosInvalidos);
+            return false;
+        }
+
+        // === Validar cabecera exacta ===
+        // Línea 0: Declaración XML
+        if (!lines.get(0).equals("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(0), registrosInvalidos);
+            return false;
+        }
+
+        // Línea 1: <NPCData>
+        if (!lines.get(1).equals("<NPCData>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(1), registrosInvalidos);
+            return false;
+        }
+
+        // Línea 2: <MessageName>
+        if (!lines.get(2).equals("<MessageName>Porting Data</MessageName>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(2), registrosInvalidos);
+            return false;
+        }
+
+        // Línea 3: <Timestamp>
+        if (!lines.get(3).matches("<Timestamp>\\d{14}</Timestamp>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(3), registrosInvalidos);
+            return false;
+        }
+
+        // Línea 4: <NumberOfMessages>
+        if (!lines.get(4).matches("<NumberOfMessages>\\d+</NumberOfMessages>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(4), registrosInvalidos);
+            return false;
+        }
+
+        // Línea 5: <PortDataList>
+        if (!lines.get(5).equals("<PortDataList>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(5), registrosInvalidos);
+            return false;
+        }
+
+        // === Validar pie exacto ===
+        if (!lines.get(n - 2).equals("</PortDataList>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(n - 2), registrosInvalidos);
+            return false;
+        }
+
+        if (!lines.get(n - 1).equals("</NPCData>")) {
+            invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(n - 1), registrosInvalidos);
+            return false;
+        }
+
+        // === Validar basura después del pie ===
+        // (No debería haber nada más porque ya estamos en EOF tras n-1)
+        // Así que no hace falta más, pero si quieres: lines.subList(n, ...).isEmpty()
+
+        return true; // Cabecera y pie correctos
+    }
+
+    /**
+     * Limpia un XML potencialmente mal formado (Portados o Cancelados) para que pueda ser parseado por SAX.
+     * Valida PortData.
+     * Se envía a registrosInvalidos y se descarta el bloque.
+     *
+     * Se generan logs de contenido inválido.
+     */
     private InputSource sanitizeAndValidateXml(final File original,
                                                final List<String> registrosInvalidos,
                                                final boolean isCancelados) throws IOException {
 
-        final StringBuilder sanitized = new StringBuilder();
-        boolean headerOk = false;
-        boolean footerOk = false;
-        boolean messageNameOk = false;
-        boolean timestampOk = false;
-        boolean numMessagesOk = false;
-        boolean portDataListOpen = false;
-        boolean portDataListClose = false;
+        final StringBuilder sanitizedBlocks = new StringBuilder();
+        final StringBuilder header = new StringBuilder();
+        final StringBuilder footer = new StringBuilder();
 
         int expectedNumMessages = -1;
         int countedPortData = 0;
@@ -984,436 +1059,469 @@ public class PortabilidadService implements IPortabilidadService {
             String line;
             StringBuilder portDataBuffer = null;
             int portDataIndex = 0;
-            boolean portDataMalFormado = false;
 
             while ((line = br.readLine()) != null) {
                 String trimmed = line.trim();
 
-                // --- Cabecera raíz ---
-                if (trimmed.startsWith("<?xml")) {
-                    sanitized.append(line).append("\n");
-                    continue;
-                }
-                if (trimmed.startsWith("<NPCData")) {
-                    sanitized.append(line).append("\n");
-                    headerOk = true;
-                    continue;
-                }
-                if (trimmed.startsWith("</NPCData")) {
-                    sanitized.append(line).append("\n");
-                    footerOk = true;
-                    break;
-                }
+                // === Cabecera/pie: se copian tal cual ===
+                if (trimmed.startsWith("<?xml") ||
+                        trimmed.startsWith("<NPCData") ||
+                        trimmed.startsWith("<MessageName") ||
+                        trimmed.startsWith("<Timestamp")) {
 
-                // --- Cabecera interna ---
-                if (trimmed.startsWith("<MessageName")) {
-                    if (trimmed.matches("<MessageName>.*</MessageName>")) {
-                        messageNameOk = true;
-                    } else {
-                        invalidEstructura("Error crítico: Etiqueta <MessageName> mal formada.", line, registrosInvalidos);
-                    }
-                    sanitized.append(line).append("\n");
-                    continue;
-                }
-
-                if (trimmed.startsWith("<Timestamp")) {
-                    if (trimmed.matches("<Timestamp>\\d{14}</Timestamp>")) {
-                        timestampOk = true;
-                    } else {
-                        invalidEstructura("Error crítico: <Timestamp> inválido o mal formado.", line, registrosInvalidos);
-                    }
-                    sanitized.append(line).append("\n");
+                    header.append(line).append("\n");
                     continue;
                 }
 
                 if (trimmed.startsWith("<NumberOfMessages")) {
+                    header.append(line).append("\n");
                     try {
-                        expectedNumMessages = Integer.parseInt(trimmed.replaceAll("\\D+", ""));
-                        numMessagesOk = true;
+                        String value = trimmed.replaceAll("<.*?>", "").trim();
+                        expectedNumMessages = Integer.parseInt(value);
                     } catch (Exception e) {
-                        invalidEstructura("Error crítico: No se pudo leer <NumberOfMessages>", line, registrosInvalidos);
+                        invalidEstructura("Error informativo: descartado por contenido inválido en el bloque.", line, registrosInvalidos);
                     }
-                    sanitized.append(line).append("\n");
                     continue;
                 }
 
                 if (trimmed.startsWith("<PortDataList")) {
-                    sanitized.append(line).append("\n");
-                    portDataListOpen = true;
-                    continue;
-                }
-                if (trimmed.startsWith("</PortDataList")) {
-                    sanitized.append(line).append("\n");
-                    portDataListClose = true;
+                    header.append(line).append("\n");
                     continue;
                 }
 
-                // --- PortData open ---
-                if (trimmed.startsWith("<PortData")) {
-                    // Si ya había un PortData abierto sin cierre, lo descartamos como inválido
+                if (trimmed.startsWith("</PortDataList") ||
+                        trimmed.startsWith("</NPCData")) {
+                    footer.append(line).append("\n");
+                    continue;
+                }
+
+                // === Etiquetas PortData mal formadas ===
+                if (trimmed.startsWith("<PortData") &&
+                        !trimmed.equals("<PortData>") &&
+                        !trimmed.equals("</PortData>")) {
+                    invalidEstructura("Error informativo: descartado por contenido inválido en el bloque.", line, registrosInvalidos);
+                    continue;
+                }
+
+                if (trimmed.equals("PortData>") || trimmed.equals("PortData")) {
+                    invalidEstructura("Error informativo: descartado por contenido inválido en el bloque.", line, registrosInvalidos);
+                    continue;
+                }
+
+                // === Apertura PortData ===
+                if (trimmed.equals("<PortData>")) {
                     if (portDataBuffer != null) {
-                        portDataIndex++;
+                        // quedó abierto sin cerrar
                         String bloqueIncompleto = portDataBuffer.toString();
-                        invalidEstructura("Error: PortData #" + portDataIndex +
+                        invalidEstructura("Error estructura: PortData #" + portDataIndex +
                                 " descartado por apertura sin cierre previo.", bloqueIncompleto, registrosInvalidos);
                         portDataBuffer = null;
-                        portDataMalFormado = false;
                     }
 
                     portDataIndex++;
+                    countedPortData++; // solo <PortData> válido
                     portDataBuffer = new StringBuilder();
                     portDataBuffer.append(line).append("\n");
-
-                    if (!trimmed.endsWith(">")) {
-                        portDataMalFormado = true;
-                    }
                     continue;
                 }
 
-                // --- PortData close ---
+                // === Cierre PortData ===
                 if (trimmed.startsWith("</PortData")) {
                     if (portDataBuffer != null) {
-                        portDataBuffer.append(line).append("\n");
 
-                        if (!trimmed.endsWith(">")) {
-                            portDataMalFormado = true;
+                        // Cierre mal escrito (ej: </PortData sin >)
+                        if (!trimmed.equals("</PortData>")) {
+                            String bloqueIncompleto = portDataBuffer.toString();
+                            invalidEstructura("Error estructura: PortData #" + portDataIndex +
+                                    " descartado por apertura sin cierre previo.", bloqueIncompleto + "\n" + line, registrosInvalidos);
+                            portDataBuffer = null;
+                            continue;
                         }
 
-                        countedPortData++;
+                        // Cierre correcto
+                        portDataBuffer.append(line).append("\n");
                         String bloque = portDataBuffer.toString();
 
-                        if (portDataMalFormado) {
-                            invalidEstructura("Error: PortData #" + portDataIndex +
-                                    " descartado por apertura/cierre mal formada (faltaba '>').", bloque, registrosInvalidos);
-                        } else if (validatePortDataBlock(bloque, portDataIndex, registrosInvalidos, isCancelados)) {
-                            sanitized.append(bloque);
+                        boolean valido;
+                        if (isCancelados) {
+                            valido = validatePortDataCancelados(bloque, portDataIndex, registrosInvalidos);
                         } else {
-                            invalidEstructura("Error: PortData #" + portDataIndex +
-                                    " descartado por bloque incompleto o basura intermedia.", bloque, registrosInvalidos);
+                            valido = validatePortDataPortados(bloque, portDataIndex, registrosInvalidos);
+                        }
+
+                        if (valido) {
+                            sanitizedBlocks.append(bloque);
+                        } else {
+                            invalidEstructura("Error estructura: PortData #" + portDataIndex +
+                                    " descartado por contenido inválido en el bloque.", bloque, registrosInvalidos);
                         }
 
                         portDataBuffer = null;
-                        portDataMalFormado = false;
                     } else {
-                        // cierre sin apertura
-                        portDataIndex++;
-                        invalidEstructura("Error: PortData #" + portDataIndex +
-                                " descartado por cierre sin apertura válida.", line, registrosInvalidos);
+                        invalidEstructura("Error informativo: Texto basura fuera de PortData.", line, registrosInvalidos);
                     }
                     continue;
                 }
 
-                // --- Dentro de PortData ---
+                // === Dentro de PortData ===
                 if (portDataBuffer != null) {
                     portDataBuffer.append(line).append("\n");
                 } else {
                     if (!trimmed.isEmpty()) {
-                        invalidEstructura("Error: Texto basura fuera de PortData.", line, registrosInvalidos);
+                        invalidEstructura("Error informativo: Texto basura fuera de PortData.", line, registrosInvalidos);
                     }
                 }
             }
 
-            // --- Si quedó un PortData abierto al final ---
+            // === Si quedó un PortData abierto ===
             if (portDataBuffer != null) {
                 String bloqueIncompleto = portDataBuffer.toString();
-                invalidEstructura("Error: PortData #" + portDataIndex +
-                        " descartado por falta de cierre </PortData>.", bloqueIncompleto, registrosInvalidos);
+                invalidEstructura("Error estructura: PortData #" + portDataIndex +
+                        " descartado por contenido inválido en el bloque.", bloqueIncompleto, registrosInvalidos);
             }
         }
 
-        // --- Validación global crítica ---
-        if (!headerOk) {
-            invalidEstructura("Error crítico: Falta apertura <NPCData>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!footerOk) {
-            invalidEstructura("Error crítico: Falta cierre </NPCData>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!messageNameOk) {
-            invalidEstructura("Error crítico: Falta o mal formada la etiqueta <MessageName>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!timestampOk) {
-            invalidEstructura("Error crítico: Falta o mal formado el <Timestamp>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!numMessagesOk) {
-            invalidEstructura("Error crítico: Falta o mal formado <NumberOfMessages>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!portDataListOpen) {
-            invalidEstructura("Error crítico: Falta apertura <PortDataList>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!portDataListClose) {
-            invalidEstructura("Error crítico: Falta cierre </PortDataList>.", null, registrosInvalidos);
-            return null;
-        }
-
+        // Validación de conteo vs cabecera
         if (expectedNumMessages >= 0 && expectedNumMessages != countedPortData) {
-            String diffMsg = "Error: Registros encontrados " + countedPortData +
+            String diffMsg = "Error informativo: Registros encontrados " + countedPortData +
                     " difiere de lo señalado en el XML (" + expectedNumMessages + ")";
-            invalidEstructura(diffMsg, null, registrosInvalidos);
+            invalidEstructura(diffMsg, "", registrosInvalidos);
         }
 
-        return new InputSource(new StringReader(sanitized.toString()));
+        // === Envolver con cabecera/pie correctos ===
+        if (sanitizedBlocks.length() > 0) {
+            StringBuilder finalXml = new StringBuilder();
+            finalXml.append(header);
+            finalXml.append(sanitizedBlocks);
+            finalXml.append(footer);
+
+            return new InputSource(new StringReader(finalXml.toString()));
+        }
+
+        return null; // si no hubo nada válido
     }
 
 
-   /*
-    private InputSource sanitizeAndValidateXml(final File original,
-                                               final List<String> registrosInvalidos,
-                                               final boolean isCancelados) throws IOException {
+    // === Constantes globales en tu clase ===
+    private static final Pattern TAG_PATTERN = Pattern.compile("<(/?)([A-Za-z][A-Za-z0-9]*)\\b[^>]*>");
 
-        final StringBuilder sanitized = new StringBuilder();
-        boolean headerOk = false;
-        boolean footerOk = false;
-        boolean messageNameOk = false;
-        boolean timestampOk = false;
-        boolean numMessagesOk = false;
-        boolean portDataListOpen = false;
-        boolean portDataListClose = false;
+    private static final Set<String> ALLOWED_COMMON = new HashSet<>(Arrays.asList(
+            "PortData","PortID","PortType","Action",
+            "NumberRanges","NumberRange","NumberFrom","NumberTo","isMPP",
+            "RIDA","RCR","DIDA","DCR","ActionDate"
+    ));
 
-        int expectedNumMessages = -1;
-        int countedPortData = 0;
+    // === Etiquetas que aceptan contenido de texto entre apertura/cierre ===
+    private static final Set<String> TEXTUAL_TAGS = new HashSet<>(Arrays.asList(
+            "PortID","PortType","Action",
+            "NumberFrom","NumberTo","isMPP",
+            "RIDA","RCR","DIDA","DCR","ActionDate",
+            "AssigneeIDA","AssigneeCR","FolioID" // aplican en cancelados
+    ));
 
-        try (BufferedReader br = new BufferedReader(new FileReader(original))) {
-            String line;
-            StringBuilder portDataBuffer = null;
-            int portDataIndex = 0;
+    private static final Set<String> ALLOWED_CANCELADOS_EXTRA = new HashSet<>(Arrays.asList(
+            "AssigneeIDA","AssigneeCR","FolioID" // FolioID se ignora si está bien formado
+    ));
 
-            while ((line = br.readLine()) != null) {
-                String trimmed = line.trim();
+    private boolean validatePortDataPortados(String portDataXml,
+                                             int index,
+                                             List<String> registrosInvalidos) {
 
-                // --- Validación global de etiquetas mal formadas ---
-                if ((trimmed.startsWith("<") || trimmed.startsWith("</")) && !trimmed.endsWith(">")) {
-                    invalidEstructura("Error: Etiqueta mal formada detectada", line, registrosInvalidos);
-                    if (portDataBuffer != null) {
-                        portDataIndex++;
-                        invalidEstructura("PortData #" + portDataIndex +
-                                " descartado por contener etiqueta mal formada.", portDataBuffer.toString(), registrosInvalidos);
-                        portDataBuffer = null;
-                    }
-                    continue;
-                }
+        String xml = portDataXml.trim();
 
-                // --- Cabecera raíz ---
-                if (trimmed.startsWith("<?xml")) {
-                    sanitized.append(line).append("\n");
-                    continue;
-                }
-                if (trimmed.startsWith("<NPCData")) {
-                    sanitized.append(line).append("\n");
-                    headerOk = true;
-                    continue;
-                }
-                if (trimmed.startsWith("</NPCData")) {
-                    sanitized.append(line).append("\n");
-                    footerOk = true;
-                    break; // fin del archivo válido
-                }
+        if (!xml.startsWith("<PortData>") || !xml.endsWith("</PortData>")) {
+            return false;
+        }
 
-                // --- Cabecera interna ---
-                if (trimmed.startsWith("<MessageName")) {
-                    if (trimmed.matches("<MessageName>.*</MessageName>")) {
-                        messageNameOk = true;
-                    } else {
-                        invalidEstructura("Error crítico: Etiqueta <MessageName> mal formada.", line, registrosInvalidos);
-                    }
-                    sanitized.append(line).append("\n");
-                    continue;
-                }
+        // --- Etiquetas permitidas para portados ---
+        Set<String> allowed = new HashSet<>(ALLOWED_COMMON);
 
-                if (trimmed.startsWith("<Timestamp")) {
-                    if (trimmed.matches("<Timestamp>\\d{14}</Timestamp>")) { // yyyyMMddHHmmss
-                        timestampOk = true;
-                    } else {
-                        invalidEstructura("Error crítico: <Timestamp> inválido o mal formado.", line, registrosInvalidos);
-                    }
-                    sanitized.append(line).append("\n");
-                    continue;
-                }
+        Deque<String> stack = new ArrayDeque<>();
+        Matcher m = TAG_PATTERN.matcher(xml);
+        int lastEnd = 0;
 
-                if (trimmed.startsWith("<NumberOfMessages")) {
-                    try {
-                        expectedNumMessages = Integer.parseInt(trimmed.replaceAll("\\D+", ""));
-                        numMessagesOk = true;
-                    } catch (Exception e) {
-                        invalidEstructura("Error crítico: No se pudo leer <NumberOfMessages>", line, registrosInvalidos);
-                    }
-                    sanitized.append(line).append("\n");
-                    continue;
-                }
-
-                if (trimmed.startsWith("<PortDataList")) {
-                    sanitized.append(line).append("\n");
-                    portDataListOpen = true;
-                    continue;
-                }
-                if (trimmed.startsWith("</PortDataList")) {
-                    sanitized.append(line).append("\n");
-                    portDataListClose = true;
-                    continue;
-                }
-
-                // --- PortData open ---
-                if (trimmed.startsWith("<PortData")) {
-                    portDataBuffer = new StringBuilder();
-                    portDataBuffer.append(line).append("\n");
-                    continue;
-                }
-
-                // --- PortData close ---
-                if (trimmed.startsWith("</PortData")) {
-                    if (portDataBuffer != null) {
-                        portDataBuffer.append(line).append("\n");
-                        portDataIndex++;
-                        countedPortData++;
-
-                        String bloque = portDataBuffer.toString();
-                        if (validatePortDataBlock(bloque, portDataIndex, registrosInvalidos, isCancelados)) {
-                            sanitized.append(bloque); // válido
-                        } else {
-                            invalidEstructura("Error: PortData #" + portDataIndex +
-                                    " descartado por bloque incompleto o basura intermedia.", bloque, registrosInvalidos);
-                        }
-                        portDataBuffer = null;
-                    } else {
-                        // cierre sin apertura
-                        portDataIndex++;
-                        invalidEstructura("Error: PortData #" + portDataIndex +
-                                " descartado por estructura inválida en la apertura/cierre del bloque.", line, registrosInvalidos);
-                    }
-                    continue;
-                }
-
-                // --- Dentro de PortData ---
-                if (portDataBuffer != null) {
-                    portDataBuffer.append(line).append("\n");
-                } else {
-                    // Texto fuera de PortData pero no cabecera → basura real
-                    if (!trimmed.isEmpty()) {
-                        invalidEstructura("Error: Texto basura fuera de PortData.", line, registrosInvalidos);
+        while (m.find()) {
+            if (lastEnd < m.start()) {
+                String between = xml.substring(lastEnd, m.start());
+                if (between != null && !between.trim().isEmpty()) {
+                    String current = stack.peek();
+                    if (current == null || !TEXTUAL_TAGS.contains(current)) {
+                        return false;
                     }
                 }
             }
+            lastEnd = m.end();
+
+            String slash = m.group(1);
+            String name  = m.group(2);
+
+            if (!allowed.contains(name)) {
+                return false;
+            }
+
+            if (slash.isEmpty()) {
+                stack.push(name);
+            } else {
+                if (stack.isEmpty() || !stack.peek().equals(name)) {
+                    return false;
+                }
+                stack.pop();
+            }
         }
 
-        // --- Validación global crítica ---
-        if (!headerOk) {
-            invalidEstructura("Error crítico: Falta apertura <NPCData>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!footerOk) {
-            invalidEstructura("Error crítico: Falta cierre </NPCData>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!messageNameOk) {
-            invalidEstructura("Error crítico: Falta o mal formada la etiqueta <MessageName>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!timestampOk) {
-            invalidEstructura("Error crítico: Falta o mal formado el <Timestamp>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!numMessagesOk) {
-            invalidEstructura("Error crítico: Falta o mal formado <NumberOfMessages>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!portDataListOpen) {
-            invalidEstructura("Error crítico: Falta apertura <PortDataList>.", null, registrosInvalidos);
-            return null;
-        }
-        if (!portDataListClose) {
-            invalidEstructura("Error crítico: Falta cierre </PortDataList>.", null, registrosInvalidos);
-            return null;
+        if (lastEnd < xml.length() && !xml.substring(lastEnd).trim().isEmpty()) {
+            return false;
         }
 
-        // Validación de conteo de mensajes
-        if (expectedNumMessages >= 0 && expectedNumMessages != countedPortData) {
-            String diffMsg = "Error: Registros encontrados " + countedPortData +
-                    " difiere de lo señalado en el XML (" + expectedNumMessages + ")";
-            invalidEstructura(diffMsg, null, registrosInvalidos);
+        if (!stack.isEmpty()) {
+            return false;
         }
 
-        // Generamos InputSource solo si pasó validación completa
-        String sanitizedXml = sanitized.toString();
-        return new InputSource(new StringReader(sanitizedXml));
+        // Validar estructura NumberRanges obligatoria
+        if (!(xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<NumberFrom>.*</NumberFrom>.*</NumberRange>.*</NumberRanges>.*")
+                && xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<NumberTo>.*</NumberTo>.*</NumberRange>.*</NumberRanges>.*")
+                && xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<isMPP>.*</isMPP>.*</NumberRange>.*</NumberRanges>.*"))) {
+            return false;
+        }
+
+        // Requeridos en portados
+        List<String> required = Arrays.asList(
+                "PortID","PortType","Action",
+                "NumberRanges","NumberRange","NumberFrom","NumberTo","isMPP",
+                "RIDA","RCR","ActionDate"
+        );
+
+        List<String> singletons = new ArrayList<>(required);
+        List<String> optional = Arrays.asList("DIDA","DCR");
+        singletons.addAll(optional);
+
+        for (String tag : singletons) {
+            int opens = countExact(xml, "<" + tag + ">");
+            int closes = countExact(xml, "</" + tag + ">");
+            if (opens != closes || opens > 1) {
+                if (optional.contains(tag) && opens == 0 && closes == 0) continue;
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    */
+    private boolean validatePortDataCancelados(String portDataXml,
+                                               int index,
+                                               List<String> registrosInvalidos) {
+
+        String xml = portDataXml.trim();
+
+        if (!xml.startsWith("<PortData>") || !xml.endsWith("</PortData>")) {
+            return false;
+        }
+
+        // --- Etiquetas permitidas para cancelados ---
+        Set<String> allowed = new HashSet<>(ALLOWED_COMMON);
+        //allowed.addAll(ALLOWED_CANCELADOS_EXTRA);
+        allowed.add("AssigneeIDA");
+        allowed.add("AssigneeCR");
+        allowed.add("FolioID");
+
+        Deque<String> stack = new ArrayDeque<>();
+        Matcher m = TAG_PATTERN.matcher(xml);
+        int lastEnd = 0;
+
+        while (m.find()) {
+            if (lastEnd < m.start()) {
+                String between = xml.substring(lastEnd, m.start());
+                if (between != null && !between.trim().isEmpty()) {
+                    String current = stack.peek();
+                    if (current == null || !TEXTUAL_TAGS.contains(current)) {
+                        return false;
+                    }
+                }
+            }
+            lastEnd = m.end();
+
+            String slash = m.group(1);
+            String name  = m.group(2);
+
+            if (!allowed.contains(name)) {
+                return false;
+            }
+
+            if (slash.isEmpty()) {
+                stack.push(name);
+            } else {
+                if (stack.isEmpty() || !stack.peek().equals(name)) {
+                    return false;
+                }
+                stack.pop();
+            }
+        }
+
+        if (lastEnd < xml.length() && !xml.substring(lastEnd).trim().isEmpty()) {
+            return false;
+        }
+
+        if (!stack.isEmpty()) {
+            return false;
+        }
+
+        // Validar estructura NumberRanges obligatoria
+        if (!(xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<NumberFrom>.*</NumberFrom>.*</NumberRange>.*</NumberRanges>.*")
+                && xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<NumberTo>.*</NumberTo>.*</NumberRange>.*</NumberRanges>.*")
+                && xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<isMPP>.*</isMPP>.*</NumberRange>.*</NumberRanges>.*"))) {
+            return false;
+        }
+
+        // Requeridos en cancelados (portados + Assignee*)
+        List<String> required = Arrays.asList(
+                "PortID","PortType","Action",
+                "NumberRanges","NumberRange","NumberFrom","NumberTo","isMPP",
+                "RIDA","RCR","ActionDate",
+                "AssigneeIDA","AssigneeCR"
+        );
+
+        // Opcionales en cancelados (portados + FolioID)
+        List<String> optional = Arrays.asList("DIDA","DCR","FolioID");
+
+        List<String> singletons = new ArrayList<>(required);
+        singletons.addAll(optional);
+
+        for (String tag : singletons) {
+            int opens = countExact(xml, "<" + tag + ">");
+            int closes = countExact(xml, "</" + tag + ">");
+            if (opens != closes || opens > 1) {
+                if (optional.contains(tag) && opens == 0 && closes == 0) continue;
+                return false;
+            }
+        }
+
+        return true;
+    }
 
 
 
-
-
-    /**
-     * Valida un bloque <PortData> contra la estructura esperada.
-     * Solo revisa apertura/cierre, orden de tags y que estén presentes.
-     */
-    /**
-     * Valida un bloque <PortData>.
-     * - Revisa que tenga los tags obligatorios.
-     * - Ignora comentarios y orden.
-     * - Si faltan varios tags, acumula todos en un único mensaje.
-     */
+    // === Método principal: valida SOLO estructura de un bloque PortData ===
     private boolean validatePortDataBlock(String portDataXml,
                                           int index,
                                           List<String> registrosInvalidos,
                                           boolean isCancelados) {
 
-        // Tags obligatorios para PORTADOS
-        List<String> expectedPortados = Arrays.asList(
-                "PortID", "PortType", "Action",
-                "NumberRanges", "NumberRange", "NumberFrom", "NumberTo", "isMPP",
-                "RIDA", "RCR", "ActionDate"
-        );
+        // Ignorar FolioID si existe (se elimina su contenido para no validar estructura interna)
+        String xml = portDataXml.replaceAll("(?s)<FolioID>.*?</FolioID>", "").trim();
 
-        // Tags obligatorios para CANCELADOS
-        List<String> expectedCancelados = Arrays.asList(
-                "PortID", "FolioID", "PortType", "Action",
-                "NumberRanges", "NumberRange", "NumberFrom", "NumberTo", "isMPP",
-                "RIDA", "RCR",
-                "AssigneeIDA", "AssigneeCR", "ActionDate"
-        );
-
-        List<String> expected = isCancelados ? expectedCancelados : expectedPortados;
-
-        // 1. Limpiar comentarios y espacios
-        String cleaned = portDataXml.replaceAll("<!--.*?-->", "").trim();
-
-        // 2. Revisar todos los tags obligatorios
-        List<String> faltantes = new ArrayList<>();
-        for (String tag : expected) {
-            String regex = "<" + tag + ">([\\s\\S]*?)</" + tag + ">";
-            if (!cleaned.matches("(?s).*" + regex + ".*")) {
-                faltantes.add("<" + tag + ">");
-            }
-        }
-
-        // 3. Si hubo faltantes, acumulamos en un único mensaje
-        if (!faltantes.isEmpty()) {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < faltantes.size(); i++) {
-                sb.append(faltantes.get(i));
-                if (i < faltantes.size() - 1) {
-                    sb.append(", ");
-                }
-            }
-
-            registrosInvalidos.add("Error: PortData #" + index +
-                    " descartado por contenido inválido en el bloque. Faltan o están mal cerrados: " +
-                    sb.toString());
-            registrosInvalidos.add(portDataXml);
+        // 0) Debe envolver exactamente un PortData abierto/cerrado
+        if (!xml.startsWith("<PortData>") || !xml.endsWith("</PortData>")) {
             return false;
         }
 
+        // Construir set de etiquetas permitidas
+        Set<String> allowed = new HashSet<>(ALLOWED_COMMON);
+        if (isCancelados) {
+            allowed.addAll(ALLOWED_CANCELADOS_EXTRA);
+        }
 
-        // 4. Bloque válido
+        Deque<String> stack = new ArrayDeque<>();
+        Matcher m = TAG_PATTERN.matcher(xml);
+        int lastEnd = 0;
+
+        while (m.find()) {
+            // --- Texto entre tags ---
+            if (lastEnd < m.start()) {
+                String between = xml.substring(lastEnd, m.start());
+                // permitimos espacios en blanco, pero NO texto no vacío
+                if (between != null && !between.trim().isEmpty()) {
+                    String current = stack.peek(); // etiqueta actualmente abierta
+                    // Solo se admite contenido textual si estamos dentro de una etiqueta hoja
+                    if (current == null || !TEXTUAL_TAGS.contains(current)) {
+                        return false; // texto donde no corresponde => bloque inválido
+                    }
+                }
+            }
+            lastEnd = m.end();
+
+            String slash = m.group(1);
+            String name  = m.group(2);
+
+            if (!allowed.contains(name)) {
+                return false;
+            }
+
+            if (slash.isEmpty()) {
+                stack.push(name);
+            } else {
+                if (stack.isEmpty() || !stack.peek().equals(name)) {
+                    return false;
+                }
+                stack.pop();
+            }
+        }
+
+        // Texto residual después del último tag
+        if (lastEnd < xml.length() && !xml.substring(lastEnd).trim().isEmpty()) {
+            return false;
+        }
+
+        // Si quedó algo sin cerrar → inválido
+        if (!stack.isEmpty()) {
+            return false;
+        }
+
+        // Validar estructura de NumberRanges obligatoria
+        if (!(xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<NumberFrom>.*</NumberFrom>.*</NumberRange>.*</NumberRanges>.*")
+                && xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<NumberTo>.*</NumberTo>.*</NumberRange>.*</NumberRanges>.*")
+                && xml.matches("(?s).*<NumberRanges>.*<NumberRange>.*<isMPP>.*</isMPP>.*</NumberRange>.*</NumberRanges>.*"))) {
+            return false;
+        }
+
+        // Validar unicidad (no más de una vez) de etiquetas simples
+        List<String> required = new ArrayList<>(Arrays.asList(
+                "PortID","PortType","Action",
+                "NumberRanges","NumberRange","NumberFrom","NumberTo","isMPP",
+                "RIDA","RCR","ActionDate"
+        ));
+        if (isCancelados) {
+            required.addAll(Arrays.asList("AssigneeIDA","AssigneeCR"));
+        }
+
+        List<String> singletons = new ArrayList<>(required);
+        List<String> optional = Arrays.asList("DIDA","DCR");
+        singletons.addAll(optional);
+
+        for (String tag : singletons) {
+            int opens = countExact(xml, "<" + tag + ">");
+            int closes = countExact(xml, "</" + tag + ">");
+            if (opens != closes || opens > 1) {
+                if (optional.contains(tag) && opens == 0 && closes == 0) continue;
+                return false;
+            }
+        }
+
+        // Si pasó todos los chequeos, la estructura es válida
         return true;
     }
 
+    // Método auxiliar para marcar inválido un PortData
+    private boolean markInvalid(int index, String portDataXml, List<String> registrosInvalidos) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Error estructura: PortData #")
+                .append(index)
+                .append(" descartado por contenido inválido en el bloque.\n")
+                .append(">> Contexto:\n")
+                .append(portDataXml);
+
+        registrosInvalidos.add(sb.toString());
+        return false;
+    }
+
+    // === Utilidad para conteo exacto ===
+    private static int countExact(String text, String token) {
+        int idx = 0, c = 0;
+        while ((idx = text.indexOf(token, idx)) >= 0) {
+            c++;
+            idx += token.length();
+        }
+        return c;
+    }
 
     /**
      * Extrae el valor simple de un tag de un bloque XML.
@@ -1426,7 +1534,6 @@ public class PortabilidadService implements IPortabilidadService {
         }
         return null;
     }
-
 
     /*
     @Override
@@ -1629,22 +1736,63 @@ public class PortabilidadService implements IPortabilidadService {
                     !tmpPorted.isFile() || !tmpDeleted.isFile() ||
                     tmpPorted.length() == 0 || tmpDeleted.length() == 0) {
 
+                // Tomar solo la ruta del directorio, sin el nombre del archivo
+                String basePath = null;
+                if (remoteFilePortedPath != null) {
+                    File f = new File(remoteFilePortedPath.replace("file:/", ""));
+                    basePath = f.getParent(); // nos quedamos con la carpeta
+                }
+                if (basePath == null) {
+                    basePath = "."; // fallback
+                }
+
                 String causa;
                 if (!tmpPorted.exists() || !tmpDeleted.exists() ||
                         !tmpPorted.isFile() || !tmpDeleted.isFile()) {
                     causa = String.format(
                             "Sincronización ABD: Directorio/archivos de portados/cancelados no encontrados en la ruta [%s].",
-                            remoteFilePortedPath
+                            basePath
                     );
                 } else {
                     causa = String.format(
                             "Sincronización ABD: Archivos de portados/cancelados encontrados en la ruta [%s], pero se detectaron vacíos.",
-                            remoteFilePortedPath
+                            basePath
                     );
                 }
 
                 LOGGER.error("[syncBDDPortabilidadAsync] {}", causa);
                 bitacoraService.add(causa);
+
+                if (status != null) {
+                    status.setEstatus(EstatusSincronizacion.ESTATUS_PORT_ERR_COMM);
+                    status.setTs(new Date());
+                }
+
+                enviarMailErrorABDDetalle(causa, localMode);
+                return;
+            }
+
+            // ============================
+            // Validar cabecera/pie de ambos XML ANTES de procesar
+            // ============================
+            List<String> invalidosPort = new ArrayList<>();
+            List<String> invalidosCanc = new ArrayList<>();
+
+            boolean headerPortOk = sanitizeHeaderAndFooter(tmpPorted, invalidosPort);
+            boolean headerCancOk = sanitizeHeaderAndFooter(tmpDeleted, invalidosCanc);
+
+            if (!headerPortOk || !headerCancOk) {
+                String causa = "Error crítico en cabecera/pie de XML: "
+                        + (!headerPortOk ? "Portados " : "")
+                        + (!headerCancOk ? "Cancelados" : "");
+                LOGGER.error("[syncBDDPortabilidadAsync] {}", causa);
+
+                if (!invalidosPort.isEmpty()) {
+                    generarLogInvalidos(invalidosPort, "Portados");
+                }
+                if (!invalidosCanc.isEmpty()) {
+                    generarLogInvalidos(invalidosCanc, "Cancelados");
+                }
 
                 if (status != null) {
                     status.setEstatus(EstatusSincronizacion.ESTATUS_PORT_ERR_COMM);
@@ -1680,17 +1828,21 @@ public class PortabilidadService implements IPortabilidadService {
             status.setProcesadasTs(res.getProcesadasTs());
             status.setActionDateLote(res.getActionDateLoteDate());
 
+            /*
             LOGGER.info("[syncBDDPortabilidadAsync] Resumen detallado: Insertados={}, Actualizados={}, NoPersistidos={}, ErroresEstructura={}",
                     res.getTotalInsertados(),
                     res.getTotalActualizados(),
                     res.getTotalNoPersistidos(),
                     res.getTotalErrorEstructura());
 
+             */
+
             // ============================
             // Procesamiento de cancelados
             // status = me.parseDeleted(tmpDeleted, status);
             // ============================
             ResultadoValidacionCSV resultadocanc = me.parseDeleted(tmpDeleted, status);
+
             // ============================
             // Fusionar resultados de cancelados en res
             // ============================
@@ -1721,7 +1873,7 @@ public class PortabilidadService implements IPortabilidadService {
             status.setPortProcesadas(totalPort);
             status.setPortCanceladas(totalCancel);
 
-            LOGGER.info("[syncBDDPortabilidadAsync] Totales en BD: portados={}, cancelados={}", totalPort, totalCancel);
+            //LOGGER.info("[syncBDDPortabilidadAsync] Totales en BD: portados={}, cancelados={}", totalPort, totalCancel);
 
             // ============================
             // Bitácora y correo
@@ -1823,7 +1975,7 @@ public class PortabilidadService implements IPortabilidadService {
                     status.setPortProcesadas(numerosPortadosDAO.getTotalNumerosPortadosHoy());
 
                     String msg = formatMensaje(BIT_MSG_SYNC_OK, status);
-                    LOGGER.info("+++++++++++++ " + msg);
+                    //LOGGER.info("+++++++++++++ " + msg);
                     bitacoraService.add(msg);
 //                    enviarMailSyncOk(status);
                     portaciones = true;
@@ -1880,7 +2032,7 @@ public class PortabilidadService implements IPortabilidadService {
                     status.setPortCanceladas((numerosCanceladosDAO.getTotalNumerosCanceladosHoy()));
 
                     String msg = formatMensaje(BIT_MSG_SYNC_OK, status);
-                    LOGGER.info("+++++++++++++ " + msg);
+                    //LOGGER.info("+++++++++++++ " + msg);
                     bitacoraService.add(msg);
                     //enviarMailSyncOk(status);
                     cancelados = true;
@@ -2036,14 +2188,14 @@ public class PortabilidadService implements IPortabilidadService {
             BigDecimal portProcesadas = numerosPortadosDAO.getTotalNumerosPortadosHoy();
             BigDecimal portCanceladas = numerosCanceladosDAO.getTotalNumerosCanceladosHoy();
 
-            LOGGER.info("[syncBDDPortabilidad] Totales procesadas hoy: portProcesadas={}, portCanceladas={}", portProcesadas, portCanceladas);
+            //LOGGER.info("[syncBDDPortabilidad] Totales procesadas hoy: portProcesadas={}, portCanceladas={}", portProcesadas, portCanceladas);
 
             // Obtenemos los totales que ralmente se ha registrado en BD
             status.setPortProcesadas(numerosPortadosDAO.getTotalNumerosPortadosHoy());
             status.setPortCanceladas(numerosCanceladosDAO.getTotalNumerosCanceladosHoy());
 
             String msg = formatMensaje(BIT_MSG_SYNC_MANUAL_OK, status);
-            LOGGER.info("[syncBDDPortabilidad] Mensaje bitácora OK: {}", msg);
+            //LOGGER.info("[syncBDDPortabilidad] Mensaje bitácora OK: {}", msg);
             bitacoraService.add(usuario, msg);
         } catch (FileNotFoundException e) {
             LOGGER.error("[syncBDDPortabilidad] No se puede acceder al archivo: {}", file, e);
@@ -2079,10 +2231,10 @@ public class PortabilidadService implements IPortabilidadService {
             status.setTs(new Date());
             //status.setTs(FECHA_PROCESO); // FJAH 28.05.2025 Refactorizada
             saveStatus(status);
-            LOGGER.info("[syncBDDPortabilidad] FIN bloque finally");
+            //LOGGER.info("[syncBDDPortabilidad] FIN bloque finally");
         }
 
-        LOGGER.info("[syncBDDPortabilidad] FIN OK");
+        //LOGGER.info("[syncBDDPortabilidad] FIN OK");
     }
 
     @Override
@@ -2274,14 +2426,14 @@ public class PortabilidadService implements IPortabilidadService {
             // ====== Archivo espejo en local ======
             if (localMode) {
                 generarArchivoEspejoCorreo(subject, body.toString(), basePath, fechaLogs);
-                LOGGER.info("[LocalMode] Archivo espejo generado en {}", basePath);
+                //("[LocalMode] Archivo espejo generado en {}", basePath);
             } else {
-                LOGGER.info("[FTPMODE] No se genera archivo espejo en PROD");
+                //LOGGER.info("[FTPMODE] No se genera archivo espejo en PROD");
             }
 
             // ====== Enviar correo ======
             mailService.sendEmail(to, subjectWithHost.toString(), body.toString());
-            LOGGER.info("Correo de resumen detallado enviado correctamente.");
+            //LOGGER.info("Correo de resumen detallado enviado correctamente.");
 
         } catch (Exception e) {
             LOGGER.error("Error general en armado/envío de mail detallado", e);
@@ -2307,41 +2459,36 @@ public class PortabilidadService implements IPortabilidadService {
         return count;
     }
 
-    // Estructura inválida: deduplicar por PortID
+    // Estructura inválida: contar bloques <PortData>
     private int contarErroresEstructura(File logFile) {
-        Set<String> ids = new HashSet<>();
+        int count = 0;
         try (BufferedReader br = new BufferedReader(new FileReader(logFile))) {
             String line;
-            String currentPortId = null;
             while ((line = br.readLine()) != null) {
-                if (line.contains("<PortID>")) {
-                    currentPortId = line.replaceAll(".*<PortID>(.*?)</PortID>.*", "$1").trim();
-                }
-                if (line.startsWith("Error:") && currentPortId != null) {
-                    ids.add(currentPortId);
+                if (line.matches(".*<PortData>.*")) {
+                    count++;
                 }
             }
         } catch (Exception e) {
             LOGGER.warn("No se pudo contar errores de estructura en {}", logFile.getName(), e);
         }
-        return ids.size();
+        return count;
     }
 
-    // Contenido inválido: deduplicar por PortID
+    // Contenido inválido (CSV): contar bloques <PortData>
     private int contarErroresCSV(File logFile) {
-        Set<String> ids = new HashSet<>();
+        int count = 0;
         try (BufferedReader br = new BufferedReader(new FileReader(logFile))) {
             String line;
             while ((line = br.readLine()) != null) {
-                if (line.contains("<PortID>")) {
-                    String id = line.replaceAll(".*<PortID>(.*?)</PortID>.*", "$1").trim();
-                    ids.add(id);
+                if (line.matches(".*<PortData>.*")) {
+                    count++;
                 }
             }
         } catch (Exception e) {
             LOGGER.warn("No se pudo contar errores CSV en {}", logFile.getName(), e);
         }
-        return ids.size();
+        return count;
     }
 
     // Fallidos XML: cuenta PortData
@@ -2373,9 +2520,9 @@ public class PortabilidadService implements IPortabilidadService {
             File dir = new File(basePath);
             if (!dir.exists()) {
                 if (dir.mkdirs()) {
-                    LOGGER.info("Directorio {} creado para archivo espejo de correo", dir.getAbsolutePath());
+                    //LOGGER.info("Directorio {} creado para archivo espejo de correo", dir.getAbsolutePath());
                 } else {
-                    LOGGER.warn("No se pudo crear directorio {}, se usará directorio actual", basePath);
+                    //LOGGER.warn("No se pudo crear directorio {}, se usará directorio actual", basePath);
                     dir = new File(".");
                 }
             }
@@ -2410,36 +2557,69 @@ public class PortabilidadService implements IPortabilidadService {
             StringBuilder subjectWithHost = new StringBuilder();
             subjectWithHost.append(subject).append(":Host:").append(getHostName());
 
-            StringBuilder sbBody = new StringBuilder();
-            sbBody.append(paramService.getParamByName(ParametrosABD.ABD_ERROR_SERVIDOR));
-            sbBody.append("\nDescripción detallada del error: ").append(causa);
+            // ====== Revisión de archivos generados ======
+            String basePath = paramService.getParamByName("port_XMLLOG_path.portados");
+            if (StringUtils.isEmpty(basePath)) {
+                basePath = ".";
+            }
 
-            // === Enviar correo normal
-            mailService.sendEmail(to, subjectWithHost.toString(), sbBody.toString());
+            String fechaLogs = new SimpleDateFormat("yyyyMMdd").format(new Date());
 
-            // === Generar espejo solo en modo local/QA
-            LOGGER.info("[LocalMode] valor localmodel: {}", localMode);
+            // Archivos PORTADOS
+            File logEstructuraPort = new File(basePath, "port_num_Portados_XML_estructuraInvalidos_" + fechaLogs + ".log");
+            File logCsvPort        = new File(basePath, "port_num_portados_CSVinvalidos_" + fechaLogs + ".log");
+
+            // Archivos CANCELADOS
+            File logEstructuraCanc = new File(basePath, "port_num_Cancelados_XML_estructuraInvalidos_" + fechaLogs + ".log");
+            File logCsvCanc        = new File(basePath, "port_num_cancelados_CSVinvalidos_" + fechaLogs + ".log");
+
+            // ====== Construcción del body en HTML ======
+            StringBuilder body = new StringBuilder();
+            body.append("<html><body style='font-family: monospace;'>");
+            body.append("<b>Se detectó un error crítico en la sincronización ABD.</b><br><br>");
+            body.append("Descripción detallada del error:<br>");
+            body.append("&nbsp;&nbsp;").append(causa).append("<br><br>");
+
+            // ====== Archivos de log generados ======
+            StringBuilder rutas = new StringBuilder();
+            if (logEstructuraPort.exists()) rutas.append("&nbsp;&nbsp;- ").append(logEstructuraPort.getAbsolutePath()).append("<br>");
+            if (logCsvPort.exists())        rutas.append("&nbsp;&nbsp;- ").append(logCsvPort.getAbsolutePath()).append("<br>");
+            if (logEstructuraCanc.exists()) rutas.append("&nbsp;&nbsp;- ").append(logEstructuraCanc.getAbsolutePath()).append("<br>");
+            if (logCsvCanc.exists())        rutas.append("&nbsp;&nbsp;- ").append(logCsvCanc.getAbsolutePath()).append("<br>");
+
+            if (rutas.length() > 0) {
+                body.append("<b>Archivos de log generados:</b><br>");
+                body.append(rutas);
+                body.append("<br>");
+            } else {
+                body.append("No se generaron archivos de log adicionales.<br><br>");
+            }
+
+            body.append("Fin del reporte automático.<br>");
+            body.append("</body></html>");
+
+            // ====== Generar archivo espejo en local/QA ======
+            //LOGGER.info("[LocalMode] valor localmode: {}", localMode);
             if (localMode) {
-                String basePath = paramService.getParamByName("port_XMLLOG_path.portados");
-                LOGGER.info("[LocalMode] Archivo espejo ruta: {}", basePath);
-                if (basePath == null || basePath.trim().isEmpty()) {
-                    basePath = ".";
-                }
                 File dir = new File(basePath.trim());
                 if (!dir.exists()) {
                     dir.mkdirs();
                 }
 
                 String fechaActualStr = new SimpleDateFormat("yyyyMMdd").format(new Date());
-                File espejo = new File(dir, "correo_errorABD_" + fechaActualStr + ".txt");
+                File espejo = new File(dir, "correo_errorABD_" + fechaActualStr + ".html");
 
                 try (BufferedWriter bw = new BufferedWriter(new FileWriter(espejo, false))) {
-                    bw.write("Asunto: " + subjectWithHost.toString() + "\n\n");
-                    bw.write(sbBody.toString());
+                    bw.write("Asunto: " + subjectWithHost.toString() + "<br><br>");
+                    bw.write(body.toString());
                 }
 
-                LOGGER.info("[LocalMode] Archivo espejo del correo de error generado en: {}", espejo.getAbsolutePath());
+                //LOGGER.info("[LocalMode] Archivo espejo del correo de error generado en: {}", espejo.getAbsolutePath());
             }
+
+            // ====== Enviar correo ======
+            mailService.sendEmail(to, subjectWithHost.toString(), body.toString());
+            //("Correo de resumen detallado enviado correctamente.");
 
         } catch (Exception e) {
             LOGGER.error("Error enviando/generando correo de error detallado", e);

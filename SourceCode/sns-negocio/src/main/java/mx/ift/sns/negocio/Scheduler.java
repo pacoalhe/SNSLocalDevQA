@@ -525,7 +525,8 @@ public class Scheduler implements IScheduler {
     /**
      * Timer para sincronizar la BDD de portabilidad.
      */
-    @Schedule(hour = "2", minute = "0", persistent = false)
+   //TODO regresar al proceso original 2:00
+    @Schedule(hour = "10", minute = "25", persistent = false)
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     void timeoutABD() {
         LOGGER.info("Inicio timer portabilidad ABD 02:00h"); //FJAH 25Mar2025
@@ -592,7 +593,8 @@ public class Scheduler implements IScheduler {
 	}
     }
 
-    @Schedule(hour = "5", minute = "30", persistent = false)
+    //TODO hora origen 5.30hrs
+    @Schedule(hour = "13", minute = "19", persistent = false)
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     void portacionSNS() {
         LOGGER.info("Inicio timer PMN SNS 05:30h"); //FJAH 25Mar2025

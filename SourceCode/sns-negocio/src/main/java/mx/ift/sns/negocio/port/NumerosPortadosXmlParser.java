@@ -65,8 +65,8 @@ public class NumerosPortadosXmlParser extends DefaultHandler {
             this.writer.close();
         }
 
-        LOGGER.info("XML Portados parseado -> Declarados={}, Generados={}, Invalidos={}",
-                totalDeclarados, totalGenerados, invalidosXml);
+        //LOGGER.info("XML Portados parseado -> Declarados={}, Generados={}, Invalidos={}",
+        //        totalDeclarados, totalGenerados, invalidosXml);
     }
 
     @Override
@@ -120,20 +120,24 @@ public class NumerosPortadosXmlParser extends DefaultHandler {
                 currentNumero.setDcr(toBigDecimal(value));
 
             } else if ("ActionDate".equalsIgnoreCase(qName)) {
+                // Guardar siempre el valor crudo del XML
+                currentNumero.setRawActionDate(value);
+
+                // Intentar parsear solo si son exactamente 14 dígitos
                 try {
-                    if (value != null && !value.isEmpty()) {
+                    if (value != null && value.matches("^\\d{14}$")) {
                         String formatted = value.replaceFirst(
                                 "(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})",
                                 "$1-$2-$3 $4:$5:$6"
                         );
                         Timestamp ts = Timestamp.valueOf(formatted);
-                        currentNumero.setActionDate((Timestamp) ts); //fuerza a Timestamp
+                        currentNumero.setActionDate(ts);
+                    } else {
+                        currentNumero.setActionDate((Timestamp) null);
                     }
                 } catch (Exception e) {
-                    LOGGER.warn("ActionDate inválido: {}", value);
-                    currentNumero.setActionDate((Timestamp) null); //fuerza a Timestamp
+                    currentNumero.setActionDate((Timestamp) null);
                 }
-
             } else if ("PortData".equalsIgnoreCase(qName)) {
                 if (isRegistroValido(currentNumero)) {
                     try {
@@ -238,40 +242,64 @@ public class NumerosPortadosXmlParser extends DefaultHandler {
         return null;
     }
 
+    /**
+     * Valida únicamente que el bloque <PortData> de portados tenga estructura mínima,
+     * sin exigir que los campos obligatorios tengan contenido.
+     *
+     * Los vacíos se escribirán en el CSV como "", y se marcarán después
+     * en mapeaRowANumeroPortado con el motivo específico.
+     */
+    private boolean isRegistroValido(NumeroPortado np) {
+        return np != null
+                // Etiquetas obligatorias de texto: deben existir, aunque estén vacías
+                && np.getPortId()      != null
+                && np.getPortType()    != null
+                && np.getAction()      != null
+                && np.getNumberFrom()  != null
+                && np.getNumberTo()    != null
+                && np.getIsMpp()       != null
+                // Fecha: basta con que la etiqueta exista (contenido vacío se maneja en CSV)
+                && np.getRawActionDate() != null;
+        // Nota: NO validamos RIDA, RCR, DIDA, DCR aquí.
+        // Si vienen vacíos o inválidos, se registran como error en la fase CSV.
+    }
+
+    /*
     private boolean isRegistroValido(NumeroPortado np) {
         return np != null &&
                 np.getPortId() != null && !np.getPortId().isEmpty() &&
-                np.getNumberFrom() != null && !np.getNumberFrom().isEmpty();
+                np.getPortType() != null && !np.getPortType().isEmpty() &&
+                np.getAction() != null && !np.getAction().isEmpty() &&
+                np.getNumberFrom() != null && !np.getNumberFrom().isEmpty() &&
+                np.getNumberTo() != null && !np.getNumberTo().isEmpty() &&
+                np.getIsMpp() != null && !np.getIsMpp().isEmpty() &&
+                np.getRida() != null &&
+                np.getRcr() != null &&
+                //Acepta null en Timestamp si existe rawActionDate en el XML
+                (np.getActionDate() != null ||
+                        (np.getRawActionDate() != null && !np.getRawActionDate().isEmpty()));
     }
+
+     */
 
     private String toCsvRow(NumeroPortado np) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(safe(np.getPortId())).append("|")
-                .append(safe(np.getPortType())).append("|")
-                .append(safe(np.getAction())).append("|")
-                .append(safe(np.getNumberFrom())).append("|")
-                .append(safe(np.getNumberTo())).append("|")
-                .append(safe(np.getIsMpp())).append("|")
-                .append(safeBD(np.getRida())).append("|")
-                .append(safeBD(np.getRcr())).append("|")
-                .append(safeBD(np.getDida())).append("|")
-                .append(safeBD(np.getDcr())).append("|")
-                .append(safeDate(np.getActionDate()));
-        //return sb.toString();
-        String linea = sb.toString();
+        String[] cols = new String[11];
+        cols[0]  = safe(np.getPortId());
+        cols[1]  = safe(np.getPortType());
+        cols[2]  = safe(np.getAction());
+        cols[3]  = safe(np.getNumberFrom());
+        cols[4]  = safe(np.getNumberTo());
+        cols[5]  = safe(np.getIsMpp());
+        cols[6]  = safeBD(np.getRida());
+        cols[7]  = safeBD(np.getRcr());
+        cols[8]  = safeBD(np.getDida());
+        cols[9]  = safeBD(np.getDcr());
+        cols[10] = safe(np.getRawActionDate()); // siempre crudo del XML
 
-        //Validación rápida: contar cuántos separadores trae
-        int pipes = linea.length() - linea.replace("|", "").length();
-        if (pipes < 10) {
-            LOGGER.warn("Línea CSV generada con {} columnas (esperado 11): {}",
-            pipes+1, linea);
-        } else if (totalGenerados < 5) {
-            // Solo para debug: loguear las primeras 5 filas válidas
-            //LOGGER.info("Fila CSV generada [{}]: {}", totalGenerados+1, linea);
-        }
+        return String.join("|", cols);
 
-        return linea;
     }
+
 
     private String safe(String v) {
         return v != null ? v : "";

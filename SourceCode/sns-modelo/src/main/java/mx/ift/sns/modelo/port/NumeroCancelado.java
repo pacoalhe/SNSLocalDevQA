@@ -110,4 +110,17 @@ public class NumeroCancelado extends Numero implements Serializable {
         this.folioId = folioId;
     }
 
+    /** RawActionDate para conservar el valor origen de un XML */
+
+    private String rawActionDate;
+
+    public String getRawActionDate() {
+        return rawActionDate;
+    }
+
+    public void setRawActionDate(String rawActionDate) {
+        this.rawActionDate = rawActionDate;
+    }
+
+
 }

@@ -196,14 +196,14 @@ public class PortadosDAO {
 			ps.setInt(9, toInt(numero.getDida()));
 		} else {
 			ps.setNull(9, java.sql.Types.INTEGER);
-			LOGGER.info("+++++++-------------Dida null");
+			//LOGGER.info("+++++++-------------Dida null");
 		}
 
 		if (numero.getDcr() != null && !"null".equals(numero.getDcr().toString())) {
 			ps.setInt(10, toInt(numero.getDcr()));
 		} else {
 			ps.setNull(10, java.sql.Types.INTEGER);
-			LOGGER.info("+++++++-------------DCR null");
+			//LOGGER.info("+++++++-------------DCR null");
 		}
 
 		ps.setTimestamp(11, numero.getActionDate());
@@ -283,7 +283,7 @@ public class PortadosDAO {
 			 PreparedStatement ps = conn.prepareStatement(SQL)) {
 
 			int borrados = ps.executeUpdate();
-			LOGGER.info("Tabla SS_PORT_NUM_PORTADO limpiada. Registros eliminados={}", borrados);
+			//LOGGER.info("Tabla SS_PORT_NUM_PORTADO limpiada. Registros eliminados={}", borrados);
 
 		} catch (Exception e) {
 			LOGGER.error("Error limpiando SS_PORT_NUM_PORTADO", e);
@@ -376,11 +376,11 @@ public class PortadosDAO {
 				}
 			}
 
-			LOGGER.info("Validación snapshot vs CSV -> Snapshot={}, CSV={}", totalSnapshot, totalFilasCsv);
+			//LOGGER.info("Validación snapshot vs CSV -> Snapshot={}, CSV={}", totalSnapshot, totalFilasCsv);
 
 			// 2. Si coincide → intentar MERGE único desde snapshot
 			if (totalSnapshot == totalFilasCsv) {
-				LOGGER.info("Snapshot completo. Ejecutando MERGE express (único desde snapshot)...");
+				//LOGGER.info("Snapshot completo. Ejecutando MERGE express (único desde snapshot)...");
 
 				String sql =
 						"MERGE INTO PORT_NUM_PORTADO t " +
@@ -408,7 +408,7 @@ public class PortadosDAO {
 
 				try {
 					totalExitos = st.executeUpdate(sql);
-					LOGGER.info("MERGE express ejecutado correctamente. Filas afectadas={}", totalExitos);
+					//LOGGER.info("MERGE express ejecutado correctamente. Filas afectadas={}", totalExitos);
 
 				} catch (SQLException ex) {
 					//Aquí se cambia de estrategia
@@ -447,7 +447,7 @@ public class PortadosDAO {
 		try (Connection conn = dataSource.getConnection();
 			 Statement st = conn.createStatement()) {
 
-			LOGGER.info("Iniciando MERGE por bloques de {} filas. Total registros={}", BLOCK_SIZE, origen.size());
+			//LOGGER.info("Iniciando MERGE por bloques de {} filas. Total registros={}", BLOCK_SIZE, origen.size());
 
 			for (int start = 0; start < origen.size(); start += BLOCK_SIZE) {
 				int end = Math.min(start + BLOCK_SIZE, origen.size());
@@ -508,7 +508,7 @@ public class PortadosDAO {
 				try {
 					int rows = st.executeUpdate(sql);
 					totalExitos += rows;
-					LOGGER.info("Bloque {}-{} ejecutado. Filas afectadas={}, acumuladas={}", start, end - 1, rows, totalExitos);
+					//LOGGER.info("Bloque {}-{} ejecutado. Filas afectadas={}, acumuladas={}", start, end - 1, rows, totalExitos);
 				} catch (SQLException ex) {
 					LOGGER.error("Error en bloque {}-{}, entrando a fallback fila por fila", start, end - 1, ex);
 					for (int j = start; j < end; j++) {
@@ -523,7 +523,7 @@ public class PortadosDAO {
 				}
 			}
 
-			LOGGER.info("MERGE finalizado. Total exitosas={}", totalExitos);
+			//LOGGER.info("MERGE finalizado. Total exitosas={}", totalExitos);
 		}
 		return totalExitos;
 	}
@@ -647,7 +647,7 @@ public class PortadosDAO {
 		try (Connection conn = dataSource.getConnection();
 			 PreparedStatement ps = conn.prepareStatement(SQL)) {
 			int updated = ps.executeUpdate();
-			LOGGER.info("actualizarEstadoFinalActualizar -> {} registros actualizados con estado final", updated);
+			//LOGGER.info("actualizarEstadoFinalActualizar -> {} registros actualizados con estado final", updated);
 		}
 	}
 
@@ -696,7 +696,7 @@ public class PortadosDAO {
 	 * Solo se genera cuando hay registros fallidos.
 	 */
 	public void generarXmlFallidosBatch() throws Exception {
-		LOGGER.info("Iniciando generación de XML con no persistidos (modo batch)...");
+		//LOGGER.info("Iniciando generación de XML con no persistidos (modo batch)...");
 
 		final String SQL_SELECT =
 				"SELECT PORTID, PORTTYPE, ACTION, NUMBERFROM, NUMBERTO, ISMPP, " +
@@ -767,13 +767,13 @@ public class PortadosDAO {
 						.append("    </PortData>\n");
 
 				if (total % 10000 == 0) {
-					LOGGER.info("Escritos {} registros en XML (portados)...", total);
+					//LOGGER.info("Escritos {} registros en XML (portados)...", total);
 				}
 			}
 		}
 
 		if (total == 0) {
-			LOGGER.info("No se generó XML de portados fallidos: no hay registros.");
+			//LOGGER.info("No se generó XML de portados fallidos: no hay registros.");
 			return;
 		}
 
@@ -791,8 +791,11 @@ public class PortadosDAO {
 			writer.write(xmlContent.toString());
 		}
 
+		/*
 		LOGGER.info("Archivo XML (batch) de portados fallidos generado: {} (Total={})",
 				outFile.getAbsolutePath(), total);
+
+		 */
 	}
 
 }

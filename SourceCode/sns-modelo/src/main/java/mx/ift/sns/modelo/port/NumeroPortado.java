@@ -67,4 +67,15 @@ public class NumeroPortado extends Numero implements Serializable {
 
         return b.toString();
     }
+
+    private String rawActionDate;
+
+    public String getRawActionDate() {
+        return rawActionDate;
+    }
+
+    public void setRawActionDate(String rawActionDate) {
+        this.rawActionDate = rawActionDate;
+    }
+
 }

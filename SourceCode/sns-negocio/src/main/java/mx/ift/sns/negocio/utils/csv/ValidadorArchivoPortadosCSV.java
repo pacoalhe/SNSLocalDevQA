@@ -217,7 +217,7 @@ public class ValidadorArchivoPortadosCSV {
                 res.setTotalPendientesActualizar(totales.getTotalPendientesActualizar());
                 res.setTotalErrorEstructura(registrosInvalidos.size());
 
-
+/*
                 LOGGER.info("Totales -> Origen={}, Procesados={}, Insertados={}, Actualizados={}, Fallidos={}, PendientesInsertar={}, PendientesActualizar={}, ErrorEstructura={}",
                         res.getTotalOrigen(),
                         res.getTotalProcesados(),
@@ -228,6 +228,8 @@ public class ValidadorArchivoPortadosCSV {
                         res.getTotalPendientesActualizar(),
                         res.getTotalErrorEstructura());
 
+ */
+
                 // Paso 6: generar log de inválidos
                 LOGGER.info("<--- Paso 6: generar log de inválidos ---->");
                 if (!registrosInvalidos.isEmpty()) {
@@ -235,10 +237,10 @@ public class ValidadorArchivoPortadosCSV {
                 }
 
                 // Paso 7: generar XML de fallidos
-                LOGGER.info("<--- Paso 7: generar XML de fallidos ---->");
+                //LOGGER.info("<--- Paso 7: generar XML de fallidos ---->");
                 try {
                     portadosDAO.generarXmlFallidosBatch();
-                    LOGGER.info("XML de no persistidos generado correctamente (streaming desde BD).");
+                    //LOGGER.info("XML de no persistidos generado correctamente (streaming desde BD).");
                 } catch (Exception e) {
                     LOGGER.error("Error generando XML de no persistidos (fallidos).", e);
                 }
@@ -483,106 +485,108 @@ public class ValidadorArchivoPortadosCSV {
     }
 
     private static final SimpleDateFormat ACTIONDATE_FORMAT_COMPACT = new SimpleDateFormat("yyyyMMddHHmmss");
-    private static final SimpleDateFormat ACTIONDATE_FORMAT_EXTENDED = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     static {
         ACTIONDATE_FORMAT_COMPACT.setLenient(false);
-        ACTIONDATE_FORMAT_EXTENDED.setLenient(false);
     }
 
     private NumeroPortado mapeaRowANumeroPortado(String[] valores, List<String> registrosInvalidos) {
-        // Validación previa: columnas mínimas
-        if (valores == null || valores.length < 11) {
-            return invalid("Fila inválida en CSV: esperado 11 columnas, recibidas "
-                    + (valores != null ? valores.length : -1), valores, registrosInvalidos);
-        }
-
-        NumeroPortado num = new NumeroPortado();
-
         try {
-            // ==== Validación de longitudes según BD ====
-            if (valores[0] != null && valores[0].length() > 22) {
-                return invalid("PortID demasiado largo (" + valores[0].length() + " > 22)", valores, registrosInvalidos);
-            }
-            if (valores[1] != null && valores[1].length() > 1) {
-                return invalid("PortType demasiado largo (" + valores[1].length() + " > 1)", valores, registrosInvalidos);
-            }
-            if (valores[2] != null && valores[2].length() > 20) {
-                return invalid("Action demasiado largo (" + valores[2].length() + " > 20)", valores, registrosInvalidos);
-            }
-            if (valores[3] != null && valores[3].length() > 10) {
-                return invalid("NumberFrom demasiado largo (" + valores[3].length() + " > 10)", valores, registrosInvalidos);
-            }
-            if (valores[4] != null && valores[4].length() > 20) {
-                return invalid("NumberTo demasiado largo (" + valores[4].length() + " > 20)", valores, registrosInvalidos);
-            }
-            if (valores[5] != null && valores[5].length() > 1) {
-                return invalid("isMPP demasiado largo (" + valores[5].length() + " > 1)", valores, registrosInvalidos);
+            if (valores == null) {
+                return invalid("Fila nula.", valores, registrosInvalidos);
             }
 
-            // ==== Seteo de campos ====
+            // === Normalizar: asegurar que siempre haya al menos 11 columnas ===
+            if (valores.length < 11) {
+                valores = Arrays.copyOf(valores, 11); // rellena con "" hasta índice 10
+            }
+
+            // ==== Validación de vacíos obligatorios (STRING) ====
+            if (StringUtils.isBlank(valores[0])) {
+                return invalid("PortID vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[1])) {
+                return invalid("PortType vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[2])) {
+                return invalid("Action vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[3])) {
+                return invalid("NumberFrom vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[4])) {
+                return invalid("NumberTo vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[5])) {
+                return invalid("isMPP vacío.", valores, registrosInvalidos);
+            }
+
+            // ==== Validación de longitudes según BD ====
+            if (valores[0].length() > 22) {
+                return invalid("PortID.", valores, registrosInvalidos);
+            }
+            if (valores[1].length() > 1) {
+                return invalid("PortType.", valores, registrosInvalidos);
+            }
+            if (valores[2].length() > 20) {
+                return invalid("Action.", valores, registrosInvalidos);
+            }
+            if (valores[3].length() > 10) {
+                return invalid("NumberFrom.", valores, registrosInvalidos);
+            }
+            if (valores[4].length() > 20) {
+                return invalid("NumberTo.", valores, registrosInvalidos);
+            }
+            if (valores[5].length() > 1) {
+                return invalid("isMPP.", valores, registrosInvalidos);
+            }
+
+            NumeroPortado num = new NumeroPortado();
             num.setPortId(StringUtils.trim(valores[0]));
             num.setPortType(StringUtils.trim(valores[1]));
             num.setAction(StringUtils.trim(valores[2]));
             num.setNumberFrom(StringUtils.trim(valores[3]));
             num.setNumberTo(StringUtils.trim(valores[4]));
-            num.setIsMpp(StringUtils.trim(valores[5]));
+            num.setIsMpp(StringUtils.defaultIfBlank(StringUtils.trim(valores[5]), "N"));
 
-            // ==== Validar RIDA, RCR, DIDA, DCR ====
-            if (!isNumeric(valores[6]) ||
-                    !isNumeric(valores[7]) ||
-                    (!"null".equalsIgnoreCase(valores[8]) && !isNumeric(valores[8])) ||
-                    (!"null".equalsIgnoreCase(valores[9]) && !isNumeric(valores[9]))) {
-                return invalid("Valores no numéricos en RIDA/RCR/DIDA/DCR", valores, registrosInvalidos);
+            // ==== Validar RIDA, RCR obligatorios ====
+            if (!StringUtils.defaultString(valores[6]).matches("^[0-9]{1,3}$")) {
+                return invalid("RIDA.", valores, registrosInvalidos);
             }
-
-            // ==== Validación de rango numérico (NUMBER(3,0)) ====
-            if (valores[6] != null && valores[6].length() > 3) {
-                return invalid("RIDA fuera de rango (" + valores[6] + " > 3 dígitos)", valores, registrosInvalidos);
-            }
-            if (valores[7] != null && valores[7].length() > 3) {
-                return invalid("RCR fuera de rango (" + valores[7] + " > 3 dígitos)", valores, registrosInvalidos);
-            }
-            if (valores[8] != null && !"null".equalsIgnoreCase(valores[8]) && valores[8].length() > 3) {
-                return invalid("DIDA fuera de rango (" + valores[8] + " > 3 dígitos)", valores, registrosInvalidos);
-            }
-            if (valores[9] != null && !"null".equalsIgnoreCase(valores[9]) && valores[9].length() > 3) {
-                return invalid("DCR fuera de rango (" + valores[9] + " > 3 dígitos)", valores, registrosInvalidos);
+            if (!StringUtils.defaultString(valores[7]).matches("^[0-9]{1,3}$")) {
+                return invalid("RCR.", valores, registrosInvalidos);
             }
 
-            // ==== Si son válidos, convertir ====
+            // ==== Validar opcionales DIDA, DCR ====
+            if (StringUtils.isNotBlank(valores[8]) && !"null".equalsIgnoreCase(valores[8])) {
+                if (!valores[8].matches("^[0-9]{1,3}$")) {
+                    return invalid("DIDA.", valores, registrosInvalidos);
+                }
+            }
+            if (StringUtils.isNotBlank(valores[9]) && !"null".equalsIgnoreCase(valores[9])) {
+                if (!valores[9].matches("^[0-9]{1,3}$")) {
+                    return invalid("DCR.", valores, registrosInvalidos);
+                }
+            }
+
+            // ==== Asignar numéricos ====
             num.setRida(new BigDecimal(valores[6]));
             num.setRcr(new BigDecimal(valores[7]));
-            num.setDida(!"null".equalsIgnoreCase(valores[8]) ? new BigDecimal(valores[8]) : null);
-            num.setDcr(!"null".equalsIgnoreCase(valores[9]) ? new BigDecimal(valores[9]) : null);
+            num.setDida(StringUtils.isNotBlank(valores[8]) && !"null".equalsIgnoreCase(valores[8]) ? new BigDecimal(valores[8]) : null);
+            num.setDcr(StringUtils.isNotBlank(valores[9]) && !"null".equalsIgnoreCase(valores[9]) ? new BigDecimal(valores[9]) : null);
 
-            // ==== Parsear ActionDate ====
-            String rawDate = StringUtils.trim(valores[10]);
-            if (StringUtils.isNotEmpty(rawDate)) {
-                Date parsed = null;
-                try {
-                    parsed = ACTIONDATE_FORMAT_COMPACT.parse(rawDate); // yyyyMMddHHmmss
-                } catch (ParseException e1) {
-                    try {
-                        parsed = ACTIONDATE_FORMAT_EXTENDED.parse(rawDate); // yyyy-MM-dd HH:mm:ss
-                    } catch (ParseException e2) {
-                        try {
-                            String sanitized = rawDate.replace("T", " ").split("\\.")[0];
-                            parsed = ACTIONDATE_FORMAT_EXTENDED.parse(sanitized);
-                        } catch (ParseException ignored) {
-                            return invalid("ActionDate inválido: " + rawDate, valores, registrosInvalidos);
-                        }
-                    }
-                }
-                num.setActionDate(new Timestamp(parsed.getTime()));
-            } else {
-                return invalid("ActionDate vacío", valores, registrosInvalidos);
+            // ==== Fecha (col 10) ====
+            String rawDate = StringUtils.trimToNull(valores[10]);
+            Date parsed = validarActionDate(rawDate, registrosInvalidos);
+            if (parsed == null) {
+                return invalid("ActionDate.", valores, registrosInvalidos);
             }
+            num.setActionDate(new Timestamp(parsed.getTime()));
+
+            return num;
 
         } catch (Exception e) {
             return invalid("Error inesperado", valores, registrosInvalidos);
         }
-
-        return num;
     }
 
     /**
@@ -592,7 +596,7 @@ public class ValidadorArchivoPortadosCSV {
     private NumeroPortado invalid(String motivo, String[] valores, List<String> registrosInvalidos) {
         String msg = "Error mapeando fila CSV: " + motivo;
         // Log técnico detallado (no afecta al archivo final)
-        LOGGER.error("{} Contenido={}", msg, Arrays.toString(valores));
+        //LOGGER.error("{} Contenido={}", msg, Arrays.toString(valores));
 
         if (registrosInvalidos != null) {
             registrosInvalidos.add(msg); // encabezado del error
@@ -606,6 +610,23 @@ public class ValidadorArchivoPortadosCSV {
             }
         }
         return null;
+    }
+
+    /**
+     * Validación de ActionDate: solo acepta yyyyMMddHHmmss (14 dígitos exactos).
+     */
+    private Date validarActionDate(String valor, List<?> registrosInvalidos) {
+        if (valor == null || valor.trim().isEmpty()) {
+            return null;
+        }
+        if (!valor.matches("^\\d{14}$")) {
+            return null; // formato incorrecto
+        }
+        try {
+            return ACTIONDATE_FORMAT_COMPACT.parse(valor);
+        } catch (ParseException e) {
+            return null;
+        }
     }
 
     /**
@@ -645,7 +666,7 @@ public class ValidadorArchivoPortadosCSV {
                         bw.newLine();
                     } else if (row.startsWith("[")) {
                         // Evitar filas en formato Arrays.toString(...) que causan duplicados
-                        LOGGER.warn("Descartando fila inválida con formato Arrays.toString: {}", row);
+                        //LOGGER.warn("Descartando fila inválida con formato Arrays.toString: {}", row);
                         continue;
                     } else {
                         // Registro CSV → mostrar en formato PortData

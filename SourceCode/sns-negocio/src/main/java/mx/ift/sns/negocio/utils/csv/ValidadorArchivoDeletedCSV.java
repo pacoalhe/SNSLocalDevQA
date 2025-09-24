@@ -150,6 +150,12 @@ public class ValidadorArchivoDeletedCSV {
             List<String[]> allRows = cvsReader.readAll();
             LOGGER.info("----------------- Tamaño del fichero csvdeleted {}", allRows.size());
 
+            // Debug: revisar columnas de cada fila
+            for (int i = 0; i < allRows.size(); i++) {
+                String[] row = allRows.get(i);
+                LOGGER.debug("DEBUG Fila {} -> columnas={}, contenido={}", i + 1, row.length, Arrays.toString(row));
+            }
+
             if (!allRows.isEmpty()) {
                 LOGGER.info("<-- Inicia el recorrido del csv {}", FechasUtils.getActualDate());
 
@@ -229,7 +235,7 @@ public class ValidadorArchivoDeletedCSV {
                 res.setTotalProcesadosCanc(totales.getTotalProcesadosCanc());
                 // errores de estructura = inválidos al parsear CSV
                 res.setTotalErrorEstructuraCanc(registrosInvalidos.size());
-
+/*
                 LOGGER.info("Totales cancelados (técnico) -> Origen={}, Insertados={}, Eliminados={}, Procesados={}, FallidosInsercion={}, FallidosEliminacion={}, ErroresEstructura={}, FallidosTotales={}",
                         //res.getTotalOrigenCanc(),
                         res.getTotalInsertadosCanc(),
@@ -240,6 +246,8 @@ public class ValidadorArchivoDeletedCSV {
                         res.getTotalErrorEstructuraCanc(),
                         res.getTotalFallidosCanc());
 
+ */
+
                 // Paso 8: generar log de inválidos
                 if (!registrosInvalidos.isEmpty()) {
                     generarLogInvalidos(registrosInvalidos);
@@ -249,7 +257,7 @@ public class ValidadorArchivoDeletedCSV {
                 LOGGER.info("<--- Paso 9: generar XML de fallidos (cancelados) ---->");
                 try {
                     canceladosDAO.generarXmlFallidosCanceladosBatch();
-                    LOGGER.info("XML de no persistidos cancelados generado correctamente (streaming desde BD).");
+                    //LOGGER.info("XML de no persistidos cancelados generado correctamente (streaming desde BD).");
                 } catch (Exception e) {
                     LOGGER.error("Error generando XML de no persistidos en cancelados.", e);
                 }
@@ -278,36 +286,59 @@ public class ValidadorArchivoDeletedCSV {
     }
 
     private static final SimpleDateFormat ACTIONDATE_FORMAT_COMPACT = new SimpleDateFormat("yyyyMMddHHmmss");
-    private static final SimpleDateFormat ACTIONDATE_FORMAT_EXTENDED = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     static {
         ACTIONDATE_FORMAT_COMPACT.setLenient(false);
-        ACTIONDATE_FORMAT_EXTENDED.setLenient(false);
     }
 
     private NumeroCancelado mapRowANumeroCancelado(String[] valores, List<RegistroInvalido> registrosInvalidos) {
         try {
-            if (valores == null || valores.length < 13) {
-                return invalidCancelado("Fila inválida (menos de 13 columnas)", valores, registrosInvalidos);
+            if (valores == null) {
+                return invalidCancelado("Fila nula.", valores, registrosInvalidos);
+            }
+
+            // === Normalizar: asegurar que siempre haya 13 columnas ===
+            if (valores.length < 13) {
+                valores = Arrays.copyOf(valores, 13); // rellena con "" hasta índice 12
+            }
+
+            // ==== Validación de vacíos obligatorios (STRING) ====
+            if (StringUtils.isBlank(valores[0])) {
+                return invalidCancelado("PortID vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[1])) {
+                return invalidCancelado("PortType vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[2])) {
+                return invalidCancelado("Action vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[3])) {
+                return invalidCancelado("NumberFrom vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[4])) {
+                return invalidCancelado("NumberTo vacío.", valores, registrosInvalidos);
+            }
+            if (StringUtils.isBlank(valores[5])) {
+                return invalidCancelado("isMPP vacío.", valores, registrosInvalidos);
             }
 
             // ==== Validación de longitudes (VARCHAR2/CHAR) ====
-            if (valores[0] != null && valores[0].length() > 22) {
-                return invalidCancelado("PortID demasiado largo (" + valores[0].length() + " > 22)", valores, registrosInvalidos);
+            if (valores[0].length() > 22) {
+                return invalidCancelado("PortID.", valores, registrosInvalidos);
             }
-            if (valores[1] != null && valores[1].length() > 1) {
-                return invalidCancelado("PortType demasiado largo (" + valores[1].length() + " > 1)", valores, registrosInvalidos);
+            if (valores[1].length() > 1) {
+                return invalidCancelado("PortType.", valores, registrosInvalidos);
             }
-            if (valores[2] != null && valores[2].length() > 20) {
-                return invalidCancelado("Action demasiado largo (" + valores[2].length() + " > 20)", valores, registrosInvalidos);
+            if (valores[2].length() > 20) {
+                return invalidCancelado("Action.", valores, registrosInvalidos);
             }
-            if (valores[3] != null && valores[3].length() > 10) {
-                return invalidCancelado("NumberFrom demasiado largo (" + valores[3].length() + " > 10)", valores, registrosInvalidos);
+            if (valores[3].length() > 10) {
+                return invalidCancelado("NumberFrom.", valores, registrosInvalidos);
             }
-            if (valores[4] != null && valores[4].length() > 20) {
-                return invalidCancelado("NumberTo demasiado largo (" + valores[4].length() + " > 20)", valores, registrosInvalidos);
+            if (valores[4].length() > 20) {
+                return invalidCancelado("NumberTo.", valores, registrosInvalidos);
             }
-            if (valores[5] != null && valores[5].length() > 1) {
-                return invalidCancelado("isMPP demasiado largo (" + valores[5].length() + " > 1)", valores, registrosInvalidos);
+            if (valores[5].length() > 1) {
+                return invalidCancelado("isMPP.", valores, registrosInvalidos);
             }
 
             NumeroCancelado num = new NumeroCancelado();
@@ -319,23 +350,26 @@ public class ValidadorArchivoDeletedCSV {
             num.setIsMpp(StringUtils.defaultIfBlank(StringUtils.trim(valores[5]), "N"));
 
             // ==== Validación de numéricos obligatorios (RIDA, RCR, ASSIGNEEIDA, ASSIGNEECR) ====
-            if (!isNumeric(valores[6]) || !isNumeric(valores[7]) ||
-                    !isNumeric(valores[11]) || !isNumeric(valores[12])) {
-                return invalidCancelado("Valores no numéricos en RIDA/RCR/AssigneeIDA/AssigneeCR", valores, registrosInvalidos);
+            if (!StringUtils.defaultString(valores[6]).matches("^[0-9]{1,3}$")) {
+                return invalidCancelado("RIDA.", valores, registrosInvalidos);
             }
 
-            // ==== Validar rango numérico (máx 3 dígitos) ====
-            if (valores[6] != null && valores[6].length() > 3) {
-                return invalidCancelado("RIDA fuera de rango (" + valores[6] + " > 3 dígitos)", valores, registrosInvalidos);
+            // Debug RCR antes de validar
+            if (valores.length > 7) {
+                LOGGER.debug("DEBUG RCR valor[7]='{}' (length={}, fila={})",
+                        valores[7], valores.length, Arrays.toString(valores));
+            } else {
+                LOGGER.debug("DEBUG RCR SIN ÍNDICE -> length={}, fila={}", valores.length, Arrays.toString(valores));
             }
-            if (valores[7] != null && valores[7].length() > 3) {
-                return invalidCancelado("RCR fuera de rango (" + valores[7] + " > 3 dígitos)", valores, registrosInvalidos);
+
+            if (!StringUtils.defaultString(valores[7]).matches("^[0-9]{1,3}$")) {
+                return invalidCancelado("RCR.", valores, registrosInvalidos);
             }
-            if (valores[11] != null && valores[11].length() > 3) {
-                return invalidCancelado("AssigneeIDA fuera de rango (" + valores[11] + " > 3 dígitos)", valores, registrosInvalidos);
+            if (!StringUtils.defaultString(valores[11]).matches("^[0-9]{1,3}$")) {
+                return invalidCancelado("AssigneeIDA.", valores, registrosInvalidos);
             }
-            if (valores[12] != null && valores[12].length() > 3) {
-                return invalidCancelado("AssigneeCR fuera de rango (" + valores[12] + " > 3 dígitos)", valores, registrosInvalidos);
+            if (!StringUtils.defaultString(valores[12]).matches("^[0-9]{1,3}$")) {
+                return invalidCancelado("AssigneeCR.", valores, registrosInvalidos);
             }
 
             // ==== Asignar obligatorios ====
@@ -345,35 +379,26 @@ public class ValidadorArchivoDeletedCSV {
             num.setAssigneeCr(new BigDecimal(valores[12]));
 
             // ==== Opcionales (DIDA, DCR) ====
-            if (StringUtils.isNotBlank(valores[8]) && isNumeric(valores[8]) && valores[8].length() <= 3) {
+            if (StringUtils.isNotBlank(valores[8])) {
+                if (!valores[8].matches("^[0-9]{1,3}$")) {
+                    return invalidCancelado("DIDA.", valores, registrosInvalidos);
+                }
                 num.setDida(new BigDecimal(valores[8]));
             }
-            if (StringUtils.isNotBlank(valores[9]) && isNumeric(valores[9]) && valores[9].length() <= 3) {
+            if (StringUtils.isNotBlank(valores[9])) {
+                if (!valores[9].matches("^[0-9]{1,3}$")) {
+                    return invalidCancelado("DCR.", valores, registrosInvalidos);
+                }
                 num.setDcr(new BigDecimal(valores[9]));
             }
 
             // ==== Fecha (col 10) ====
             String rawDate = StringUtils.trimToNull(valores[10]);
-            if (rawDate != null) {
-                Date parsed = null;
-                try {
-                    parsed = ACTIONDATE_FORMAT_COMPACT.parse(rawDate);
-                } catch (ParseException e1) {
-                    try {
-                        parsed = ACTIONDATE_FORMAT_EXTENDED.parse(rawDate);
-                    } catch (ParseException e2) {
-                        try {
-                            String sanitized = rawDate.replace("T", " ").split("\\.")[0];
-                            parsed = ACTIONDATE_FORMAT_EXTENDED.parse(sanitized);
-                        } catch (ParseException ignored) {
-                            return invalidCancelado("ActionDate inválido: " + rawDate, valores, registrosInvalidos);
-                        }
-                    }
-                }
-                num.setActionDate(new java.sql.Timestamp(parsed.getTime()));
-            } else {
-                return invalidCancelado("ActionDate vacío", valores, registrosInvalidos);
+            Date parsed = validarActionDate(rawDate, registrosInvalidos);
+            if (parsed == null) {
+                return invalidCancelado("ActionDate.", valores, registrosInvalidos);
             }
+            num.setActionDate(new java.sql.Timestamp(parsed.getTime()));
 
             return num;
 
@@ -393,16 +418,29 @@ public class ValidadorArchivoDeletedCSV {
         }
     }
 
+    private Date validarActionDate(String valor, List<RegistroInvalido> registrosInvalidos) {
+        if (valor == null || valor.trim().isEmpty()) {
+            return null;
+        }
+
+        // Validar con regex: exactamente 14 dígitos
+        if (!valor.matches("^\\d{14}$")) {
+            return null; //No cumple con el formato yyyyMMddHHmmss
+        }
+
+        try {
+            // Único formato válido: yyyyMMddHHmmss
+            return ACTIONDATE_FORMAT_COMPACT.parse(valor);
+        } catch (ParseException e) {
+            return null; //Si no parsea bien → CSVError
+        }
+    }
 
     /**
      * Auxiliar para marcar fila inválida de Cancelados (mensaje + fila CSV limpia)
      */
     private NumeroCancelado invalidCancelado(String motivo, String[] valores, List<RegistroInvalido> registrosInvalidos) {
-        String msg = "Error mapeando fila CSV: " + motivo;
-        LOGGER.error("{} Contenido={}", msg, Arrays.toString(valores));
-
-        if (registrosInvalidos != null) {
-            // reconstruir la fila CSV limpia
+        try {
             StringBuilder sb = new StringBuilder();
             if (valores != null && valores.length > 0) {
                 for (int i = 0; i < valores.length; i++) {
@@ -410,8 +448,22 @@ public class ValidadorArchivoDeletedCSV {
                     sb.append(valores[i] != null ? valores[i].trim() : "");
                 }
             }
-            registrosInvalidos.add(new RegistroInvalido(msg, sb.toString()));
+
+            String filaCsv = sb.toString();
+            String msg = "Error mapeando fila CSV: " + motivo;
+
+            // Log de consola para depuración
+            //LOGGER.warn("{} -> {}", msg, filaCsv);
+
+            if (registrosInvalidos != null) {
+                registrosInvalidos.add(new RegistroInvalido(msg, filaCsv));
+            }
+
+        } catch (Exception e) {
+            //LOGGER.error("Error registrando inválido: {}", e.getMessage(), e);
         }
+
+        // Devuelve null para marcar inválido
         return null;
     }
 
