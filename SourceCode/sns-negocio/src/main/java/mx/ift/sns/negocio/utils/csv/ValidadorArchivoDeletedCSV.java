@@ -117,7 +117,6 @@ public class ValidadorArchivoDeletedCSV {
      * @throws Exception error
      */
 
-    //FJAH 26052025 Refactorizacion por lotes
     public ResultadoValidacionCSV validar(String fileName) throws Exception {
         LOGGER.debug("fichero {}", fileName);
 
@@ -171,20 +170,6 @@ public class ValidadorArchivoDeletedCSV {
                         }
                     } else {
                         failCount++;
-                        // Reconstruir fila limpia con '|', compatible con Java 1.7
-                        /*
-                        StringBuilder sb = new StringBuilder();
-                        for (int i = 0; i < row.length; i++) {
-                            if (i > 0) sb.append("|");
-                            sb.append(row[i] != null ? row[i] : "");
-                        }
-                        //String lineaCruda = sb.toString();
-                        //registrosInvalidos.add(new RegistroInvalido("Error genérico en validación", lineaCruda));
-                        //Ahora, solo usa invalidCancelado:
-                        String filaCsv = sb.toString();
-                        registrosInvalidos.add(new RegistroInvalido("Error mapeando fila CSV: validación estructural", filaCsv));
-                        return null; // <- importante: no intentes seguir mapeando
-                         */
                     }
                 }
 
@@ -210,7 +195,6 @@ public class ValidadorArchivoDeletedCSV {
 
                 // Paso 3: insertar en cancelados Fallback
                 LOGGER.info("<--- Paso 3: insertar en PORT_NUM_CANCELADO ---->");
-                //int insertados = canceladosDAO.insertCanceladosBatch(loteTotal);
                 //TODO Caso de prueba 1 bloquear llamado
                 int insertados = canceladosDAO.upsertHibridoCancelados(loteTotal, loteTotal.size());
 
@@ -227,26 +211,12 @@ public class ValidadorArchivoDeletedCSV {
 
                 // Paso 7: totales
                 ResultadoValidacionCSV totales = canceladosDAO.getTotalesSnapshot();
-                //res.setTotalOrigenCanc(totales.getTotalOrigenCanc());
                 res.setTotalInsertadosCanc(totales.getTotalInsertadosCanc());
                 res.setTotalEliminadosCanc(totales.getTotalEliminadosCanc());
                 res.setTotalFallidosInsercionCanc(totales.getTotalFallidosInsercionCanc());
                 res.setTotalFallidosEliminacionCanc(totales.getTotalFallidosEliminacionCanc());
                 res.setTotalProcesadosCanc(totales.getTotalProcesadosCanc());
-                // errores de estructura = inválidos al parsear CSV
                 res.setTotalErrorEstructuraCanc(registrosInvalidos.size());
-/*
-                LOGGER.info("Totales cancelados (técnico) -> Origen={}, Insertados={}, Eliminados={}, Procesados={}, FallidosInsercion={}, FallidosEliminacion={}, ErroresEstructura={}, FallidosTotales={}",
-                        //res.getTotalOrigenCanc(),
-                        res.getTotalInsertadosCanc(),
-                        res.getTotalEliminadosCanc(),
-                        res.getTotalProcesadosCanc(),
-                        res.getTotalFallidosInsercionCanc(),
-                        res.getTotalFallidosEliminacionCanc(),
-                        res.getTotalErrorEstructuraCanc(),
-                        res.getTotalFallidosCanc());
-
- */
 
                 // Paso 8: generar log de inválidos
                 if (!registrosInvalidos.isEmpty()) {
@@ -257,7 +227,6 @@ public class ValidadorArchivoDeletedCSV {
                 LOGGER.info("<--- Paso 9: generar XML de fallidos (cancelados) ---->");
                 try {
                     canceladosDAO.generarXmlFallidosCanceladosBatch();
-                    //LOGGER.info("XML de no persistidos cancelados generado correctamente (streaming desde BD).");
                 } catch (Exception e) {
                     LOGGER.error("Error generando XML de no persistidos en cancelados.", e);
                 }
@@ -451,9 +420,6 @@ public class ValidadorArchivoDeletedCSV {
 
             String filaCsv = sb.toString();
             String msg = "Error mapeando fila CSV: " + motivo;
-
-            // Log de consola para depuración
-            //LOGGER.warn("{} -> {}", msg, filaCsv);
 
             if (registrosInvalidos != null) {
                 registrosInvalidos.add(new RegistroInvalido(msg, filaCsv));
@@ -666,245 +632,5 @@ public class ValidadorArchivoDeletedCSV {
     }
 }
 
-/*
-public ResultadoValidacionCSV validar(String fileName) throws Exception {
-        LOGGER.debug("fichero {}", fileName);
-
-        ResultadoValidacionCSV res = new ResultadoValidacionCSV();
-        int totalFilas = 0;
-        int successCount = 0;
-        int failCount = 0;
-        //final int BATCH_SIZE = 2500;
-        List<NumeroCancelado> lote = new ArrayList<>(BATCH_SIZE);
-
-        if (StringUtils.isEmpty(fileName)) {
-            LOGGER.debug("nombre fichero vacio");
-            res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO);
-            return res;
-        }
-
-        File f1 = new File(fileName);
-        if (!f1.exists()) {
-            LOGGER.debug("fichero no existe");
-            res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO);
-            return res;
-        }
-
-        try (FileReader freader = new FileReader(fileName);
-             CSVReader cvsReader = new CSVReader(freader, DELIMITADOR, '"', 1)) {
-
-            res.setError(ResultadoValidacionArrendamiento.VALIDACION_OK);
-
-            List<String[]> allRows = cvsReader.readAll();
-            LOGGER.info("-----------------Tamaño del fichero csvdeleted {}", allRows.size());
-
-            if (!allRows.isEmpty()) {
-                LOGGER.info("<--Inicia el recorrido del csv {}", FechasUtils.getActualDate());
-
-                //Eliminar registros del día procesado
-                for (String[] row : allRows) {
-                    LOGGER.info("Operación borrado");
-                    if (row != null && row.length >= 13) {
-                        try {
-                            //LOGGER.info("Cumple condición row != null");
-                            NumeroCancelado primera = mapRowANumeroCancelado(row);
-                            if (primera != null && primera.getActionDate() != null) {
-                                // Generar fecha como string tipo 'yyyy-MM-dd'
-                                String fechaStr = new SimpleDateFormat("yyyy-MM-dd").format(primera.getActionDate());
-                                //LOGGER.info("Ocupa metodo canceladosDAO con uso de fechaStr {}", fechaStr);
-                                int borradosPrevios = canceladosDAO.deleteCanceladosPorFechaStr(fechaStr);
-                                //LOGGER.info("Se eliminaron {} registros previos de cancelados para la fecha {}", borradosPrevios, fechaStr);
-                            }
-                        } catch (Exception e) {
-                            LOGGER.error("Error al eliminar registros del día procesado: {}", Arrays.toString(row), e);
-                        }
-                        break; // solo necesitamos una fila válida
-                    }
-                }
-
-                for (String[] row : allRows) {
-                    totalFilas++;
-                    // Validación básica
-                    if (row == null || row.length < 13) {
-                        LOGGER.error("Fila incompleta (esperado 13 columnas, recibido: {}). Fila omitida: {}", (row == null ? 0 : row.length), Arrays.toString(row));
-                        failCount++;
-                        continue;
-                    }
-                    // Mapeo según tu método checkFila/mapRowANumeroCancelado
-                    NumeroCancelado num = mapRowANumeroCancelado(row);
-                    if (num != null) {
-                        lote.add(num);
-                    }
-                    // Cuando el lote llega a 500, procesa
-                    if (lote.size() == BATCH_SIZE) {
-                        //int procesados = canceladosDAO.procesarCanceladosBatch(lote);
-                        //int insertados = canceladosDAO.upsertCanceladosBatch(lote);
-                        //LOGGER.info("Manda llamar a canceladosDAO.procesarCanceladosConLimpiezaPorFecha(lote) con lote");
-                        int insertados = canceladosDAO.procesarCanceladosConLimpiezaPorFecha(lote);
-                        LOGGER.info("Batch de {} procesados (insert/deleted)", insertados);
-                        //int borrados = canceladosDAO.deleteDePortadosPorNumero(lote);
-                        //LOGGER.info("Proceso terminado. Cancelados insertados/actualizados: {}", insertados);
-                        successCount += insertados;
-                        lote.clear();
-                    }
-                }
-                // Procesa el último lote pendiente
-                if (!lote.isEmpty()) {
-                    //int procesados = canceladosDAO.procesarCanceladosBatch(lote);
-                    //LOGGER.info("Manda llamar a canceladosDAO.procesarCanceladosConLimpiezaPorFecha(lote) con lote");
-                    int insertados = canceladosDAO.procesarCanceladosConLimpiezaPorFecha(lote);
-                    LOGGER.info("Batch de {} procesados (insert/deleted)", insertados);
-                    //int insertados = canceladosDAO.upsertCanceladosBatch(lote);
-                    //int borrados = canceladosDAO.deleteDePortadosPorNumero(lote);
-                    //LOGGER.info("Proceso terminado. Cancelados insertados/actualizados: {}", insertados);
-                    successCount += insertados;
-                    lote.clear();
-                }
-            } else {
-                LOGGER.debug("fichero vacio");
-                res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO_VACIO);
-            }
-        } catch (Exception e) {
-            res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO);
-            LOGGER.error("Error validando archivo {}", fileName, e);
-        }
-
-        LOGGER.info("RESUMEN FINAL CANCELADOS: Exitosos = {}, Fallidos = {}, Total filas = {}", successCount, failCount, totalFilas);
-
-        return res;
-    }
- */
-
-
-/*
-public ResultadoValidacionCSV validar(String fileName) throws Exception {
-
-        LOGGER.debug("fichero {}", fileName);
-
-        totalFilas = 0;
-        int successCount = 0;
-        int failCount = 0;
-        int POOL_SIZE = 8; // O ajústalo según tu infra
-
-        if (StringUtils.isEmpty(fileName)) {
-            LOGGER.debug("nombre fichero vacio");
-            res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO);
-
-            return res;
-        }
-
-        File f1 = new File(fileName);
-        if (!f1.exists()) {
-            LOGGER.debug("fichero no existe");
-            res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO);
-            return res;
-        }
-
-        ExecutorService executor = Executors.newFixedThreadPool(POOL_SIZE);
-        List<Future<Boolean>> futures = new ArrayList<>();
-
-        try (FileReader freader = new FileReader(fileName)){
-
-            res.setError(ResultadoValidacionArrendamiento.VALIDACION_OK);
-            //FileReader freader = null;
-            //freader = new FileReader(fileName);
-            cvsReader = new CSVReader(freader, DELIMITADOR,'"',1);
-            List<String[]> allRows = cvsReader.readAll();
-            LOGGER.info("-----------------Tamaño del fichero csvdeleted "+ allRows.size() );
-
-            //int cpus = Runtime.getRuntime().availableProcessors();
-
-            if (!allRows.isEmpty()) {
-                LOGGER.info("<--Inicia el recorrido del csv {}", FechasUtils.getActualDate());
-
-                for (final String[] row : allRows) {
-                    futures.add(executor.submit(new Callable<Boolean>() {
-                        @Override
-                        public Boolean call() {
-                            try {
-                                // Aquí llamas tu método asíncrono y esperas el resultado
-                                return procesadorCancelados.procesarAsync(row).get();
-                            } catch (Exception e) {
-                                LOGGER.error("Error procesando registro", e);
-                                return false;
-                            }
-                        }
-                    }));
-                }
-
-                /*
-                List<Future<Boolean>> futures = new ArrayList<>();
-                for (String[] row : allRows) {
-                    futures.add(procesadorCancelados.procesarAsync(row));
-                }
-                 */
-/*
-// Espera a que todos terminen (importante)
-                for (Future<Boolean> f : futures) {
-        try {
-        Boolean ok = f.get(); // Espera a que termine
-        if (Boolean.TRUE.equals(ok)) {
-        successCount++;
-        } else {
-        failCount++;
-        }
-        //f.get(); // espera a que termine, puedes manejar el resultado
-        } catch (Exception e) {
-        LOGGER.error("Error esperando procesamiento asíncrono", e);
-        LOGGER.info("Procesados exitosamente: {} / Fallidos: {}", successCount, failCount);
-        }
-        }
-        LOGGER.info("<---Finished all threads---->");
-        } else {
-        LOGGER.debug("fichero vacio");
-        res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO_VACIO);
-        }
-
-            /*
-            if (allRows.size() > 0) {
-            	LOGGER.info("<--Inicia el recorido del csv {}",FechasUtils.getActualDate());
-            	//ExecutorService executorServiceCancelados=Executors.newFixedThreadPool(cpus);
-				for (String[] row : allRows) {
-                    //FJAH 24052025
-					//Runnable worker=new ProcesarRegistrosCancelados(row);
-					//executorServiceCancelados.execute(worker);
-					//checkFila(row);
-                    procesadorCancelados.procesarAsync(row);
-
-				}
-                //FJAH 24052025
-				//executorServiceCancelados.shutdown();
-				//while (!executorServiceCancelados.isTerminated()) {}
-				LOGGER.info("<---Finished all threads---->");
-				LOGGER.info("<--finaliza el recorido del csv {}",FechasUtils.getActualDate());
-                }
-            else
-            {
-                // fichero vacio. //
-                LOGGER.debug("fichero vacio");
-                res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO_VACIO);
-            }
-
-             */
-
-/*
-        } catch (Exception e) {
-        // fichero incorrecto. //
-        res.setError(ResultadoValidacionArrendamiento.ERROR_FICHERO);
-
-        LOGGER.error("Error validando archivo {}", fileName, e);
-        } finally {
-        if (cvsReader != null) {
-        cvsReader.close();
-        }
-        }
-
-        LOGGER.debug("fin validacion {} filas={} res={}", fileName, totalFilas, res.getError());
-        LOGGER.info("RESUMEN FINAL CANCELADOS: Exitosos = {}, Fallidos = {}", successCount, failCount);
-
-        return res;
-        }
-
- */
 
 

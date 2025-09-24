@@ -92,14 +92,6 @@ public class PortabilidadService implements IPortabilidadService {
         // Constructor vacío requerido por EJB
     }
 
-    /*
-    //FECHA PROCESO
-    Date FECHA_PROCESO = FechasUtils.getFechaHoy("dd.MM.yyyy");
-    //termina Fecha Proceso}
-
-     */
-
-
     /** Logger de la clase. */
     private static final Logger LOGGER = LoggerFactory.getLogger(PortabilidadService.class);
 
@@ -491,24 +483,13 @@ public class PortabilidadService implements IPortabilidadService {
             status.setPortProcesar(res.getNumerosTotal());
             status.setProcesadasTs(new Timestamp(res.getTimestamp().getTime()));
 
-            //LOGGER.info("***-************- status:"+status.toString());
             LOGGER.info("Validamos fichero: " + tmpPortedCSV+" longitud "+tmpPortedCSV.length());
 
-            // importamos portados
-            //FJAH 24052025
-            //ValidadorArchivoPortadosCSV importPortados = new ValidadorArchivoPortadosCSV();
-
             LOGGER.info("<--Inicia el procesamiento del csv de portados {}",FechasUtils.getActualDate());
-
-//            Cargar BD
-            //importPortados.validar(tmpPortedCSV.getAbsolutePath());
-            //validadorArchivoPortadosCSV.validar(tmpPortedCSV.getAbsolutePath());
-            //LOGGER.info("[parsePortabilidad] Llamando a validar para el archivo CSV: {}", tmpPortedCSV.getAbsolutePath());
 
             // importar portados y validar
             LOGGER.info("<--Ingresa al proceso de validar 7 pasos... {}",FechasUtils.getActualDate());
             ResultadoValidacionCSV resultadoValidacionCSV = validadorArchivoPortadosCSV.validar(tmpPortedCSV.getAbsolutePath());
-            //LOGGER.info("[parsePortabilidad] Valor recibido de actionDateLote en resultadoValidacionCSV: '{}'", resultadoValidacionCSV.getActionDateLote());
 
             // sincronizar actionDateLote en el status
             if (resultadoValidacionCSV.getActionDateLote() != null) {
@@ -536,9 +517,6 @@ public class PortabilidadService implements IPortabilidadService {
 
             LOGGER.info("<--finaliza el procesamiento del csv de portados {}", FechasUtils.getActualDate());
 
-            //LOGGER.info("[parsePortabilidad] status hash: {}", System.identityHashCode(status));
-            //LOGGER.info("[parsePortabilidad] VALOR status.getActionDateLote EN EL RETURN status: {}", status.getActionDateLote());
-            //return status;
             resultadoValidacionCSV.setIdEstatus(status.getId());
             resultadoValidacionCSV.setTs(status.getTs());
             resultadoValidacionCSV.setEstatus(status.getEstatus());
@@ -587,8 +565,6 @@ public class PortabilidadService implements IPortabilidadService {
      * Guarda el mensaje requerido y el bloque/linea problemática como contexto.
      */
     private void invalidEstructura(String mensaje, String bloque, List<String> registrosInvalidos) {
-        // Log técnico para depuración
-        //LOGGER.error("{} {}", mensaje, bloque);
 
         if (registrosInvalidos != null) {
             registrosInvalidos.add(mensaje); // mensaje requerido
@@ -653,66 +629,6 @@ public class PortabilidadService implements IPortabilidadService {
             LOGGER.error("Error al generar archivo de inválidos", e);
         }
     }
-
-    /**
-     * Genera un archivo .log con los registros inválidos de estructura.
-     * Solo se genera cuando hay errores.
-     * Si no hay errores, no se crea ningún archivo.
-     */
-
-    /*
-    private void generarLogInvalidos(List<String> registrosInvalidos, String Origen) {
-        try {
-            if (registrosInvalidos == null || registrosInvalidos.isEmpty()) {
-                LOGGER.info("No se generó archivo de inválidos para {}: no se detectaron errores de estructura", Origen);
-                return;
-            }
-
-            String basePath = paramService.getParamByName("port_XMLLOG_path.portados");
-            if (StringUtils.isEmpty(basePath)) {
-                LOGGER.warn("Parametro port_XMLLOG_path.portados no definido, usando directorio actual");
-                basePath = ".";
-            }
-
-            File dir = new File(basePath);
-            if (!dir.exists()) {
-                LOGGER.warn("Directorio {} no existe, verificar configuración de parámetros", basePath);
-            }
-
-            String fechaStr = new SimpleDateFormat("yyyyMMdd").format(new Date());
-            String fileName = "port_num_" + Origen + "_XML_estructuraInvalidos_" + fechaStr + ".log";
-            File logFile = new File(dir, fileName);
-
-            try (BufferedWriter bw = new BufferedWriter(new FileWriter(logFile))) {
-                bw.write("==== Errores de estructura detectados en " + Origen + " ====\n\n");
-
-                for (int i = 0; i < registrosInvalidos.size(); i++) {
-                    String linea = registrosInvalidos.get(i);
-                    bw.write(linea);
-                    bw.newLine();
-
-                    // Si es error y la siguiente línea no es otro error → la tratamos como bloque/línea inválida
-                    if (linea.startsWith("Error:") && i + 1 < registrosInvalidos.size()) {
-                        String posibleBloque = registrosInvalidos.get(i + 1);
-                        if (!posibleBloque.startsWith("Error:")) {
-                            bw.write(">> Contexto:\n");
-                            bw.write(posibleBloque);
-                            bw.newLine();
-                            bw.newLine();
-                            i++; // saltamos el bloque ya escrito
-                        }
-                    }
-                }
-            }
-
-            LOGGER.info("Archivo de inválidos generado: {}", logFile.getAbsolutePath());
-        } catch (Exception e) {
-            LOGGER.error("Error al generar archivo de inválidos", e);
-        }
-    }
-
-     */
-
 
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     public EstatusSincronizacion parsePortabilidadManual(File tmpPorted, EstatusSincronizacion status) throws Exception {
@@ -794,16 +710,11 @@ public class PortabilidadService implements IPortabilidadService {
             status.setProcesadasTs(new Timestamp(res.getTimestamp().getTime()));
             LOGGER.debug("***-************- status:"+status.toString());
             LOGGER.debug("Validamos fichero: " + tmpPortedCSV+" longitud"+tmpPortedCSV.length());
-            // importamos portados
-            //FJAH 24052025
-            //ValidadorArchivoPortadosCSV2 importPortados = new ValidadorArchivoPortadosCSV2();
 
             LOGGER.info("<--Inicia el procesamiento del csv de portados {}",FechasUtils.getActualDate());
 
 //            Cargar BD
 
-
-            //Collection<NumeroRequestDTO> list = importPortados.validar(tmpPortedCSV.getAbsolutePath());
             Collection<NumeroRequestDTO> list = validadorArchivoPortadosCSV2.validar(tmpPortedCSV.getAbsolutePath());
             for( NumeroRequestDTO dto : list ) {
                 sendPOST(dto, "https://sns.ift.org.mx/pst/insertPortados");
@@ -1029,10 +940,6 @@ public class PortabilidadService implements IPortabilidadService {
             invalidEstructura("Error crítico: Falta o mal formada la etiqueta.", lines.get(n - 1), registrosInvalidos);
             return false;
         }
-
-        // === Validar basura después del pie ===
-        // (No debería haber nada más porque ya estamos en EOF tras n-1)
-        // Así que no hace falta más, pero si quieres: lines.subList(n, ...).isEmpty()
 
         return true; // Cabecera y pie correctos
     }
@@ -1535,53 +1442,6 @@ public class PortabilidadService implements IPortabilidadService {
         return null;
     }
 
-    /*
-    @Override
-    @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
-    public EstatusSincronizacion parseDeleted(File tmpDeleted, EstatusSincronizacion status) throws Exception {
-
-        File tmpDeletedCSV = null;
-
-        try {
-            ResultadoParser res = new ResultadoParser();
-
-            tmpDeletedCSV = FicheroTemporal.getTmpFileName();
-            LOGGER.debug("Parseamos a CSV fichero: " + tmpDeletedCSV);
-            // parseamos cancelaciones
-            NumerosDeletedXmlParser parserDeleted = new NumerosDeletedXmlParser();
-            parserDeleted.parse(tmpDeleted.getCanonicalPath(), tmpDeletedCSV, res);
-            status.setPortCanceladas(res.getNumerosOk());
-            status.setPortCancelar(res.getNumerosTotal());
-            status.setCanceladasTs(new Timestamp(res.getTimestamp().getTime()));
-            LOGGER.debug("*****-*******-****** status:"+status.toString());
-            LOGGER.debug("Validamos fichero: " + tmpDeletedCSV+" longitud"+tmpDeletedCSV.length());
-            // importamos cancelaciones
-            //FJAH 24052025
-            //ValidadorArchivoDeletedCSV importDeleted=new ValidadorArchivoDeletedCSV();
-            ResultadoValidacionCSV resultado = validadorArchivoDeletedCSV.validar(tmpDeletedCSV.getAbsolutePath());
-
-            LOGGER.info("<--Inicia el procesamiento del csv de cancelados {}",FechasUtils.getActualDate());
-
-            //importDeleted.validar(tmpDeletedCSV.getAbsolutePath());
-
-            LOGGER.info("<--finaliza el procesamiento del csv de cancelados {}", FechasUtils.getActualDate());
-
-            return status;
-
-        } catch (Exception e) {
-            throw e;
-        } finally {
-//            if (tmpDeleted != null) {
-//                FileUtils.deleteQuietly(tmpDeleted);
-//            }
-//
-//            if (tmpDeletedCSV != null) {
-//                FileUtils.deleteQuietly(tmpDeletedCSV);
-//            }
-        }
-    }
-     */
-
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     public EstatusSincronizacion parseDeletedManual(File tmpDeleted, EstatusSincronizacion status) throws Exception {
 
@@ -1803,15 +1663,6 @@ public class PortabilidadService implements IPortabilidadService {
                 return;
             }
 
-/*
-            if (tmpPorted.length() == 0 || tmpDeleted.length() == 0) {
-                LOGGER.error("[syncBDDPortabilidadAsync] Algún archivo descargado está vacío. ported.length={}, deleted.length={}",
-                        tmpPorted.length(), tmpDeleted.length());
-                throw new FileNotFoundException(remoteFilePortedPath);
-            }
-
- */
-
             // ============================
             // Procesamiento de portados
             // ============================
@@ -1827,15 +1678,6 @@ public class PortabilidadService implements IPortabilidadService {
             status.setPortProcesar(res.getPortProcesar());
             status.setProcesadasTs(res.getProcesadasTs());
             status.setActionDateLote(res.getActionDateLoteDate());
-
-            /*
-            LOGGER.info("[syncBDDPortabilidadAsync] Resumen detallado: Insertados={}, Actualizados={}, NoPersistidos={}, ErroresEstructura={}",
-                    res.getTotalInsertados(),
-                    res.getTotalActualizados(),
-                    res.getTotalNoPersistidos(),
-                    res.getTotalErrorEstructura());
-
-             */
 
             // ============================
             // Procesamiento de cancelados
@@ -1872,8 +1714,6 @@ public class PortabilidadService implements IPortabilidadService {
 
             status.setPortProcesadas(totalPort);
             status.setPortCanceladas(totalCancel);
-
-            //LOGGER.info("[syncBDDPortabilidadAsync] Totales en BD: portados={}, cancelados={}", totalPort, totalCancel);
 
             // ============================
             // Bitácora y correo
@@ -2014,27 +1854,20 @@ public class PortabilidadService implements IPortabilidadService {
                         moverArchivo(tmpDeleted);
                     }
 
-                    //EstatusSincronizacion s = me.parseDeleted(tmpDeleted, status);
-                    //me.parseDeleted(tmpDeleted, status);
+
                     ResultadoValidacionCSV resultadocanc = me.parsePortabilidad(tmpDeleted, status);
-                    /*
-                    status.setPortCanceladas(s.getPortCanceladas());
-                    status.setPortCancelar((s.getPortCancelar()));
-                    status.setCanceladasTs(s.getCanceladasTs());
-                     */
 
                     status.setEstatus(EstatusSincronizacion.ESTATUS_PORT_OK);
                     status.setTs(new Date());
-                    //status.setTs(FECHA_PROCESO); // FJAH 28.05.2025 Refactorizada
+
                     status.setReintentos(BigDecimal.ZERO);
 
                     // Obtenemos los totales que ralmente se ha registrado en BD
                     status.setPortCanceladas((numerosCanceladosDAO.getTotalNumerosCanceladosHoy()));
 
                     String msg = formatMensaje(BIT_MSG_SYNC_OK, status);
-                    //LOGGER.info("+++++++++++++ " + msg);
+
                     bitacoraService.add(msg);
-                    //enviarMailSyncOk(status);
                     cancelados = true;
                     LOGGER.info("Sincronización ABD ejecutada en {}: {}", WeblogicNode.getName(), msg);
 
@@ -2182,20 +2015,16 @@ public class PortabilidadService implements IPortabilidadService {
 
             status.setEstatus(EstatusSincronizacion.ESTATUS_PORT_OK);
             status.setTs(new Date());
-            //status.setTs(FECHA_PROCESO); // FJAH 28.05.2025 Refactorizada
 
             // Loguea los totales registrados en BD
             BigDecimal portProcesadas = numerosPortadosDAO.getTotalNumerosPortadosHoy();
             BigDecimal portCanceladas = numerosCanceladosDAO.getTotalNumerosCanceladosHoy();
-
-            //LOGGER.info("[syncBDDPortabilidad] Totales procesadas hoy: portProcesadas={}, portCanceladas={}", portProcesadas, portCanceladas);
 
             // Obtenemos los totales que ralmente se ha registrado en BD
             status.setPortProcesadas(numerosPortadosDAO.getTotalNumerosPortadosHoy());
             status.setPortCanceladas(numerosCanceladosDAO.getTotalNumerosCanceladosHoy());
 
             String msg = formatMensaje(BIT_MSG_SYNC_MANUAL_OK, status);
-            //LOGGER.info("[syncBDDPortabilidad] Mensaje bitácora OK: {}", msg);
             bitacoraService.add(usuario, msg);
         } catch (FileNotFoundException e) {
             LOGGER.error("[syncBDDPortabilidad] No se puede acceder al archivo: {}", file, e);
@@ -2204,8 +2033,6 @@ public class PortabilidadService implements IPortabilidadService {
 
             status.setEstatus(EstatusSincronizacion.ESTATUS_PORT_ERR_COMM);
             status.setTs(new Date());
-            //status.setTs(FECHA_PROCESO); // FJAH 28.05.2025 Refactorizada
-
             throw new SincronizacionABDException(BIT_MSG_SYNC_MANUAL_ERROR);
 
         } catch (FileSystemException e) {
@@ -2215,7 +2042,6 @@ public class PortabilidadService implements IPortabilidadService {
 
             status.setEstatus(EstatusSincronizacion.ESTATUS_PORT_ERR_COMM);
             status.setTs(new Date());
-            //status.setTs(FECHA_PROCESO); // FJAH 28.05.2025 Refactorizada
 
             throw new SincronizacionABDException(BIT_MSG_SYNC_ERROR);
         } catch (Exception e) {
@@ -2229,12 +2055,8 @@ public class PortabilidadService implements IPortabilidadService {
             LOGGER.debug("[syncBDDPortabilidad] Llamando a FicheroTemporal.delete()");
             FicheroTemporal.delete(tmp);
             status.setTs(new Date());
-            //status.setTs(FECHA_PROCESO); // FJAH 28.05.2025 Refactorizada
             saveStatus(status);
-            //LOGGER.info("[syncBDDPortabilidad] FIN bloque finally");
         }
-
-        //LOGGER.info("[syncBDDPortabilidad] FIN OK");
     }
 
     @Override
@@ -2426,14 +2248,10 @@ public class PortabilidadService implements IPortabilidadService {
             // ====== Archivo espejo en local ======
             if (localMode) {
                 generarArchivoEspejoCorreo(subject, body.toString(), basePath, fechaLogs);
-                //("[LocalMode] Archivo espejo generado en {}", basePath);
-            } else {
-                //LOGGER.info("[FTPMODE] No se genera archivo espejo en PROD");
             }
 
             // ====== Enviar correo ======
             mailService.sendEmail(to, subjectWithHost.toString(), body.toString());
-            //LOGGER.info("Correo de resumen detallado enviado correctamente.");
 
         } catch (Exception e) {
             LOGGER.error("Error general en armado/envío de mail detallado", e);
@@ -2520,9 +2338,7 @@ public class PortabilidadService implements IPortabilidadService {
             File dir = new File(basePath);
             if (!dir.exists()) {
                 if (dir.mkdirs()) {
-                    //LOGGER.info("Directorio {} creado para archivo espejo de correo", dir.getAbsolutePath());
                 } else {
-                    //LOGGER.warn("No se pudo crear directorio {}, se usará directorio actual", basePath);
                     dir = new File(".");
                 }
             }
@@ -2599,7 +2415,6 @@ public class PortabilidadService implements IPortabilidadService {
             body.append("</body></html>");
 
             // ====== Generar archivo espejo en local/QA ======
-            //LOGGER.info("[LocalMode] valor localmode: {}", localMode);
             if (localMode) {
                 File dir = new File(basePath.trim());
                 if (!dir.exists()) {
@@ -2613,13 +2428,10 @@ public class PortabilidadService implements IPortabilidadService {
                     bw.write("Asunto: " + subjectWithHost.toString() + "<br><br>");
                     bw.write(body.toString());
                 }
-
-                //LOGGER.info("[LocalMode] Archivo espejo del correo de error generado en: {}", espejo.getAbsolutePath());
             }
 
             // ====== Enviar correo ======
             mailService.sendEmail(to, subjectWithHost.toString(), body.toString());
-            //("Correo de resumen detallado enviado correctamente.");
 
         } catch (Exception e) {
             LOGGER.error("Error enviando/generando correo de error detallado", e);
